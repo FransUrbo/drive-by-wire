@@ -49,8 +49,6 @@
 </layerdef>
  <viadef name="Thru 1:64" startlayer="1" stoplayer="304" complement="no"/>
  <viadef name="MicroVia 63:64|1:2" startlayer="303" stoplayer="304" complement="yes" microvia="yes"/>
- <viadef name="MicroVia 2:63" startlayer="2" stoplayer="303" complement="no" microvia="yes"/>
- <viadef name="Blind 1:63" startlayer="1" stoplayer="303" complement="no"/>
- <viadef name="Blind 64:2" startlayer="304" stoplayer="2" complement="no"/>
+ <viadef name="Buried 2:63" startlayer="2" stoplayer="303" complement="no"/>
  </layerstackup>
  </eagle>
