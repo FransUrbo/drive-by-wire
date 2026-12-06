@@ -43,3 +43,41 @@ ones. AND, it locks in nice and tight.
 ![Main - Top](images/new-can-design/Main%20-%20Top.png)
 ![Main - Side](images/new-can-design/Main%20-%20Side.png)
 ![Main - Bottom](images/new-can-design/Main%20-%20Bottom.png)
+
+# Second redesign
+
+Working with one big schematic became impossible to do. I spent more time moving things around
+to clear some space for even a small component, let alone something big, than actually putting
+that "thing" in there!!
+
+So I decided to split things up into separate, individual, parts. That way, I can (hopefully!)
+review, test and verify each of them, before integrating them into the big one..
+
+This is as far as I've got as of 6/December 2026. They are by no means finished, and according to
+the AI review I'm doing on it, it'll be a nice, big bonfire if power is ever connected to them :).
+
+But it's a start, and it'll give anyone interested an idea on what I'm doing now. The code is more
+or less finished. The problems I'm having with resets etc is EXTREMELY LIKELY due to power issues,
+and interference from the actuator when it moves.
+
+This design will hopefully solve that, and first call of business is actually the power module!
+No matter what, I'm going to need a stable, reliable power supply for any of this to even have
+a chance to work!
+
+![Power](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Power.png)
+![MCU](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20MCU.png)
+![CAN Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN%20Controller.png)
+![CAN-Bus Adapter](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN-Bus%20Adapter%20%28I2C-SPI-CAN%29.png)
+![Actuator Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Actuator%20Controller.png)
+
+All those combined (with 3 CAN-Bus adapters) would look something like this:
+![Main DriveByWire Schematics](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20DriveByWire%20%28New%29.png)
+
+And for the eagle eyed out there, yes that's an older design. It doesn't contain that new piece
+that I added to the power module - 12V Clamp! I thought I could get away with it, because the
+only thing that 12V feeds is the actuator, and if/when the power fluctuates (which causes the
+actuator to move faster or slower), I'm dealing with that in software.
+
+However, automotive power can spike up to 80V (!), and there's no chance any of my parts
+in the rest of the power module especially that could survive that! And when (!) they go,
+it'll take out a lot of other stuff as well..

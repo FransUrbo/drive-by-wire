@@ -46,6 +46,7 @@ This is to introduce drive-by-wire buttons for Mercedes-Benz. Specifically, it i
      - [Big Status LED](#big-status-led)
      - [Actuator LEDs](#actuator-leds)
 5. [Updates](#updates)
+   - [Update Sun 6 Dec 2026](#update-sun-6-dec-2026)
    - [Update Fri 27 Nov 2026](#update-fri-27-nov-2026)
    - [Update Sat 7 Feb 2026](#update-sat-7-feb-2026)
    - [Update Sun 25 Jan 2026](#update-sun-25-jan-2026)
@@ -676,6 +677,15 @@ unit will be hidden away, so that won't be visible anyway.
 
 # Updates
 
+## Update Sun 6 Dec 2026
+
+I've been hard at work on the power module. I've put the "Actuator Controller" on hold for now, because I
+realised that no mater what, I'm going to need stable and reliable power. I did NOT know that automotive
+power can spike up to 80V!! And WHEN (not IF!) that happens, there's nothing that's going to survive..
+
+So I've added a "12V Clamp" to the power module, which will stable the 8-80V (!) that the car can produce.
+See more in [New Design](./Complete-Redesign.md#second-redesign).
+
 ## Update Fri 27 Nov 2026
 
 Nice summer of driving is over, and it's back at this project again.
@@ -697,12 +707,7 @@ The last few days, I've finished this off (although all parts still needs to be 
 put (imported) them into one design. I've also created a new PCB from this. It's still early progress, but it looks
 good so far.
 
-![The new schematic layout](./images/new-schematic%2BPCB/DriveByWire%20%28Separated%29.png)
-![PCB Bottom side](./images%2Fnew-schematic%2BPCB%2FScreenshot%202026-11-27%20at%2017.21.32.png)
-![PCB Top side](./images%2Fnew-schematic%2BPCB%2FScreenshot%202026-11-27%20at%2017.22.01.png)
-![PCB Side view](./images%2Fnew-schematic%2BPCB%2FScreenshot%202026-11-27%20at%2017.22.24.png)
-
-At the moment, I'm not including the individual modules, they need work before they're ready.
+Please have a look at [New Design](./Complete-Redesign.md).
 
 ### On the code side
 I've created some PRs to update to latest version of Embassy etc that's been updated since I last worked on this
