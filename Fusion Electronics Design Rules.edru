@@ -17,39 +17,25 @@
 </class>
 </classes>
 <rules>
-<rulecategory type="Stencil" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Solder Mask" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Annular Ring" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Teardrop" manualdrc="no" livedrc="no"/>
- <rulecategory type="Via Restrict Clearance" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Matched Lengths" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Wire Stub" manualdrc="yes" livedrc="no"/>
- <rulecategory type="Small Gap" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Air-Wire" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Acute Angle" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Minimum Copper Width" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Minimum Drill Size" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Restrict Clearance" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Drill Distance" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Dimension Clearance" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Solder-Mask Clearance" manualdrc="yes" livedrc="yes"/>
+<rulecategory type="Copper Clearance" manualdrc="yes" livedrc="yes"/>
  <rulecategory type="Keepout Clearance" manualdrc="yes" livedrc="yes"/>
- <rulecategory type="Copper Clearance" manualdrc="yes" livedrc="yes"/>
- <rule type="Minimum Copper Width" enabled="yes" priority="0" onescope="classes=5" value="12mil" preferredvalue="12mil" check_polywidth="no" name="Power-High"/>
- <rule type="Minimum Copper Width" enabled="yes" priority="1" onescope="classes=4" value="10mil" preferredvalue="10mil" check_polywidth="no" name="Power-Medium"/>
- <rule type="Minimum Copper Width" enabled="yes" priority="2" onescope="classes=3,1" value="8mil" preferredvalue="8mil" check_polywidth="no" name="Power-Low"/>
- <rule type="Minimum Copper Width" enabled="yes" priority="3" onescope="classes=2" value="3mil" preferredvalue="3mil" check_polywidth="no" name="Signal"/>
- <rule type="Minimum Copper Width" builtin_ruleid="14" enabled="yes" priority="4" value="6mil" preferredvalue="6mil" check_polywidth="no" name="minimum-copper-width-1"/>
- <rule type="Stencil" builtin_ruleid="35" enabled="yes" priority="0" onescope="is_smd" parameter_type="calculated" absolute="0mil" percentage="0" minimum="0mil" maximum="0mil" auto_resize="no" name="Stencil Opening"/>
- <rule type="Minimum Drill Size" builtin_ruleid="15" enabled="no" priority="0" value="0.35mm" preferredvalue="0.35mm" name="minimum-drill-size-1"/>
- <rule type="Wire Stub" builtin_ruleid="17" enabled="yes" priority="0" name="wire-stub-1"/>
- <rule type="Acute Angle" builtin_ruleid="16" enabled="no" priority="0" name="acute-angle-1"/>
- <rule type="Matched Lengths" builtin_ruleid="20" enabled="yes" priority="0" tolerance="10mm" gapfactor="2.5" name="matched-lengths-1"/>
- <rule type="Air-Wire" builtin_ruleid="19" enabled="yes" priority="0" name="air-wire-1"/>
- <rule type="Teardrop" builtin_ruleid="22" enabled="yes" priority="0" onescope="is_via" lengthratio="0.5" widthratio="0.7" curved_sides="no" auto_generate="no" omit_violators="yes" fit_to_space="no" name="teardrop-1"/>
- <rule type="Teardrop" builtin_ruleid="23" enabled="yes" priority="1" onescope="is_pad" lengthratio="0.5" widthratio="0.7" curved_sides="no" auto_generate="no" omit_violators="yes" fit_to_space="no" name="teardrop-2"/>
- <rule type="Teardrop" builtin_ruleid="24" enabled="yes" priority="2" onescope="is_smd" lengthratio="0.5" widthratio="0.7" curved_sides="no" auto_generate="no" omit_violators="yes" fit_to_space="no" name="teardrop-3"/>
- <rule type="Teardrop" builtin_ruleid="25" enabled="yes" priority="3" onescope="is_wire_polygon" lengthratio="0.5" widthratio="0.9" curved_sides="no" auto_generate="no" omit_violators="yes" fit_to_space="no" name="teardrop-4"/>
+ <rulecategory type="Solder-Mask Clearance" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Dimension Clearance" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Drill Distance" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Restrict Clearance" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Minimum Drill Size" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Minimum Copper Width" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Acute Angle" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Air-Wire" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Small Gap" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Wire Stub" manualdrc="yes" livedrc="no"/>
+ <rulecategory type="Matched Lengths" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Via Restrict Clearance" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Teardrop" manualdrc="no" livedrc="no"/>
+ <rulecategory type="Annular Ring" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Solder Mask" manualdrc="yes" livedrc="yes"/>
+ <rulecategory type="Stencil" manualdrc="yes" livedrc="yes"/>
+ <rule type="Solder Mask" builtin_ruleid="34" enabled="yes" priority="0" onescope="is_pad_via" parameter_type="calculated" absolute="4mil" percentage="1" minimum="4mil" maximum="4mil" auto_resize="no" auto_tent="yes" tent_vias="0mil" name="Solder Mask Opening"/>
  <rule type="Annular Ring" builtin_ruleid="26" enabled="yes" priority="0" onescope="is_pad" rule_variant="top_pth_pad" parameter_type="absolute" absolute="4mil" percentage="0.25" minimum="10mil" maximum="20mil" auto_resize="no" name="PTH Pads Top Annular Ring"/>
  <rule type="Annular Ring" builtin_ruleid="27" enabled="yes" priority="1" onescope="is_pad" rule_variant="bottom_pth_pad" parameter_type="absolute" absolute="4mil" percentage="0.25" minimum="10mil" maximum="20mil" auto_resize="no" name="PTH Pads Bottom Annular Ring"/>
  <rule type="Annular Ring" builtin_ruleid="28" enabled="yes" priority="2" onescope="is_pad" rule_variant="inner_pth_pad" parameter_type="absolute" absolute="4mil" percentage="0.25" minimum="10mil" maximum="20mil" auto_resize="no" match_outer="yes" name="PTH Pads Inner Annular Ring"/>
@@ -58,7 +44,30 @@
  <rule type="Annular Ring" builtin_ruleid="31" enabled="yes" priority="5" onescope="is_via" rule_variant="outer_micro_via" parameter_type="calculated" absolute="4mil" percentage="0.25" minimum="4mil" maximum="20mil" auto_resize="no" name="Micro Vias Outer Annular Ring"/>
  <rule type="Annular Ring" builtin_ruleid="32" enabled="yes" priority="6" onescope="is_via" rule_variant="inner_micro_via" parameter_type="calculated" absolute="4mil" percentage="0.25" minimum="4mil" maximum="20mil" auto_resize="no" match_outer="no" name="Micro Vias Inner Annular Ring"/>
  <rule type="Annular Ring" builtin_ruleid="33" enabled="yes" priority="7" onescope="is_pad" rule_variant="non_functional_pad" remove_nf_pads="no" name="Non-Functional Pads"/>
- <rule type="Solder Mask" builtin_ruleid="34" enabled="yes" priority="0" onescope="is_pad_via" parameter_type="calculated" absolute="4mil" percentage="1" minimum="4mil" maximum="4mil" auto_resize="no" auto_tent="yes" tent_vias="0mil" name="Solder Mask Opening"/>
+ <rule type="Teardrop" builtin_ruleid="22" enabled="yes" priority="0" onescope="is_via" lengthratio="0.5" widthratio="0.7" curved_sides="no" auto_generate="no" omit_violators="yes" fit_to_space="no" name="teardrop-1"/>
+ <rule type="Teardrop" builtin_ruleid="23" enabled="yes" priority="1" onescope="is_pad" lengthratio="0.5" widthratio="0.7" curved_sides="no" auto_generate="no" omit_violators="yes" fit_to_space="no" name="teardrop-2"/>
+ <rule type="Teardrop" builtin_ruleid="24" enabled="yes" priority="2" onescope="is_smd" lengthratio="0.5" widthratio="0.7" curved_sides="no" auto_generate="no" omit_violators="yes" fit_to_space="no" name="teardrop-3"/>
+ <rule type="Teardrop" builtin_ruleid="25" enabled="yes" priority="3" onescope="is_wire_polygon" lengthratio="0.5" widthratio="0.9" curved_sides="no" auto_generate="no" omit_violators="yes" fit_to_space="no" name="teardrop-4"/>
+ <rule type="Air-Wire" builtin_ruleid="19" enabled="yes" priority="0" name="air-wire-1"/>
+ <rule type="Matched Lengths" builtin_ruleid="20" enabled="yes" priority="0" tolerance="10mm" gapfactor="2.5" name="matched-lengths-1"/>
+ <rule type="Acute Angle" builtin_ruleid="16" enabled="no" priority="0" name="acute-angle-1"/>
+ <rule type="Wire Stub" builtin_ruleid="17" enabled="yes" priority="0" name="wire-stub-1"/>
+ <rule type="Minimum Drill Size" builtin_ruleid="15" enabled="no" priority="0" value="0.35mm" preferredvalue="0.35mm" name="minimum-drill-size-1"/>
+ <rule type="Stencil" builtin_ruleid="35" enabled="yes" priority="0" onescope="is_smd" parameter_type="calculated" absolute="0mil" percentage="0" minimum="0mil" maximum="0mil" auto_resize="no" name="Stencil Opening"/>
+ <rule type="Minimum Copper Width" enabled="yes" priority="0" onescope="classes=1" value="12mil" preferredvalue="12mil" check_polywidth="no" name="Ground"/>
+ <rule type="Minimum Copper Width" enabled="yes" priority="1" onescope="classes=2" value="6mil" preferredvalue="6mil" check_polywidth="no" name="Signal"/>
+ <rule type="Minimum Copper Width" enabled="yes" priority="2" onescope="classes=3" value="8mil" preferredvalue="8mil" check_polywidth="no" name="Power-Low"/>
+ <rule type="Minimum Copper Width" enabled="yes" priority="3" onescope="classes=4" value="10mil" preferredvalue="10mil" check_polywidth="no" name="Power-Medium"/>
+ <rule type="Minimum Copper Width" enabled="yes" priority="4" onescope="classes=5" value="12mil" preferredvalue="12mil" check_polywidth="no" name="Power-High"/>
+ <rule type="Minimum Copper Width" builtin_ruleid="14" enabled="yes" priority="5" value="6mil" preferredvalue="6mil" check_polywidth="no" name="minimum-copper-width-1"/>
+ <rule type="Small Gap" builtin_ruleid="18" enabled="yes" priority="0" name="small-gap-1"/>
+ <rule type="Keepout Clearance" builtin_ruleid="13" enabled="yes" priority="0" value="0mil" preferredvalue="0mil" name="keepout-clearance-1"/>
+ <rule type="Drill Distance" enabled="yes" priority="0" onescope="all" otherscope="all" value="0.3mm" preferredvalue="0.3mm" name="Drill Size"/>
+ <rule type="Drill Distance" builtin_ruleid="12" enabled="yes" priority="1" value="6mil" preferredvalue="6mil" name="drill-distance-1"/>
+ <rule type="Solder-Mask Clearance" builtin_ruleid="11" enabled="no" priority="0" value="0mil" preferredvalue="0mil" check_name="yes" check_value="no" name="solder-mask-clearance-1"/>
+ <rule type="Via Restrict Clearance" builtin_ruleid="21" enabled="yes" priority="0" value="0mil" preferredvalue="0mil" name="via-restrict-clearance-1"/>
+ <rule type="Dimension Clearance" builtin_ruleid="9" enabled="yes" priority="0" value="40mil" preferredvalue="40mil" name="dimension-clearance-1"/>
+ <rule type="Restrict Clearance" builtin_ruleid="10" enabled="yes" priority="0" value="0mil" preferredvalue="0mil" name="restrict-clearance-1"/>
  <rule type="Copper Clearance" builtin_ruleid="0" enabled="yes" priority="0" onescope="is_wire_polygon" otherscope="is_wire_polygon" value="6mil" preferredvalue="6mil" samesignal="no" name="copper-clearance-1"/>
  <rule type="Copper Clearance" builtin_ruleid="1" enabled="yes" priority="1" onescope="is_wire_polygon" otherscope="is_pad_smd" value="6mil" preferredvalue="6mil" samesignal="no" name="copper-clearance-2"/>
  <rule type="Copper Clearance" builtin_ruleid="2" enabled="yes" priority="2" onescope="is_wire_polygon" otherscope="is_via" value="6mil" preferredvalue="6mil" samesignal="no" name="copper-clearance-3"/>
@@ -68,14 +77,6 @@
  <rule type="Copper Clearance" builtin_ruleid="6" enabled="yes" priority="6" onescope="is_smd" otherscope="is_pad" value="6mil" preferredvalue="6mil" samesignal="yes" name="copper-clearance-7"/>
  <rule type="Copper Clearance" builtin_ruleid="7" enabled="yes" priority="7" onescope="is_smd" otherscope="is_via" value="6mil" preferredvalue="6mil" samesignal="yes" name="copper-clearance-8"/>
  <rule type="Copper Clearance" builtin_ruleid="8" enabled="yes" priority="8" onescope="is_smd" otherscope="is_smd" value="6mil" preferredvalue="6mil" samesignal="yes" name="copper-clearance-9"/>
- <rule type="Restrict Clearance" builtin_ruleid="10" enabled="yes" priority="0" value="0mil" preferredvalue="0mil" name="restrict-clearance-1"/>
- <rule type="Dimension Clearance" builtin_ruleid="9" enabled="yes" priority="0" value="40mil" preferredvalue="40mil" name="dimension-clearance-1"/>
- <rule type="Via Restrict Clearance" builtin_ruleid="21" enabled="yes" priority="0" value="0mil" preferredvalue="0mil" name="via-restrict-clearance-1"/>
- <rule type="Solder-Mask Clearance" builtin_ruleid="11" enabled="no" priority="0" value="0mil" preferredvalue="0mil" check_name="yes" check_value="no" name="solder-mask-clearance-1"/>
- <rule type="Drill Distance" enabled="yes" priority="0" onescope="all" otherscope="all" value="0.3mm" preferredvalue="0.3mm" name="Drill Size"/>
- <rule type="Drill Distance" builtin_ruleid="12" enabled="yes" priority="1" value="6mil" preferredvalue="6mil" name="drill-distance-1"/>
- <rule type="Keepout Clearance" builtin_ruleid="13" enabled="yes" priority="0" value="0mil" preferredvalue="0mil" name="keepout-clearance-1"/>
- <rule type="Small Gap" builtin_ruleid="18" enabled="yes" priority="0" name="small-gap-1"/>
  </rules>
 <param name="mdWireWire" value="6mil"/>
 <param name="mdWirePad" value="6mil"/>
