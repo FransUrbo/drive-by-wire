@@ -46,6 +46,7 @@ This is to introduce drive-by-wire buttons for Mercedes-Benz. Specifically, it i
      - [Big Status LED](#big-status-led)
      - [Actuator LEDs](#actuator-leds)
 5. [Updates](#updates)
+   - [Update Fri 18 Dec 2026 - 2](#update-fri-18-dec-2026---2)
    - [Update Fri 18 Dec 2026](#update-fri-18-dec-2026)
    - [Update Sun 6 Dec 2026](#update-sun-6-dec-2026)
    - [Update Fri 27 Nov 2026](#update-fri-27-nov-2026)
@@ -678,14 +679,22 @@ unit will be hidden away, so that won't be visible anyway.
 
 # Updates
 
+## Update Fri 18 Dec 2026 - 2
+
+I needed to simplify the designs (schematics especially) even more, so decided to utilise the option for a
+second sheet - I only have the Personal license, so am limited to the two.
+
+So decided to leave the 12V clamp on sheet 1, but move everything else over to the second sheet. It got
+a bit twisted to look good, but it should hopefully be much easier to work with now. There was a lot of
+moving things around!!
+
 ## Update Fri 18 Dec 2026
 
 I've now finally managed to the my "Power" module get a clean AI review! I still need to finish off the PCB
 (routing etc), but the world is having a serious component supply crisis, so I won't be able to order one
 anyway for a few months :(.
 
-So I'll leave this for now, but have a look at the finished (now AI-review-clean)
-[schematic v4.1](./images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Power.png).
+So I'll leave this for now, and polish it once I'm ready to order a PCB.
 
 ## Update Sun 6 Dec 2026
 

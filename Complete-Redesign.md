@@ -64,11 +64,14 @@ This design will hopefully solve that, and first call of business is actually th
 No matter what, I'm going to need a stable, reliable power supply for any of this to even have
 a chance to work!
 
-![Power](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Power.png)
+![Power/12V Clamp](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Power%20-%2012V%20Clamp.png)
+![Power/Main Power](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Power%20-%20Main%20Power.png)
+
+![Actuator Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Actuator%20Controller.png)
+
 ![MCU](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20MCU.png)
 ![CAN Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN%20Controller.png)
 ![CAN-Bus Adapter](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN-Bus%20Adapter%20%28I2C-SPI-CAN%29.png)
-![Actuator Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Actuator%20Controller.png)
 
 All those combined (with 3 CAN-Bus adapters) would look something like this:
 ![Main DriveByWire Schematics](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20DriveByWire%20%28New%29.png)
