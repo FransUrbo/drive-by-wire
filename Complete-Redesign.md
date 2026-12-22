@@ -71,8 +71,10 @@ a chance to work!
 ![EIS Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20EIS%20Controller.png)
 
 ![MCU](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20MCU.png)
+
 ![CAN Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN%20Controller.png)
-![CAN-Bus Adapter](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN-Bus%20Adapter%20%28I2C-SPI-CAN%29.png)
+![CAN-Bus Adapter](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN-Bus%20Adapter.png)
+![CAN-Bus Oscillator](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN-Bus%20Oscillator.png)
 
 All those combined (with 3 CAN-Bus adapters) would look something like this:
 ![Main DriveByWire Schematics](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20DriveByWire%20%28New%29.png)

@@ -46,6 +46,7 @@ This is to introduce drive-by-wire buttons for Mercedes-Benz. Specifically, it i
      - [Big Status LED](#big-status-led)
      - [Actuator LEDs](#actuator-leds)
 5. [Updates](#updates)
+   - [Update Tue 22 Dec 2026 - 3](#update-tue-22-dec-2026---3)
    - [Update Tue 22 Dec 2026 - 2](#update-tue-22-dec-2026---2)
    - [Update Tue 22 Dec 2026](#update-tue-22-dec-2026)
    - [Update Fri 18 Dec 2026 - 2](#update-fri-18-dec-2026---2)
@@ -680,6 +681,11 @@ They're also in the circuit diagram, but weather I actually use that in practice
 unit will be hidden away, so that won't be visible anyway.
 
 # Updates
+
+## Update Tue 22 Dec 2026 - 3
+
+Finished the "CAN Bus Adapter" circuit (v2). There is no PCB in this one, because there's no point in using this
+completely on its own.
 
 ## Update Tue 22 Dec 2026 - 2
 
