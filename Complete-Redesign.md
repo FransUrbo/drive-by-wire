@@ -68,6 +68,7 @@ a chance to work!
 ![Power/Main Power](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Power%20-%20Main%20Power.png)
 
 ![Actuator Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Actuator%20Controller.png)
+![EIS Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20EIS%20Controller.png)
 
 ![MCU](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20MCU.png)
 ![CAN Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN%20Controller.png)
