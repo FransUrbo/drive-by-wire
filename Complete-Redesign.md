@@ -71,6 +71,7 @@ a chance to work!
 ![EIS Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20EIS%20Controller.png)
 
 ![MCU](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20MCU.png)
+![MCU/ESD+RCFilter](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20MCU%20-%20ESD%2BRCFilter.png)
 
 ![CAN Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN%20Controller.png)
 ![CAN-Bus Adapter](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN-Bus%20Adapter.png)

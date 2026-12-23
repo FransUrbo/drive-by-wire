@@ -46,6 +46,7 @@ This is to introduce drive-by-wire buttons for Mercedes-Benz. Specifically, it i
      - [Big Status LED](#big-status-led)
      - [Actuator LEDs](#actuator-leds)
 5. [Updates](#updates)
+   - [Update Wed 23 Dec 2026](#update-wed-23-dec-2026)
    - [Update Tue 22 Dec 2026 - 3](#update-tue-22-dec-2026---3)
    - [Update Tue 22 Dec 2026 - 2](#update-tue-22-dec-2026---2)
    - [Update Tue 22 Dec 2026](#update-tue-22-dec-2026)
@@ -681,6 +682,10 @@ They're also in the circuit diagram, but weather I actually use that in practice
 unit will be hidden away, so that won't be visible anyway.
 
 # Updates
+
+## Update Wed 23 Dec 2026
+
+Finished off the MCU design, and did some minor tweaks to all the other.
 
 ## Update Tue 22 Dec 2026 - 3
 
