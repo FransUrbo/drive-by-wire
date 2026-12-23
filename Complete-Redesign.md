@@ -53,26 +53,34 @@ that "thing" in there!!
 So I decided to split things up into separate, individual, parts. That way, I can (hopefully!)
 review, test and verify each of them, before integrating them into the big one..
 
-This is as far as I've got as of 6/December 2026. They are by no means finished, and according to
-the AI review I'm doing on it, it'll be a nice, big bonfire if power is ever connected to them :).
+This is as far as I've got as of 23/December 2026. They are by no means finished, and according to
+the AI review I'm doing on it, it would have been be a nice, big bonfire if power is ever connected
+to them :).
 
-But it's a start, and it'll give anyone interested an idea on what I'm doing now. The code is more
-or less finished. The problems I'm having with resets etc is EXTREMELY LIKELY due to power issues,
-and interference from the actuator when it moves.
+But as of today, they all have almost no issue. A few minor and advisories, that I can deal with
+before I order the PCBs. I've included the Fusion archives in [Fusion Designs](./Fusion%20Designs/)
+and it'll give anyone interested an idea on how it's going.
 
-This design will hopefully solve that, and first call of business is actually the power module!
+The code is more or less finished. The problems I'm having with resets etc is EXTREMELY LIKELY due
+to power issues, and interference from the actuator when it moves.
+
+These designs will hopefully solve that, and first call of business is actually the power module!
 No matter what, I'm going to need a stable, reliable power supply for any of this to even have
 a chance to work!
 
+## Power module
 ![Power/12V Clamp](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Power%20-%2012V%20Clamp.png)
 ![Power/Main Power](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Power%20-%20Main%20Power.png)
 
+## Actuator and EIS controllers
 ![Actuator Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20Actuator%20Controller.png)
 ![EIS Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20EIS%20Controller.png)
 
+## MCU
 ![MCU](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20MCU.png)
 ![MCU/ESD+RCFilter](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20MCU%20-%20ESD%2BRCFilter.png)
 
+# CAN controller and adapter
 ![CAN Controller](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN%20Controller.png)
 ![CAN-Bus Adapter](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN-Bus%20Adapter.png)
 ![CAN-Bus Oscillator](images/new-schematic%2BPCB/Circuit%20Diagram%20-%20CAN-Bus%20Oscillator.png)
@@ -86,5 +94,8 @@ only thing that 12V feeds is the actuator, and if/when the power fluctuates (whi
 actuator to move faster or slower), I'm dealing with that in software.
 
 However, automotive power can spike up to 80V (!), and there's no chance any of my parts
-in the rest of the power module especially that could survive that! And when (!) they go,
+in the rest of the (old!) power module especially that could survive that! And when (!) they go,
 it'll take out a lot of other stuff as well..
+
+However, as of 23/Dec 2026, the Power design, as well as all the others, are now mostly clean,
+so some time in the next year, I'll be ordering PCBs and see how it actually works.
