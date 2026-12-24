@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThomsonLint Review — Power</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f5f6f8; color: #1a1a1a; line-height: 1.5; }
+.container { max-width: 1040px; margin: 0 auto; padding: 16px; }
+header { background: #fff; border-bottom: 3px solid #2563eb; padding: 20px 24px; margin-bottom: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+header h1 { font-size: 1.4rem; color: #1e293b; }
+header .meta { font-size: .85rem; color: #64748b; margin-top: 4px; }
+.stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.stat { padding: 6px 14px; border-radius: 6px; font-size: .85rem; font-weight: 600; background: #f1f5f9; }
+.stat.critical { background: #fef2f2; color: #991b1b; }
+.stat.major { background: #fff7ed; color: #9a3412; }
+.stat.minor { background: #fefce8; color: #854d0e; }
+.stat.advisory { background: #eff6ff; color: #1e40af; }
+.stat.verified { background: #ecfdf5; color: #065f46; }
+.stat.cross { background: #f5f3ff; color: #5b21b6; }
+.toolbar { background: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.toolbar label { font-size: .8rem; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .03em; }
+.toolbar select { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: .85rem; background: #fff; }
+.toolbar-right { margin-left: auto; display: flex; gap: 8px; }
+.btn-sm { padding: 5px 12px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font-size: .8rem; cursor: pointer; font-weight: 500; }
+.btn-sm:hover { background: #f1f5f9; }
+.section { margin-top: 28px; }
+.section-header { font-size: 1.1rem; padding: 10px 0; border-bottom: 2px solid #cbd5e1; margin-bottom: 12px; color: #1e293b; }
+.section-intro { font-size: .85rem; color: #64748b; margin-bottom: 8px; }
+.severity-group { margin-bottom: 20px; }
+.severity-group h2 { font-size: 1rem; padding: 8px 0; border-bottom: 2px solid #e2e8f0; margin-bottom: 8px; color: #334155; }
+.card { background: #fff; border-radius: 8px; padding: 14px 18px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-left: 4px solid #94a3b8; }
+.card.severity-Critical { border-left-color: #dc2626; }
+.card.severity-Major { border-left-color: #ea580c; }
+.card.severity-Minor { border-left-color: #ca8a04; }
+.card.severity-Advisory { border-left-color: #2563eb; }
+.card.kind-verified { border-left-color: #10b981; }
+.card.kind-cross { border-left-color: #7c3aed; }
+.card.status-Accept { opacity: .55; }
+.card.status-Ignore { opacity: .35; }
+.card-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+.badge.Critical { background: #dc2626; }
+.badge.Major { background: #ea580c; }
+.badge.Minor { background: #ca8a04; }
+.badge.Advisory { background: #2563eb; }
+.badge.Informational { background: #64748b; }
+.badge.Verified { background: #10b981; }
+.badge.Cross { background: #7c3aed; }
+.rule-id { font-family: monospace; font-size: .82rem; color: #475569; }
+.domain-tag { font-size: .72rem; background: #e2e8f0; color: #475569; padding: 1px 7px; border-radius: 3px; }
+.scope-tag { font-size: .72rem; font-weight: 600; padding: 1px 7px; border-radius: 3px; }
+.scope-Schematic { background: #ede9fe; color: #5b21b6; }
+.scope-Board { background: #dcfce7; color: #166534; }
+.card-summary { margin-top: 6px; font-size: .92rem; }
+.card-details { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: .85rem; color: #475569; display: none; }
+.card-details.open { display: block; }
+.card-details dt { font-weight: 600; margin-top: 10px; color: #334155; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+.card-details dd { margin-left: 0; margin-top: 4px; }
+.card-details dd p.para { margin: 0 0 8px; }
+.card-details dd p.para:last-child { margin-bottom: 0; }
+.card-details dd p { margin-bottom: 4px; }
+.card-details ul { margin-left: 24px; margin-top: 4px; }
+.evidence-table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: .82rem; background: #fafbfc; border: 1px solid #e2e8f0; border-radius: 4px; overflow: hidden; }
+.evidence-table th { background: #f1f5f9; text-align: left; padding: 5px 10px; font-weight: 600; color: #334155; font-size: .76rem; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid #e2e8f0; }
+.evidence-table td { padding: 5px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.evidence-table tr:last-child td { border-bottom: none; }
+.evidence-table .verdict { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: .72rem; font-weight: 600; text-transform: uppercase; }
+.evidence-table .verdict-ok { background: #dcfce7; color: #166534; }
+.evidence-table .verdict-marginal { background: #fef3c7; color: #92400e; }
+.evidence-table .verdict-fail { background: #fee2e2; color: #991b1b; }
+.evidence-table .verdict-unverified { background: #e0e7ff; color: #3730a3; }
+.evidence-table .verdict-na { background: #f1f5f9; color: #64748b; }
+.evidence-table .source { color: #64748b; font-size: .78rem; font-family: monospace; }
+.evidence-notes { margin-top: 6px; }
+.evidence-notes li { margin-left: 18px; font-size: .82rem; }
+.evidence-notes .source { color: #64748b; font-size: .76rem; font-family: monospace; }
+.evidence-thumb { max-width: 200px; max-height: 160px; display: block; margin: 4px 0; border: 1px solid #cbd5e1; border-radius: 3px; cursor: zoom-in; }
+.source-docs .evidence-thumb { max-width: 80px; max-height: 60px; display: inline-block; margin: 2px 6px -4px 0; vertical-align: middle; }
+.toggle-details { background: none; border: none; color: #2563eb; cursor: pointer; font-size: .8rem; margin-top: 4px; padding: 0; }
+.toggle-details:hover { text-decoration: underline; }
+.actions { display: flex; gap: 4px; margin-left: auto; }
+.actions button { padding: 3px 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font-size: .78rem; cursor: pointer; font-weight: 500; }
+.actions button:hover { background: #f1f5f9; }
+.actions button.active-Open { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+.actions button.active-Accept { background: #dcfce7; border-color: #86efac; color: #166534; }
+.actions button.active-Ignore { background: #f1f5f9; border-color: #94a3b8; color: #64748b; }
+.storage-note { color: #9a3412; font-size: .85rem; font-weight: 600; margin-bottom: 8px; }
+.empty { text-align: center; padding: 40px; color: #94a3b8; font-size: .95rem; }
+.summary-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: .85rem; }
+.summary-table th { background: #f1f5f9; text-align: left; padding: 8px 12px; font-weight: 600; color: #334155; border-bottom: 2px solid #e2e8f0; }
+.summary-table td { padding: 6px 12px; border-bottom: 1px solid #e2e8f0; }
+.summary-table tr:last-child td { border-bottom: none; }
+.summary-table .sev-badge { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+.summary-table .sev-badge.Critical { background: #dc2626; }
+.summary-table .sev-badge.Major { background: #ea580c; }
+.summary-table .sev-badge.Minor { background: #ca8a04; }
+.summary-table .sev-badge.Advisory { background: #2563eb; }
+.summary-table .mono { font-family: monospace; font-size: .82rem; color: #475569; }
+.source-docs { background: #fff; padding: 10px 16px; border-radius: 8px; margin-bottom: 16px; font-size: .82rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.source-docs h3 { font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: #64748b; margin-bottom: 6px; }
+.source-docs ul { list-style: none; }
+.source-docs li { padding: 2px 0; font-family: monospace; color: #334155; }
+.source-docs .kind { display: inline-block; min-width: 100px; color: #64748b; font-size: .75rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>ThomsonLint Review — <span id="projectName"></span></h1>
+    <div class="meta">Review date: <span id="reviewDate"></span></div>
+    <div class="meta" id="designVersion"></div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div id="sourceDocs"></div>
+  <div id="summaryTable"></div>
+  <div class="toolbar">
+    <label>Domain</label>
+    <select id="filterDomain"><option value="">All</option></select>
+    <label>Severity</label>
+    <select id="filterSeverity"><option value="">All</option></select>
+    <label>Status</label>
+    <select id="filterStatus"><option value="">All</option><option>Open</option><option>Accept</option><option>Ignore</option></select>
+    <div class="toolbar-right">
+      <button class="btn-sm" id="btnReset">Reset All</button>
+      <button class="btn-sm" id="btnExport">Export Summary</button>
+      <button class="btn-sm" id="btnExportFile" title="Save a copy of this report with the current Open/Accept/Ignore statuses built in, to share">Export File</button>
+    </div>
+  </div>
+  <div id="storageNote" class="storage-note"></div>
+  <div id="findings"></div>
+  <div id="verifiedSection"></div>
+  <div id="crossSection"></div>
+</div>
+<script>
+const EMBEDDED = {"exported_at":"2026-12-24T07:44:32Z","statuses":{"PWR_FUSE_001~1sihr6o":"Ignore","DFT_TP_004~1y6qitk":"Accept","SCH_SYMBOL_001, DFM_BOM_001~8htp3m":"Accept","SCH_NET_003~v8es4i":"Accept","PWR_INPUT_001~joy8xb":"Accept","PROD_ENV_001, THM_RISE_001~21ienm":"Accept","SCH_IC_001, EMC_GND_001~1wuf7ww":"Accept","COMP_CAP_007, PWR_RATING_001~11mcakp":"Accept","PWR_TVS_001, EMC_ESD_001~6xttfx":"Accept","DFM_LIB_001, DFM_BOM_001~fb56gw":"Accept","SCH_VAL_001, COMP_RES_002~157twyv":"Accept","COMP_RES_003, PWR_TVS_001~jfgcin":"Accept","SCH_IC_001, SCH_VAL_001~114258m":"Accept","PWR_INPUT_001, SCH_IC_001~14tnfsd":"Accept","PWR_RATING_002, THM_DISS_001, SCH_IC_001~1lbkksw":"Accept","PWR_INPUT_001, PWR_TVS_001~149wtwx":"Accept","COMP_RES_003, PWR_TRACE_002~1pl1xhb":"Accept","SCH_FET_001, PWR_RATING_002, COMP_RES_003~19ay1zu":"Accept","COMP_CAP_004, SCH_IC_001~o0atkb":"Accept","SCH_FET_001, PWR_INPUT_001~w7osl5":"Accept","DFM_BOM_001, SCH_VAL_001~1tv8gkq":"Accept","SCH_VAL_001~5e7e6w":"Accept","EMC_GND_001, PWR_DECPL_001~wk0rrt":"Accept","PWR_INPUT_001, SCH_FET_001, PWR_RATING_002~zglfy5":"Accept","SCH_VAL_001, SCH_IC_001~8ot9wv":"Accept","SCH_POL_001, SCH_FET_001, THM_DISS_001~6v3hdv":"Accept","MEC_CONN_001, PWR_FUSE_001~jvgutq":"Accept","PWR_INPUT_001, AERO_RPP_001, PWR_TVS_001~14yix52":"Accept","SCH_IC_001, PWR_RATING_002~ui2t57":"Accept","PWR_FUSE_001, DFM_LABEL_001~q7y00k":"Accept","SCH_VAL_001~p88rgr":"Accept","DFM_BOM_001, SCH_VAL_001~x66yxb":"Open","EMC_ESD_001, EMC_GND_001~1kc1s2l":"Accept","PWR_INPUT_001, PWR_DECPL_002~n10lzg":"Accept","PROD_SOURCE_001, DFM_BOM_001~1xu9nh3":"Open","SCH_VAL_001~1pxxnnn":"Accept","PROD_SOURCE_001, DFM_BOM_001~w30f57":"Ignore","DFM_BOM_001, SCH_VAL_001~wytsk2":"Accept","PWR_TVS_001, EMC_ESD_001~11oze3w":"Accept","EMC_GND_001, AN_ADC_001~x8qtva":"Accept","PROD_SOURCE_001, DFM_BOM_001~x5otb9":"Ignore","DFM_BOM_001, SCH_VAL_001~xe4dus":"Accept","SCH_VAL_001, SCH_IC_001~qnx4ag":"Accept","DFM_BOM_001, SCH_VAL_001~1wzhsg9":"Accept","SCH_VAL_001, SCH_NET_002~69mvuh":"Accept","DFM_BOM_001~1gwz6y2":"Accept","PWR_INPUT_001~1h2n6w":"Accept","_~86oxzg":"Accept","PROD_SOURCE_001, DFM_BOM_001~g9250p":"Ignore","MEC_CONN_001~jy9q1i":"Ignore","PWR_RATING_001~1b430fp":"Ignore","DFM_LIB_001, DFM_BOM_001~1m16bny":"Accept","SCH_VAL_001, SCH_IC_001~jmbwni":"Accept","SCH_VAL_001~1jwlszd":"Ignore","SCH_NET_003, EMC_ESD_006~w6qzvp":"Ignore","SCH_VAL_001, SCH_IC_001~1pfm8zu":"Accept","PWR_TVS_001, PWR_INPUT_001~9apy1o":"Accept","PROD_SOURCE_001, DFM_BOM_001~zs7eph":"Ignore","SCH_IC_001, THM_DISS_001~1b430fp":"Ignore","PWR_INPUT_001~jy9q1i":"Ignore","SCH_VAL_001~gw67k9":"Accept"}};
+// Issue #31: "Export File" saves this page with the statuses written into the
+// line above. The copy is taken now, before anything is rendered into the page.
+const PRISTINE_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const FINDINGS_DATA = {"project_name": "Power", "review_date": "2026-12-23", "export_date": "12/23/2026 09:21 PM", "review_scope": "schematic", "source_documents": [{"path": "exports/Power/Power-thomson-export-sch.json", "kind": "schematic_export", "label": "Schematic export (v228, design v267)"}, {"path": "exports/Power/Power-thomson-export-erc.json", "kind": "schematic_export", "label": "ERC results"}, {"path": "exports/Power/Power-img-sch-p1.png", "kind": "image", "label": "Sheet 1 render (12V Clamp)"}, {"path": "exports/Power/Power-img-sch-p2.png", "kind": "image", "label": "Sheet 2 render (Main power)"}, {"path": "exports/_shared/datasheets/Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf", "kind": "datasheet", "label": "TPS552882-Q1"}, {"path": "exports/_shared/datasheets/Buck - AP62300TWU-7 - TSOT26 - NA.pdf", "kind": "datasheet", "label": "AP62300T"}, {"path": "exports/_shared/datasheets/Inductor 6.8uH - SPM10065VC-6R8M-D - SMD - NA.pdf", "kind": "datasheet", "label": "SPM10065VC-6R8M-D"}, {"path": "exports/_shared/datasheets/Inductor 3.3uH - XAL4030-332MEC - 4x4 - NA.pdf", "kind": "datasheet", "label": "XAL4030-332ME"}, {"path": "exports/_shared/datasheets/LDO - AP2112K-3.3TRG1 - SOT-25 - NA.pdf", "kind": "datasheet", "label": "AP2112"}, {"path": "exports/_shared/datasheets/Ideal-Diode-OR - LM66200DRLR - SOT-5X3-8 - NA.pdf", "kind": "datasheet", "label": "LM66200"}, {"path": "exports/_shared/datasheets/Voltage-Ref - LM4040AIM3-3.0 - SOT-23 - NA.pdf", "kind": "datasheet", "label": "LM4040 family"}, {"path": "exports/_shared/datasheets/Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf", "kind": "datasheet", "label": "LT4363"}, {"path": "exports/_shared/datasheets/FET-N - PSMN4R8-100BSE - D2PAK - NA.pdf", "kind": "datasheet", "label": "PSMN4R8-100BSE"}, {"path": "exports/_shared/datasheets/FET-N - CSD18504Q5A - SON5x6 - C78118.pdf", "kind": "datasheet", "label": "CSD18504Q5A"}, {"path": "exports/_shared/datasheets/TVS - 5.0SMDJ64A - DO-214AB - NA.pdf", "kind": "datasheet", "label": "5.0SMDJ series"}, {"path": "exports/_shared/datasheets/TVS - SMF5.0A - SOD-123FL - NA.pdf", "kind": "datasheet", "label": "SMF series"}, {"path": "exports/_shared/datasheets/TVS - USBLC6-2SC6 - SOT-23-6 - NA.pdf", "kind": "datasheet", "label": "USBLC6-2SC6"}, {"path": "exports/_shared/datasheets/Diode - 1N4148W - SOD-123 - NA.pdf", "kind": "datasheet", "label": "1N4148W (generic)"}, {"path": "exports/_shared/datasheets/Diode - 1N4148W - SOD-123F - Diotec.pdf", "kind": "datasheet", "label": "1N4148W Diotec"}, {"path": "exports/_shared/datasheets/Diode - 1N4148W - SOD-123F - NA.pdf", "kind": "datasheet", "label": "1N4148W Diotec (copy)"}, {"path": "exports/_shared/datasheets/Zener - BZT52C15Q-7-F - SOD-123 - C507912.pdf", "kind": "datasheet", "label": "BZT52C15Q"}, {"path": "exports/_shared/datasheets/BJT-NPN - MMBT3904TT1G - SC-75 - C242260.pdf", "kind": "datasheet", "label": "MMBT3904TT1G family"}, {"path": "exports/_shared/datasheets/Fuse-Holder - 3588-20 - SMD - NA.pdf", "kind": "datasheet", "label": "Keystone 3588"}, {"path": "exports/_shared/datasheets/Fuse - BP-ATM-15-RP - ATM - NA.pdf", "kind": "datasheet", "label": "ATM 15 A fuse"}, {"path": "exports/_shared/datasheets/Connector - RASSM10S - SMD - NA.pdf", "kind": "datasheet", "label": "Switchcraft RASSM10S"}, {"path": "exports/_shared/datasheets/Resistor - 5106 - 0805 - C2073530.pdf", "kind": "datasheet", "label": "Keystone 5106 jumper"}, {"path": "exports/_shared/datasheets/Resistor - SL1TTE5L62F - 2512 - NA.pdf", "kind": "datasheet", "label": "KOA SL1"}, {"path": "exports/_shared/datasheets/Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf", "kind": "datasheet", "label": "Yageo AC0402"}, {"path": "exports/_shared/datasheets/Resistor - AC0402FR-7W330RL - 0402 - NA.pdf", "kind": "datasheet", "label": "Yageo AC0402 330R"}, {"path": "exports/_shared/datasheets/Resistor - RT0402BRD0758K3L - 0402 - C852851.pdf", "kind": "datasheet", "label": "Yageo RT series (thin film), R2 / R3"}, {"path": "exports/_shared/datasheets/LED - LTST-C190KSKT - 0603 - C125095.pdf", "kind": "datasheet", "label": "LTST-C190KSKT"}, {"path": "exports/_shared/datasheets/Capacitor - EEH-ZA1H101V - G-case - NA.pdf", "kind": "datasheet", "label": "EEH-ZA1H101V"}, {"path": "exports/_shared/datasheets/Capacitor - EEH-ZU1H221V - G-case - C7182696.pdf", "kind": "datasheet", "label": "EEH-ZU1H221V"}, {"path": "exports/_shared/datasheets/Capacitor - C1206X473KMRECAUTO - 1206 - C2251669.pdf", "kind": "datasheet", "label": "C1206X473KMRECAUTO"}, {"path": "exports/_shared/datasheets/Capacitor - CL32Y106KCJ6PJE - 1210 - C22380041.pdf", "kind": "datasheet", "label": "CL32Y106KCJ6PJE"}, {"path": "exports/_shared/datasheets/Capacitor - CGA2B3X5R1H104K050BB - 0402 - C2168987.pdf", "kind": "datasheet", "label": "CGA2B3X5R1H104K"}, {"path": "exports/_shared/datasheets/Capacitor - CGA2B3X5R1H103K050BB - 0402 - C3901680.pdf", "kind": "datasheet", "label": "CGA2B3X5R1H103K"}, {"path": "exports/_shared/datasheets/Capacitor - C0402C223J5RACAUTO - 0402 - C6756502.pdf", "kind": "datasheet", "label": "C0402C223J5RACAUTO"}, {"path": "exports/_shared/datasheets/Capacitor - CGA4J1X7R1H475K125AC - 0805 - C2182133.pdf", "kind": "datasheet", "label": "CGA4J1X7R1H475K"}, {"path": "exports/_shared/datasheets/Capacitor - CGA4J1X7S1E106K125AC - 0805 - C2181350.pdf", "kind": "datasheet", "label": "CGA4J1X7S1E106K"}, {"path": "exports/_shared/datasheets/Capacitor - CGA5L1X7R1E106K160AC - 1206 - C2168260.pdf", "kind": "datasheet", "label": "CGA5L1X7R1E106K"}, {"path": "exports/_shared/datasheets/Capacitor - KAF32LR71H106KU - 1210 - C18299728.pdf", "kind": "datasheet", "label": "KAF32LR71H106KU"}], "issues": [{"domain": "DFM", "severity": "Minor", "scope": "Schematic", "rule_id": ["PROD_SOURCE_001", "DFM_BOM_001"], "component_id": ["R29", "IC6"], "net_id": ["V_SNS_IN", "STAGE1_OUT"], "summary": "R29 is past its last-time-buy date.", "description": "R29 is the LT4363 (IC6) current-sense resistor; its 5.62 mΩ sets the input current limit at 8.0–9.8 A.\n\nThe part is the KOA Speer SL1TTE5L62F. KOA's datasheet marks the SL1 series end-of-life with a last-time-buy date of 30 June 2025, which has passed, so only distributor stock remains. R29's NOTE attribute says the designer knows, found no replacement and relies on Mouser stock. LCSC_PART_NUMBER is empty, so no second source is recorded.\n\nThe value and rating are right. The risk is that R29 can't be bought when the board is built and a substitute picked then isn't checked against the LT4363 current limit.", "evidence": [{"note": "R29: 5.62 mΩ, R2512, MPN SL1TTE5L62F (KOA Speer), LCSC empty; NOTE 'Flagged as end-of-life, but is still available in fair quantity from Mouser…'.", "source": "Power-thomson-export-sch.json component R29"}, {"label": "Lifecycle status", "datasheet": "'End of Life – last time to buy SL1 6/30/25'", "design": "SL1TTE5L62F placed; review date 2026-12-23", "verdict": "fail", "source": "Resistor - SL1TTE5L62F - 2512 - NA.pdf p.1"}, {"label": "R29 dissipation at the highest current limit", "datasheet": "SL1 1 W at 70 °C ambient", "design": "9.79² × 0.00562 = 95.84 × 0.00562 = 0.539 W", "margin": "1.86×", "verdict": "ok", "source": "Resistor - SL1TTE5L62F - 2512 - NA.pdf p.2"}, {"label": "Substitute: 5.6 mΩ (E24)", "datasheet": "ΔVSNS 45 / 50 / 55 mV at VCC 12 V", "design": "45 / 5.6 = 8.04 A; 50 / 5.6 = 8.93 A; 55 / 5.6 = 9.82 A", "verdict": "ok", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.4"}, {"label": "Substitute: two 11.0 mΩ (E96) in parallel", "design": "11.0 / 2 = 5.50 mΩ; 45 / 5.50 = 8.18 A; 55 / 5.50 = 10.0 A; each carries ≤ 5.0 A: 5.0² × 0.011 = 0.275 W", "verdict": "ok", "note": "Still above the ≈ 6.5 A input current at the noted 6 A load.", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.4"}], "recommended_actions": ["Buy the SL1TTE5L62F needed for every planned build (plus spares) now, while Mouser still has stock.", "Record a qualified substitute in R29's attributes: an active 2512 current-sense resistor of 5.62 mΩ (E96) or 5.6 mΩ (E24, limit 8.04–9.82 A) rated ≥ 1 W, or two 11.0 mΩ (E96) in parallel (limit 8.18–10.0 A)."]}, {"domain": "Power", "severity": "Advisory", "scope": "Schematic", "rule_id": ["PWR_TVS_001", "PWR_INPUT_001"], "component_id": ["D4", "IC4", "IC5", "C18", "J4"], "net_id": ["USB_VCC"], "summary": "D4 clamps USB_VCC above IC4's 6 V absolute maximum.", "description": "D4 (SMF6.0A) is the TVS on the USB power input; USB_VCC goes from J4 straight to the LM66200's VIN2 (IC4), with C18 4.7 µF and C19 100 nF ceramics and the USBLC6 (IC5) VBUS pin.\n\nD4's breakdown voltage is 6.67–7.37 V and it clamps at 10.3 V at its rated pulse current. IC4's inputs are rated 6 V absolute maximum, so a hot-plug overshoot or surge between 6 V and D4's clamp reaches IC4 unprotected. Since the last review the designer has added to the USB note on sheet 2: 'TVS between USB_VCC and PGND clamps above LM66200DRLR 6V abs max. Plug USB in before power-sensitive work.' The risk is now recorded and accepted for a temporary programming port.\n\nNothing more is needed while USB stays temporary. If USB becomes a permanent power input in the bigger design, each plug-in remains a stress event for IC4.", "evidence": [{"label": "D4 breakdown and clamp", "datasheet": "SMF6.0A: VR 6.0 V, VBR 6.67–7.37 V at 10 mA, VC 10.3 V at 19.4 A", "design": "on USB_VCC (5 V nominal)", "verdict": "ok", "note": "Stand-off is right for a 5 V input.", "source": "TVS - SMF5.0A - SOD-123FL - NA.pdf p.2 (series table includes SMF6.0A)"}, {"label": "D4 clamp vs IC4 VIN2 absolute maximum", "datasheet": "LM66200 VIN1 / VIN2 abs max 6 V", "design": "D4 starts at 6.67 V min; 10.3 V at rated pulse current", "margin": "−0.67 V to −4.3 V", "verdict": "fail", "note": "Accepted by the designer in the sheet-2 USB note.", "source": "Ideal-Diode-OR - LM66200DRLR - SOT-5X3-8 - NA.pdf p.4 §6.1"}, {"note": "USB_VCC members: IC4.VIN2, IC5.VBUS, C18.1 (4.7 µF/50 V X7R), C19.1 (100 nF), J4.VCC, TP12, D4.K. No series element or overvoltage switch between J4 and IC4.", "source": "Power-thomson-export-sch.json net USB_VCC"}, {"note": "USB note (sheet 2) now reads '…TVS between USB_VCC and PGND clamps above LM66200DRLR 6V abs max. Plug USB in before power-sensitive work.' and 'USB only for occasional power, but primarilly for loading software on the MCU.'", "source": "Power-thomson-export-sch.json notes[] 'Temporary connectors for when using this design alone.'"}, {"note": "IC5 provides an ESD clamp on VBUS; its clamp is for ESD pulses, not for slower hot-plug ringing.", "source": "TVS - USBLC6-2SC6 - SOT-23-6 - NA.pdf p.1"}, {"note": "J4 with D4 (6.0V) and TP12 on USB_VCC; C18 / C19 at IC4 VIN2; the extended USB note in the temporary-connector box.", "source": "Power-img-sch-p2.png — J4, D4, 5V OR block and temporary-connector note"}], "recommended_actions": ["If USB becomes a permanent power input when this module joins the bigger design, put an overvoltage-protected load switch or eFuse with an OVP threshold below 6 V between J4 and IC4 VIN2, and keep D4 at the connector."]}, {"domain": "Power", "severity": "Advisory", "scope": "Schematic", "rule_id": ["SCH_IC_001", "THM_DISS_001"], "component_id": ["IC4", "IC1", "L1", "J4", "J3"], "net_id": ["+5V-REGULATED", "DCDC/+5V"], "summary": "+5V-REGULATED has no stated maximum load.", "description": "+5V-REGULATED feeds the 3.3 V LDO (IC3), the power LED (D1) and J3 pin 2 for the external designs. It comes from the AP62300 buck (IC1, 3 A) or USB (J4, 1.8 A connector rating) through the LM66200 (IC4, 2.5 A).\n\nThe sheets give the 12 V load (6 A) and the 3.3 V load (150 mA), but nothing for 5 V. The 5 V note only says USB can't supply the whole rail.\n\nWithout that figure, IC4, IC1, L1, J3 and the USB host port can't be checked against the load.", "evidence": [{"note": "Notes: 'Expected max load: 6A@12V', 'Max +3V3 load: 150 mA.'; no +5V load note. +5V-REGULATED members: TP4, IC4 VOUT_1/VOUT_2, IC3 VIN/EN, TP2, R17, C23, C21, C22, C44, J3.2.", "source": "Power-thomson-export-sch.json notes[], net +5V-REGULATED"}, {"label": "IC4 channel current", "datasheet": "IMAX 2.5 A", "design": "+5V load not stated", "verdict": "unverified", "source": "Ideal-Diode-OR - LM66200DRLR - SOT-5X3-8 - NA.pdf p.4 §6.1"}, {"label": "IC1 output current", "datasheet": "LS valley current limit 3.2 / 3.7 / 4.2 A", "design": "+5V load not stated", "verdict": "unverified", "source": "Buck - AP62300TWU-7 - TSOT26 - NA.pdf p.5"}, {"label": "J4 contact rating", "datasheet": "not available (CURRENT-RATING attribute 1.8 A)", "design": "+5V load not stated", "verdict": "unverified", "source": "Power-thomson-export-sch.json component J4"}, {"note": "5V OR block and 12V to 5V Buck Converter block carry no load note.", "source": "Power-img-sch-p2.png — 5V OR and 12V to 5V Buck Converter blocks"}], "recommended_actions": ["Add a text note beside the 5V OR block, e.g. 'Max +5V load: 1 A' (with the real figure), so the next review can check IC4, IC1, L1, J3 and the USB port against it."]}, {"domain": "Power", "severity": "Advisory", "scope": "Schematic", "rule_id": ["PWR_INPUT_001"], "component_id": ["J1", "J2"], "net_id": ["+12V-AUTOMOTIVE", "+12V-REGULATED"], "summary": "Input J2 and output J1 are the same barrel jack.", "description": "J2 brings the car's 12 V in; J1 gives the regulated 12 V out to a load. Both are temporary connectors for using this board on its own (sheet 2 note).\n\nBoth are Switchcraft RASSM10S barrel jacks with the centre positive, so a supply plug fits J1 and a load plug fits J2.\n\nA supply plugged into J1 drives +12V-REGULATED from outside, bypassing the fuse, the TVS and the surge stopper. With IC2 in forced PWM (MODE tied to AGND) the converter can then pass current backwards towards STAGE1_OUT, which nothing there is meant to absorb.", "evidence": [{"note": "J1: RASSM10S, CENTER on +12V-REGULATED, SLEEVE on PGND. J2: RASSM10S, CENTER on +12V-AUTOMOTIVE, SLEEVE on DGND.", "source": "Power-thomson-export-sch.json components J1, J2; nets +12V-REGULATED, +12V-AUTOMOTIVE, PGND, DGND"}, {"note": "MODE pin on AGND (0 Ω) selects internal VCC and forced PWM at light load.", "source": "Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf p.14 Table 7-2"}, {"note": "Same RA_SM10 drawing (2.0 mm pin) covers both parts.", "source": "Connector - RASSM10S - SMD - NA.pdf p.1"}, {"note": "J1 (OUT) and J2 (IN) drawn one above the other in the temporary-connector box, both RASSM10S.", "source": "Power-img-sch-p2.png — temporary connectors box"}], "recommended_actions": ["Use a different connector for the output (e.g. a 2.5 mm pin barrel jack or a 2-pin locking header) so the input plug can't fit it, or label J1 and J2 clearly on the silkscreen if they must stay alike."]}], "verified_checks": [{"domain": "Power", "summary": "5 V divider keeps DCDC/+5V within 5.00–5.25 V; the note now matches.", "rule_id": ["SCH_VAL_001", "SCH_IC_001"], "component_id": ["R2", "R3", "IC1", "C3", "IC4"], "net_id": ["DCDC/+5V", "N$9", "PGND"], "evidence": [{"note": "Schematic version 228 (design 267), saved 2026-12-23 21:21, no unsaved changes before or after the capture; read source matches the Power design. No assembly variant active. Since the previous capture (version 227) only two notes changed, both on sheet 2: the 5 V note's three results were corrected, and the USB note gained the D4 / LM66200 sentence. Parts and nets are unchanged.", "source": "Power-thomson-export-sch.json project.document, project.variant, notes[]"}, {"note": "N$9 = IC1 FB, C3.1, R2.1, R3.1; R2.2 on DCDC/+5V; R3.2 on PGND. Note: '* Must be between 4.75-5.25V, which is the VCC tolerance for the downstream TJA1055. * Minimum voltage must be higher than the 5.00V nominal USB voltage.'", "source": "Power-thomson-export-sch.json nets N$9, DCDC/+5V, PGND; notes[] 'Design decision - 5V supply'"}, {"label": "DCDC/+5V nominal", "datasheet": "AP62300T VFB 0.747 / 0.763 / 0.778 V (CCM, full temperature range)", "design": "Vout = 0.763 × (1 + 58.3 / 10.2); 58.3 / 10.2 = 5.7157; 1 + 5.7157 = 6.7157; 0.763 × 6.7157 = 5.124 V (note: 5.124V)", "verdict": "ok", "source": "Buck - AP62300TWU-7 - TSOT26 - NA.pdf p.5"}, {"label": "DCDC/+5V highest (R2 +0.1 %, R3 −0.1 %, VFB max)", "datasheet": "VFB max 0.778 V; limit 5.25 V (note)", "design": "58.3 × 1.001 = 58.3583; 10.2 × 0.999 = 10.1898; 58.3583 / 10.1898 = 5.7271; 1 + 5.7271 = 6.7271; 0.778 × 6.7271 = 5.234 V (note: 5.234V)", "margin": "16 mV below 5.25 V", "verdict": "ok", "source": "Buck - AP62300TWU-7 - TSOT26 - NA.pdf p.5"}, {"label": "DCDC/+5V lowest (R2 −0.1 %, R3 +0.1 %, VFB min)", "datasheet": "VFB min 0.747 V; limit 5.00 V (note)", "design": "58.3 × 0.999 = 58.2417; 10.2 × 1.001 = 10.2102; 58.2417 / 10.2102 = 5.7043; 1 + 5.7043 = 6.7043; 0.747 × 6.7043 = 5.008 V (note: 5.008V)", "margin": "8 mV above 5.00 V", "verdict": "ok", "source": "Buck - AP62300TWU-7 - TSOT26 - NA.pdf p.5"}, {"label": "R2 / R3 ratings (RT0402BRD07…, 0.1 %, ±25 ppm/°C, 62.5 mW, 50 V working)", "datasheet": "Yageo RT series thin film; per-part figures from the LCSC product pages https://www.lcsc.com/product-detail/C852851.html and C852479.html", "design": "R2 58.3 kΩ, R3 10.2 kΩ, package R0402, SIZE 0402; 58.3 k and 10.2 k are E192 values", "verdict": "ok", "note": "No page cited from the saved Yageo RT series PDF (covers both parts); the tolerance, TCR and power agree with R3's DESCRIPTION ('.1% 25ppm').", "source": "Resistor - RT0402BRD0758K3L - 0402 - C852851.pdf (Yageo RT series); Power-thomson-export-sch.json components R2, R3"}, {"label": "Temperature drift with ±25 ppm/°C, opposite directions, 25 K from 25 °C", "datasheet": "TCR ±25 ppm/°C (LCSC pages)", "design": "ratio change 2 × 25 ppm × 25 K = 0.125 %. High: 5.7271 × 1.00125 = 5.7343; 6.7343 × 0.778 = 5.239 V. Low: 5.7043 × 0.99875 = 5.6972; 6.6972 × 0.747 = 5.003 V", "margin": "11 mV / 3 mV", "verdict": "marginal", "note": "Within both limits even with every tolerance stacked against it. Two parts of the same series on one board drift together, so the real ratio change is much smaller; the 5.00 V limit is a soft one (the buck should win over USB). Ambient 0…+45 °C from the sheet-2 note.", "source": "Power-thomson-export-sch.json notes[] 'Ambient: 0…+45 °C.'; Buck - AP62300TWU-7 - TSOT26 - NA.pdf p.5"}, {"label": "R2 / R3 dissipation", "datasheet": "62.5 mW (1/16 W, DESCRIPTION attribute)", "design": "5.234² / (58.3 k + 10.2 k) = 27.40 / 68500 = 0.40 mW", "verdict": "ok", "source": "Power-thomson-export-sch.json components R2, R3"}, {"label": "Feed-forward C3 22 pF with R2", "datasheet": "5 V: R1 56.2 kΩ with C5 10–100 pF → time constant 0.56–5.62 µs", "design": "58.3 kΩ × 22 pF = 1.28 µs; zero 1 / (2π × 1.28 µs) = 124 kHz", "verdict": "ok", "source": "Buck - AP62300TWU-7 - TSOT26 - NA.pdf p.17 Table 1"}, {"label": "Highest DCDC/+5V vs LM66200 input", "datasheet": "VIN1 5.5 V recommended max, 6 V abs max", "design": "5.234 V", "margin": "0.27 V", "verdict": "ok", "source": "Ideal-Diode-OR - LM66200DRLR - SOT-5X3-8 - NA.pdf p.4 §6.1, §6.3"}, {"note": "12V to 5V Buck Converter block shows R2 58.3kΩ/0.1% and R3 10.2kΩ/0.1% on IC1 FB, with the corrected note below it.", "source": "Power-img-sch-p2.png — 12V to 5V Buck Converter block"}]}, {"domain": "Power", "summary": "TPS552882-Q1 (IC2) set-up: 12.11 V, 7.8 V UVLO, 398 kHz, 10 A limit.", "rule_id": ["SCH_IC_001", "PWR_COMP_001"], "component_id": ["IC2", "R7", "R4", "R10", "R1", "R8", "R13", "C7", "C14", "C16", "C17"], "evidence": [{"label": "Output voltage from the FB divider", "datasheet": "VREF 1.188 / 1.2 / 1.212 V", "design": "Vout = 1.2 × (1 + 100 k / 11 k); 100 / 11 = 9.09; 1 + 9.09 = 10.09; 1.2 × 10.09 = 12.11 V (11.99–12.23 V over VREF)", "verdict": "ok", "note": "Matches the sheet-1 note (12.1 V).", "source": "Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf p.6"}, {"label": "EN/UVLO turn-on (R10 100 k / R1 18.7 k)", "datasheet": "1.23 V threshold; IUVLO 5 µA", "design": "1.23 × (1 + 100 / 18.7) = 1.23 × 6.348 = 7.81 V on; 5 µA × 100 kΩ = 0.5 V hysteresis", "verdict": "ok", "source": "Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf p.6, p.14"}, {"label": "EN pin voltage at the clamp maximum", "datasheet": "EN abs max 20 V", "design": "16.90 × 18.7 / 118.7 = 2.66 V", "verdict": "ok", "source": "Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf p.5 §6.1"}, {"label": "Switching frequency (R8 49.9 k)", "datasheet": "fSW = 1000 / (0.05 × RFSW + 20) MHz", "design": "0.05 × 49900 = 2495; 2495 + 20 = 2515; 1000 / 2515 = 0.398 MHz", "verdict": "ok", "source": "Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf p.15 Eq. 3"}, {"label": "Average inductor current limit (R13 33 k)", "datasheet": "min(1, 0.6 × VOUT) × 330000 / RILIM", "design": "1 × 330000 / 33000 = 10 A", "verdict": "ok", "source": "Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf p.17 Eq. 5"}, {"label": "Dither modulation (C7 22 nF)", "datasheet": "CDITH = 1 / (2.8 × RFSW × FMOD)", "design": "FMOD = 1 / (2.8 × 49900 × 22 nF) = 1 / 3.07 ms = 325 Hz", "verdict": "ok", "source": "Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf p.16 Eq. 4"}, {"note": "MODE on AGND: internal VCC, forced PWM. VCC needs > 4.7 µF: C14 10 µF/25 V. BOOT1 / BOOT2: C17 / C16 100 nF. ISP and ISN tied to VOUT (output current limit unused). CDC, PG and !CC open with no-connect marks.", "source": "Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf p.4 Table 5-1, p.14 Table 7-2, p.18; Power-thomson-export-sch.json nets N$24, N$17, N$25, +12V-REGULATED"}, {"note": "VIN filtered by R9 10 Ω / C1 100 nF from STAGE1_OUT; COMP R6 10 kΩ + C4 10 nF, C5 150 pF; gate resistors R14 (DR1H → Q1) and R12 (DR1L → Q2) 2.2 Ω.", "source": "Power-thomson-export-sch.json nets N$3, N$22, N$23, N$13, N$14, N$16, N$26"}, {"label": "Power-stage input capacitance", "datasheet": "'20 µF effective is a good starting point'", "design": "C33, C28, C25 3 × 10 µF/50 V X7R = 30 µF nominal on STAGE1_OUT, plus C29, C24, C32 polymer bulk", "verdict": "ok", "source": "Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf p.23 §8.2.2.5"}, {"label": "Output RMS ripple, boost mode at UVLO", "datasheet": "C20 EEH-ZU1H221V 5.2 A rms", "design": "ICOUT = 6 × √(12.11 / 7.81 − 1) = 6 × √0.5506 = 6 × 0.742 = 4.45 A rms, shared with six 22 µF ceramics", "verdict": "ok", "source": "Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf p.23 Eq. 15; Capacitor - EEH-ZU1H221V - G-case - C7182696.pdf p.2"}, {"note": "12V Buck-boost Converter block and its divider note (100 kΩ ISP–FB, 11 kΩ FB–AGND) match R7 / R4.", "source": "Power-img-sch-p1.png — 12V Buck-boost Converter block"}]}, {"domain": "Power", "summary": "L2 and the buck-side FETs are within ratings at the 10 A limit.", "rule_id": ["PWR_RATING_001", "PWR_RATING_002"], "component_id": ["L2", "Q1", "Q2"], "evidence": [{"label": "Boost inductor current at 7.81 V in, 6 A out", "design": "IL = 12.11 × 6 / (7.81 × 0.93) = 72.66 / 7.26 = 10.0 A (93 % efficiency assumed)", "verdict": "n/a", "source": "Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf p.22 Eq. 11"}, {"label": "Boost ripple and peak", "design": "ΔIL = 7.81 × (12.11 − 7.81) / (6.8 µH × 398 kHz × 12.11) = 33.58 / 32.77 = 1.02 A; peak = 10.0 + 0.51 = 10.5 A", "verdict": "n/a", "source": "Buck-Boost - TPS552882-Q1 - VQFN-HR - NA.pdf p.22 Eq. 12–13"}, {"label": "L2 SPM10065VC-6R8M-D Isat", "datasheet": "16.8 A typ", "design": "10.5 A peak", "margin": "1.6×", "verdict": "ok", "source": "Inductor 6.8uH - SPM10065VC-6R8M-D - SMD - NA.pdf p.1"}, {"label": "L2 Itemp", "datasheet": "10.4 A typ", "design": "≤ 10 A average (ILIM); ≈ 6.5 A at 12 V in", "verdict": "marginal", "note": "Reached only near UVLO at full load, which the sheet-1 note says is not needed during crank.", "source": "Inductor 6.8uH - SPM10065VC-6R8M-D - SMD - NA.pdf p.1"}, {"label": "Q1 / Q2 CSD18504Q5A ratings", "datasheet": "VDS 40 V, VGS ±20 V, RDS(on) 9.8 mΩ max at VGS 4.5 V", "design": "STAGE1_OUT ≤ 16.90 V (IC6 clamp maximum)", "margin": "2.4×", "verdict": "ok", "source": "FET-N - CSD18504Q5A - SON5x6 - C78118.pdf p.1, p.3"}, {"label": "Q1 conduction loss at the noted load", "design": "6.51² × 0.0098 = 42.38 × 0.0098 = 0.415 W (Q1 on continuously in pass-through)", "verdict": "ok", "source": "FET-N - CSD18504Q5A - SON5x6 - C78118.pdf p.3"}, {"note": "Q1 / Q2 footprint CSD18514Q5AT_THERMAL is the same SON 5×6 package; all drain pads map to D. Q1 D on STAGE1_OUT, Q1 S / Q2 D on SW1, Q2 S on PGND.", "source": "Power-thomson-export-sch.json components Q1, Q2; nets SW1, STAGE1_OUT, PGND"}]}, {"domain": "Power", "summary": "LT4363 (IC6) clamp, UV, OV, timer and gate network match the datasheet.", "rule_id": ["PWR_INPUT_001", "PWR_TVS_001", "SCH_IC_001"], "component_id": ["IC6", "Q3", "D3", "R27", "R28", "R20", "R21", "R33", "R35", "C37", "C38", "R23", "D2", "R19", "R24"], "evidence": [{"label": "Output clamp (R28 120 k / R27 10 k)", "datasheet": "VFB 1.25 / 1.275 / 1.3 V", "design": "1.275 × (1 + 120 / 10) = 1.275 × 13 = 16.58 V (16.25–16.90 V); note says 16.5 V", "verdict": "ok", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.3"}, {"label": "UV turn-on (R21 100 k / R20 29.4 k)", "datasheet": "VUV 1.24 / 1.275 / 1.31 V rising", "design": "1.275 × (1 + 100 / 29.4) = 1.275 × 4.401 = 5.61 V", "verdict": "ok", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.4"}, {"label": "OV retry-inhibit (R33 100 k / R35 6.81 k)", "datasheet": "VOV 1.24 / 1.275 / 1.31 V", "design": "1 + 100 / 6.81 = 15.684; 1.275 × 15.684 = 20.0 V (19.45–20.55 V)", "verdict": "ok", "note": "On the -2 version OV only inhibits the retry after cool-down.", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.4, p.11"}, {"label": "VCC, !SHDN, UV, OV pins at the D3 clamp peak", "datasheet": "VCC, SHDN, UV, OV abs max −60 V to 100 V; FB −0.3 V to 5.5 V", "design": "VCC and !SHDN ≤ 96.8 V; UV = 96.8 × 29.4 / 129.4 = 22.0 V; OV = 96.8 × 6.81 / 106.81 = 6.17 V; FB ≤ 16.90 × 10 / 130 = 1.30 V", "verdict": "ok", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.2"}, {"label": "Overvoltage ride-through with C37 = 100 nF", "datasheet": "tFLT 96.9 ms/µF at VDS 10 V, 15.5 ms/µF at 75 V; tWARNING 16.67 ms/µF", "design": "10 V: 9.69 + 1.67 = 11.4 ms; 75 V: 1.55 + 1.67 = 3.2 ms", "verdict": "ok", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.11–12"}, {"label": "Cool-down time", "datasheet": "tCOOL = CTMR × (2.925 V + 3.8 V) / 2 µA", "design": "0.1 µF × 6.725 V = 0.6725 µC; 0.6725 µC / 2 µA = 336 ms", "verdict": "ok", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.12"}, {"note": "Gate network C38 47 nF with R23 100 Ω and D2 1N4148W across R23, R19 10 Ω to Q3's gate (Figure 5). R32 1 kΩ / C39 100 nF VCC filter; !SHDN pulled up by R24 100 kΩ. C42 10 µF/100 V on V_PROT, C43 100 nF/100 V on +12V-AUTOMOTIVE.", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.15 Figure 5, p.16; Power-thomson-export-sch.json nets LT4363_GATE, N$28, N$1, LT4363_VCC, N$10"}, {"label": "D3 clamp vs 100 V parts", "datasheet": "5.0SMDJ60A VRWM 60 V, VBR 66.7–73.7 V, VC 96.8 V at 51.7 A (family datasheet)", "design": "LT4363 VCC 100 V abs max; Q3 / Q4 VDS 100 V; C37, C39, C43 100 nF/100 V, C42 10 µF/100 V", "verdict": "marginal", "note": "Close only at the full rated surge current; lower currents clamp lower. The placed D3 is 5.0SMDJ60A; the saved 5.0SMDJ series sheet lists it.", "source": "TVS - 5.0SMDJ64A - DO-214AB - NA.pdf p.2"}, {"label": "Q3 safe operating area during a clamp", "datasheet": "SOA curve (Fig. 4) not read numerically", "design": "e.g. 35 V input: (35 − 16.6) V × 6.5 A = 18.4 × 6.5 = 120 W for ≈ 7 ms", "verdict": "unverified", "source": "FET-N - PSMN4R8-100BSE - D2PAK - NA.pdf p.4 Fig. 4"}, {"note": "Input & Surge Protection block: Q3 drain on N$29, source on V_SNS_IN; R29 to STAGE1_OUT; IC6 SNS / OUT across R29.", "source": "Power-img-sch-p1.png — Input & Surge Protection block"}]}, {"domain": "Power", "summary": "Input current limit is 8.0–9.8 A, above the 6.5 A noted load.", "rule_id": ["PWR_FUSE_001", "PWR_RES_001"], "component_id": ["R29", "IC6", "F1", "J2"], "evidence": [{"label": "IC6 current limit with R29 = 5.62 mΩ", "datasheet": "ΔVSNS 45 / 50 / 55 mV (VCC 12 V)", "design": "45 / 5.62 = 8.01 A; 50 / 5.62 = 8.90 A; 55 / 5.62 = 9.79 A", "verdict": "ok", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.4"}, {"label": "Input current at the noted load", "design": "Pin = 12.11 V × 6 A / 0.93 = 72.66 / 0.93 = 78.13 W; 78.13 / 12 = 6.51 A", "verdict": "ok", "note": "93 % efficiency assumed.", "source": "Power-thomson-export-sch.json notes[] 'Expected max load: 6A@12V'"}, {"label": "Input voltage at which full load reaches the minimum limit", "design": "78.13 W / 8.01 A = 9.75 V", "verdict": "marginal", "note": "Below about 9.8 V at 6 A IC6 limits and retries; the notes say full load is not needed during crank.", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.10"}, {"label": "J2 current rating", "datasheet": "not on the saved drawing ('High amp' in the title only)", "design": "≤ 9.79 A", "verdict": "unverified", "source": "Connector - RASSM10S - SMD - NA.pdf p.1"}, {"note": "F1: Keystone 3588-15 (blue) holder, holder family UL rated 20 A; FUSE_RATING 15A/32V/FAST; between +12V-AUTOMOTIVE and V_PROT. 15 A is above the 9.79 A current limit, so the fuse opens only on a fault such as a reversed input.", "source": "Fuse-Holder - 3588-20 - SMD - NA.pdf p.1; Power-thomson-export-sch.json component F1"}, {"note": "Fuse ratings used are F1's FUSE_RATING attribute (15 A, 32 V, fast); the BP-ATM-15-RP sheet is the fitted fuse's datasheet.", "source": "Fuse - BP-ATM-15-RP - ATM - NA.pdf p.1"}]}, {"domain": "Power", "summary": "Reverse protection follows LT4363 Figure 6; a reversed input blows F1.", "rule_id": ["PWR_INPUT_001", "SCH_POL_001", "SCH_FET_001"], "component_id": ["Q4", "Q5", "Z1", "D5", "R31", "R25", "R34", "D3", "F1"], "evidence": [{"note": "Q4 source on V_PROT, drain to Q3's drain (N$29): back-to-back with Q3. Q4 gate (N$2) fed from LT4363_GATE through R31 1 MΩ and R25 10 kΩ; Q5 E on V_PROT, C on N$30, B via R34 10 kΩ and D5 to DGND pulls the gate to the source when the input is reversed. Same as Figure 6 (2N3904, 1N4148, 1 MΩ, 10 kΩ).", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.15 Figure 6; Power-thomson-export-sch.json nets N$2, N$30, N$33, N$15, N$29"}, {"label": "Z1 voltage vs Q4 gate rating", "datasheet": "BZT52C15: VZ 13.8 / 15 / 15.6 V; Q4 VGS ±20 V", "design": "≤ 15.6 V clamp", "verdict": "ok", "source": "Zener - BZT52C15Q-7-F - SOD-123 - C507912.pdf p.2; FET-N - PSMN4R8-100BSE - D2PAK - NA.pdf p.3"}, {"label": "Q5 SMMBT3904TT1G collector-emitter", "datasheet": "VCEO 40 V, VEBO 6.0 V, IC 200 mA (family datasheet)", "design": "VCE = Q4 VGS ≤ 15.6 V (Z1)", "verdict": "ok", "source": "BJT-NPN - MMBT3904TT1G - SC-75 - C242260.pdf p.1"}, {"label": "D5 reverse voltage in a surge", "datasheet": "1N4148W VR 100 V", "design": "≤ 96.8 V (D3 clamp)", "verdict": "marginal", "note": "Read from the generic 1N4148W sheet; the placed part is Diotec 1N4148W (sheets cited in the capacitor-ratings check).", "source": "Diode - 1N4148W - SOD-123 - NA.pdf p.2"}, {"label": "R31 (1 MΩ AC0402) voltage at the D3 clamp peak", "datasheet": "AC0402: max working 75 V, max overload 100 V", "design": "N$2 ≈ 96.8 − 0.9 = 95.9 V; GATE ≈ 20 V; V(R31) = (95.9 − 20) × 1.00 / 1.01 = 75.1 V", "verdict": "marginal", "note": "Only for milliseconds at the peak of a full-current surge, below the overload rating.", "source": "Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf p.5–6 Table 2"}, {"label": "D3 forward surge on a reversed battery", "datasheet": "IFSM 300 A, 8.3 ms half sine", "design": "carries the reversed-battery current until F1 (15 A fast) opens", "verdict": "marginal", "note": "Depends on the battery's short-circuit current and the fuse's clearing time; the note says the fuse is meant to blow.", "source": "TVS - 5.0SMDJ64A - DO-214AB - NA.pdf p.1"}, {"note": "Note: 'Design decision - reverse polarity protection: On reverse polarity event, the fuse is intended to blow.'", "source": "Power-img-sch-p1.png — Reverse protection block"}]}, {"domain": "Power", "summary": "STAGE1_OUT bulk and the polymer and gate capacitors are within ratings.", "rule_id": ["PWR_DECPL_002", "SCH_POL_001"], "component_id": ["C29", "C24", "C32", "C20", "C23", "C38", "C42", "C44", "C45"], "evidence": [{"label": "Bulk vs ceramic on STAGE1_OUT", "datasheet": "bulk ≥ 22 µF and ≥ 10 × ceramic on the DC/DC input", "design": "ceramic C33, C28, C25 3 × 10 = 30 µF; 10 × 30 = 300 µF; bulk C29, C24, C32 3 × 100 = 300 µF", "verdict": "ok", "source": "Surge-Stopper - LT4363-2 - MSOP-12 - NA.pdf p.16"}, {"note": "C29, C24, C32 EEH-ZA1H101V: 100 µF 50 V polymer hybrid, on ≤ 16.9 V; polarity + on STAGE1_OUT, − on PGND.", "source": "Capacitor - EEH-ZA1H101V - G-case - NA.pdf p.1; Power-thomson-export-sch.json nets STAGE1_OUT, PGND"}, {"label": "C20 / C23 EEH-ZU1H221V", "datasheet": "50 V, 220 µF; ripple 5200 mA rms at 100 kHz / 125 °C", "design": "C20 ≤ 12.23 V; C23 ≤ 5.24 V", "verdict": "ok", "source": "Capacitor - EEH-ZU1H221V - G-case - C7182696.pdf p.2"}, {"label": "C38 C1206X473KMRECAUTO voltage", "datasheet": "63 V, X7R", "design": "gate network, ≤ 16.9 + 13 = 29.9 V", "verdict": "ok", "source": "Capacitor - C1206X473KMRECAUTO - 1206 - C2251669.pdf p.2–3"}, {"label": "C42 CL32Y106KCJ6PJE voltage on V_PROT", "datasheet": "100 V, 10 µF, X7S", "design": "V_PROT ≤ 96.8 V (D3 clamp at full surge current)", "verdict": "ok", "note": "Rating from the part's VALUE (10uF/100V) and DESCRIPTION, which match the saved sheet's part number.", "source": "Capacitor - CL32Y106KCJ6PJE - 1210 - C22380041.pdf"}, {"note": "C45 (DCDC/+5V) and C44 (+5V-REGULATED) are GRT155R61A105KE01D 1 µF 10 V X5R: 10 / 5.234 = 1.91× margin at the highest buck output.", "source": "Power-thomson-export-sch.json components C44, C45 (DESCRIPTION '1 uF 10 VDC')"}]}, {"domain": "Power", "summary": "Ceramic capacitor voltage ratings clear their rails.", "rule_id": ["SCH_VAL_001", "PWR_RATING_002"], "component_id": ["C1", "C2", "C4", "C6", "C7", "C8", "C9", "C10", "C14", "C15", "C16", "C17", "C18", "C19", "C21", "C22", "C25", "C28", "C33", "C40", "D2", "D5", "R17"], "evidence": [{"label": "CGA2B3X5R1H104K050BB 100 nF 50 V X5R (C1, C2, C10, C16, C17, C19, C22)", "datasheet": "50 V (rating code 1H)", "design": "highest: C1 on N$3, IC2 VIN ≤ 16.9 V; bootstrap caps ≈ 5 V; others ≤ 5.24 V", "margin": "2.96×", "verdict": "ok", "note": "Rating from the part's VALUE / DESCRIPTION attributes.", "source": "Capacitor - CGA2B3X5R1H104K050BB - 0402 - C2168987.pdf; Power-thomson-export-sch.json nets N$3, N$11, N$17, N$25"}, {"label": "CGA2B3X5R1H103K050BB 10 nF 50 V X5R (C4, C40)", "datasheet": "50 V", "design": "C4 on COMP (N$22), C40 on ADC_VREF 3.0 V", "verdict": "ok", "source": "Capacitor - CGA2B3X5R1H103K050BB - 0402 - C3901680.pdf"}, {"label": "C0402C223J5RACAUTO 22 nF 50 V X7R (C7)", "datasheet": "50 V", "design": "IC2 DITH/SYNC (N$19), a few volts at most", "verdict": "ok", "source": "Capacitor - C0402C223J5RACAUTO - 0402 - C6756502.pdf"}, {"label": "CGA4J1X7R1H475K125AC 4.7 µF 50 V X7R (C8, C18)", "datasheet": "50 V", "design": "C8 on +12V-REGULATED ≤ 12.23 V; C18 on USB_VCC ≤ 10.3 V (D4 clamp)", "margin": "4.1×", "verdict": "ok", "source": "Capacitor - CGA4J1X7R1H475K125AC - 0805 - C2182133.pdf"}, {"label": "CGA4J1X7S1E106K125AC 10 µF 25 V X7S (C15)", "datasheet": "25 V", "design": "+12V-REGULATED ≤ 12.23 V", "margin": "2.04×", "verdict": "ok", "note": "X7S in 0805 loses much of its capacitance at 12 V, but C15 is one of many output capacitors.", "source": "Capacitor - CGA4J1X7S1E106K125AC - 0805 - C2181350.pdf"}, {"label": "CGA5L1X7R1E106K160AC 10 µF 25 V X7R (C14)", "datasheet": "25 V", "design": "IC2 VCC (N$24) ≈ 5 V", "verdict": "ok", "source": "Capacitor - CGA5L1X7R1E106K160AC - 1206 - C2168260.pdf"}, {"label": "KAF32LR71H106KU 10 µF 50 V X7R (C6, C9, C21, C25, C28, C33)", "datasheet": "50 V", "design": "highest: C25 / C28 / C33 on STAGE1_OUT ≤ 16.9 V", "margin": "2.96×", "verdict": "ok", "source": "Capacitor - KAF32LR71H106KU - 1210 - C18299728.pdf; Power-thomson-export-sch.json net STAGE1_OUT"}, {"note": "Other ceramics rated from their attributes (no PDF saved; ratings well clear): C26, C27, C30, C31, C34, C35 CNC6P1X7R1H226K250AE 22 µF 50 V on +12V-REGULATED; C12, C37, C39, C43 CGA4J2X7R2A104K125AE 100 nF 100 V; C11, C46 GRM21BR61E226ME44K 22 µF 25 V on DCDC/+5V; C13 CGA4J3X7R1E225K125AB 2.2 µF 25 V on +3V3; C3 GRM1555C1H220JA01D 22 pF 50 V C0G; C5 GRM1555C1H151JA01J 150 pF 50 V C0G.", "source": "Power-thomson-export-sch.json components (VALUE, DESCRIPTION)"}, {"note": "D2 / D5 are Diotec 1N4148W in SOD-123F (footprint SODFL3816X120N, MANUFACTURER_NAME Diotec): these two files are the placed part's datasheet.", "source": "Diode - 1N4148W - SOD-123F - Diotec.pdf; Diode - 1N4148W - SOD-123F - NA.pdf; Power-thomson-export-sch.json components D2, D5"}, {"note": "R17 330 Ω is AC0402FR-7W330RL, the same Yageo AC0402 '7W' (1/8 W) series used for its dissipation check.", "source": "Resistor - AC0402FR-7W330RL - 0402 - NA.pdf; Power-thomson-export-sch.json component R17"}]}, {"domain": "Power", "summary": "AP62300 (IC1) inductor, capacitors and EN divider are fine.", "rule_id": ["SCH_IC_001", "PWR_RATING_001"], "component_id": ["IC1", "L1", "R5", "R30", "C2", "C3", "C6", "C8", "C9", "C11", "C46"], "evidence": [{"label": "L1 ripple and peak at 3 A", "datasheet": "fSW 750 kHz (VOUT 5 V, CCM)", "design": "ΔIL = 5.12 × (12.11 − 5.12) / (12.11 × 3.3 µH × 750 kHz) = 35.79 / 29.97 = 1.19 A; peak = 3 + 0.60 = 3.60 A", "verdict": "n/a", "source": "Buck - AP62300TWU-7 - TSOT26 - NA.pdf p.5"}, {"label": "L1 XAL4030-332ME saturation", "datasheet": "Isat 5.9 A; Irms 5.0 A", "design": "3.60 A peak", "margin": "1.6×", "verdict": "ok", "source": "Inductor 3.3uH - XAL4030-332MEC - 4x4 - NA.pdf p.1"}, {"label": "EN turn-on (R5 100 k / R30 22.1 k)", "datasheet": "VEN_H 1.20 V typ, 1.25 V max", "design": "1.2 × (1 + 100 / 22.1) = 1.2 × 5.525 = 6.63 V; EN at 12.23 V = 12.23 × 22.1 / 122.1 = 2.21 V", "verdict": "ok", "source": "Buck - AP62300TWU-7 - TSOT26 - NA.pdf p.5"}, {"note": "Table 1 for 5 V: L 3.3 µH, CIN 10 µF, COUT 2 × 22 µF, feed-forward 10–100 pF. Design: L1 3.3 µH; C6 10 µF + C8 4.7 µF in; C11 + C46 22 µF/25 V, C9 10 µF, C10 100 nF, C45 1 µF out; C3 22 pF; C2 100 nF BST.", "source": "Buck - AP62300TWU-7 - TSOT26 - NA.pdf p.17 Table 1; Power-thomson-export-sch.json nets DCDC/+5V, N$9, N$11, DCDC-SW, +12V-REGULATED"}]}, {"domain": "Power", "summary": "AP2112K (IC3), LM66200 (IC4) and the power LED are within limits.", "rule_id": ["SCH_IC_001", "THM_DISS_001"], "component_id": ["IC3", "IC4", "D1", "R17"], "evidence": [{"label": "IC3 input voltage", "datasheet": "VCC abs max 6.5 V", "design": "+5V-REGULATED ≤ 5.234 V from the buck", "verdict": "ok", "source": "LDO - AP2112K-3.3TRG1 - SOT-25 - NA.pdf p.3"}, {"label": "IC3 junction temperature at 150 mA, 45 °C", "datasheet": "θJA 184 °C/W (SOT25); TJ 150 °C", "design": "P = (5.234 − 3.3) × 0.15 = 0.290 W; 0.290 × 184 = 53.4 K; 45 + 53.4 = 98 °C", "verdict": "ok", "note": "Load and ambient from the sheet-2 notes (150 mA, 0…+45 °C).", "source": "LDO - AP2112K-3.3TRG1 - SOT-25 - NA.pdf p.3"}, {"note": "IC3 EN tied to VIN, C44 1 µF in, C13 2.2 µF out; pin 4 NC. IC4 !ON on PGND (always on, active low, as the sheet-2 note says); ST status output open.", "source": "Ideal-Diode-OR - LM66200DRLR - SOT-5X3-8 - NA.pdf p.3 Table 5-1; Power-thomson-export-sch.json nets PGND, +5V-REGULATED, +3V3-REGULATED"}, {"label": "IC4 soft-start inrush on a USB-only plug-in", "datasheet": "tSS 1.7 ms at 5 V; IINRUSH = COUT × VOUT / tSS", "design": "COUT = C23 220 + C21 10 + C44 1 + C22 0.1 = 231.1 µF; 231.1 µF × 5 V = 1155.5 µC; 1155.5 µC / 1.7 ms = 0.68 A", "verdict": "ok", "note": "Within the '≥ 1 A inrush' the sheet-2 note asks of the USB host; tSS is specified at 10 µF, so with 231 µF the real figure may differ.", "source": "Ideal-Diode-OR - LM66200DRLR - SOT-5X3-8 - NA.pdf p.6, p.10 Eq. 1"}, {"label": "D1 LTST-C190KSKT current through R17 330 Ω", "datasheet": "VF 1.8–2.4 V at 20 mA; 30 mA max", "design": "(5.008 − 2.4) / 330 = 7.9 mA; (5.234 − 1.8) / 330 = 10.4 mA", "verdict": "ok", "source": "LED - LTST-C190KSKT - 0603 - C125095.pdf p.3, p.4"}, {"label": "R17 dissipation", "datasheet": "AC0402 '7W' 1/8 W", "design": "0.0104² × 330 = 0.0357 W", "verdict": "ok", "source": "Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf p.2"}]}, {"domain": "EMC", "summary": "USB data lines: IC5 wiring keeps D+ and D− the right way round.", "rule_id": ["EMC_ESD_001", "SCH_SYMBOL_001"], "component_id": ["IC5", "J4", "J3"], "evidence": [{"note": "IC5 pin map: 1 / 6 = I/O1, 3 / 4 = I/O2, 5 VBUS, 2 GND. USB_N (J4 D−) → IC5 I/O1 → USB_DN (J3.6); USB_P (J4 D+) → IC5 I/O2 → USB_DP (J3.5); VBUS on USB_VCC, GND on PGND.", "source": "TVS - USBLC6-2SC6 - SOT-23-6 - NA.pdf p.1; Power-thomson-export-sch.json component IC5, nets USB_P, USB_N, USB_DP, USB_DN"}, {"note": "USB ESD Protection block: IC5 between the USB_P / USB_N and USB_DP / USB_DN labels.", "source": "Power-img-sch-p2.png — USB ESD Protection block"}]}, {"domain": "Analog", "summary": "LM4040 (IC7) bias is in range; each ground joins PGND once.", "rule_id": ["EMC_GND_001"], "component_id": ["IC7", "R22", "R26", "C40", "R11", "R18"], "evidence": [{"label": "IC7 bias current through R22 200 Ω", "datasheet": "IRMIN 67 µA max (A grade); up to 15 mA", "design": "(3.25 − 3.0) / 200 = 1.25 mA; (3.35 − 3.0) / 200 = 1.75 mA", "verdict": "ok", "source": "Voltage-Ref - LM4040AIM3-3.0 - SOT-23 - NA.pdf p.1, p.2 (family datasheet; LM4040AEM3-3.0+T in the ordering table)"}, {"note": "ADC_VREF filtered by R26 49.9 Ω / C40 10 nF to AGND; a note asks for a second RC stage at the receiving ADC.", "source": "Power-thomson-export-sch.json nets N$7, ADC_VREF, notes[]"}, {"note": "R11 (0 Ω, AGND–PGND) is the only AGND–PGND link; R18 (0 Ω, DGND–PGND) the only DGND–PGND link. J3 pin 8 PGND, pin 4 AGND. The ground notes on sheet 1 and the PGND note on sheet 2 match the netlist.", "source": "Power-thomson-export-sch.json nets AGND, DGND, PGND; components R11, R18, J3"}, {"label": "R18 carries the input return current", "datasheet": "Keystone 5106: 0.5 W at 70 °C with 20 A", "design": "J2 SLEEVE on DGND, so ≈ 6.5 A (≤ 9.79 A in limit) returns through R18", "margin": "2.0×", "verdict": "ok", "source": "Resistor - 5106 - 0805 - C2073530.pdf p.1"}, {"note": "ADC Clamp block on sheet 2; AGND / DGND notes on sheet 1.", "source": "Power-img-sch-p1.png — ground notes beside the AGND / DGND labels; Power-img-sch-p2.png — ADC Clamp block"}]}, {"domain": "DFT", "summary": "ERC is current and clean; unconnected pins are intentional.", "rule_id": ["DFT_DRC_001", "SCH_FLOAT_001", "SCH_NET_002"], "evidence": [{"note": "ERC ran at capture, results_current true, 8 warnings, all approved (J4 SHIELD1–6 on DGND, J4 VCC on USB_VCC, J4 GND on PGND), 0 active.", "source": "Power-thomson-export-erc.json"}, {"note": "Unconnected: IC3 NC and IC7 N.C. (NC pins), IC4 ST (status output), IC6 ENOUT / !FLT and IC2 PG / !CC / CDC (no-connect marks), J4 ID, J1 / J2 SHUNT. No active-device input floats; floating_inputs is empty. +12V-AUTOMOTIVE as a single-pin net is the sheet-2 segment (J2 CENTER) of the same-named net on sheet 1.", "source": "Power-thomson-export-sch.json analysis.unconnected_pins, analysis.floating_inputs, analysis.single_pin_nets"}, {"note": "Test points on every rail: TP8 AGND, TP9 DGND, TP3 PGND, TP6 STAGE1_OUT, TP10 +12V-REGULATED, TP11 +12V-AUTOMOTIVE, TP5 V_PROT, TP1 +3V3, TP4 / TP2 +5V, TP13 DCDC/+5V, TP7 ADC_VREF, TP12 USB_VCC.", "source": "Power-img-sch-p1.png; Power-img-sch-p2.png"}]}, {"domain": "Documentation", "summary": "Datasheets not available", "evidence": [{"label": "J3 Molex 87891-0808", "datasheet": "not available", "verdict": "unverified", "note": "Download from molex.com was refused in an earlier run. Save as 'Connector - 87891-0808 - 1X08 - NA.pdf'.", "source": "Power-thomson-export-sch.json component J3"}, {"label": "J4 Amphenol 10103594-0001LF", "datasheet": "not available", "verdict": "unverified", "note": "Download from Amphenol was refused in an earlier run; the 1.8 A rating used comes from J4's CURRENT-RATING attribute. Save as 'Connector - 10103594-0001LF - MicroB - NA.pdf'.", "source": "Power-thomson-export-sch.json component J4"}, {"label": "R3 Yageo RT0402BRD0710K2L", "datasheet": "Yageo RT series sheet saved under R2's name (covers both)", "verdict": "unverified", "note": "Same RT series as R2; ratings from https://www.lcsc.com/product-detail/C852479.html. A copy for R3 would go under 'Resistor - RT0402BRD0710K2L - 0402 - C852479.pdf'.", "source": "Resistor - RT0402BRD0758K3L - 0402 - C852851.pdf; Power-thomson-export-sch.json component R3"}]}], "cross_checks": [], "thomsonlint_source": {"branch": "main", "commit": "bb40519", "release": null}};
+const ISSUES = FINDINGS_DATA.issues || [];
+const VERIFIED = FINDINGS_DATA.verified_checks || [];
+const CROSS = FINDINGS_DATA.cross_checks || [];
+const SOURCES = FINDINGS_DATA.source_documents || [];
+const DESIGN_INFO = {"documents": [{"name": "Power", "version": 267, "latest_version": 266, "saved_at": "2026-12-23T21:21:40Z", "saved_by": "Turbo Fredriksson", "file_id": "urn:adsk.wipprod:dm.lineage:JyLqSwb0Qh2vXRa0Fp0Fmg", "version_id": "urn:adsk.wipprod:fs.file:vf.JyLqSwb0Qh2vXRa0Fp0Fmg?version=267", "role": "Design", "available": true}, {"name": "Power", "unsaved_changes": false, "version": 228, "latest_version": 228, "saved_at": "2026-12-23T21:21:38Z", "saved_by": "Turbo Fredriksson", "file_id": "urn:adsk.wipprod:dm.lineage:x0shEIHXQn-IOmTgK3SR6g", "version_id": "urn:adsk.wipprod:fs.file:vf.x0shEIHXQn-IOmTgK3SR6g?version=228", "project": "Gear Switch Controller", "available": true, "read_source": "Power", "read_source_matches": true, "fusion_build": "2707.1.38", "unsaved_changes_at_end": false, "role": "Schematic"}], "files": ["Power-thomson-export-erc.json", "Power-thomson-export-sch.json"], "fingerprint": "sha256:781f69d87f4c2449"};
+// The report's own folder as findings paths spell it ("exports/<design>" or
+// "exports/<design>/history/<stamp>"), or null outside exports/.
+const REPORT_DIR = "exports/Power";
+
+// The history/<stamp> folder name for a report in a run's history copy,
+// null for the live report in the export folder.
+const RUN_STAMP = null;
+
+const SEVERITY_ORDER = ["Critical", "Major", "Minor", "Advisory", "Informational"];
+// Triage statuses (issue #32). The live report keeps the original key, so its
+// statuses carry over from run to run; each history copy has its own, so
+// opening one never overwrites the live report's (or another run's).
+const liveKey = "thomsonlint-review-" + FINDINGS_DATA.project_name;
+// An exported file (#31) has its own key, so opening it changes nobody's own
+// statuses; it starts from the statuses it was exported with.
+// A browser may refuse storage (private window, policy, file:// setting). The
+// report still works then; it says that statuses won't be kept.
+let storageWorks = true;
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch(e) { storageWorks = false; return null; }
+}
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); } catch(e) { storageWorks = false; }
+}
+const storageKey = (RUN_STAMP ? liveKey + "@" + RUN_STAMP : liveKey)
+  + (EMBEDDED ? "!exported-" + EMBEDDED.exported_at : "");
+// The export fingerprint of the run the live statuses were last opened with.
+const liveFingerprintKey = liveKey + ":fingerprint";
+
+function loadStatuses() {
+  let raw = storageGet(storageKey);
+  if (raw === null && EMBEDDED) return Object.assign({}, EMBEDDED.statuses);
+  if (raw === null && RUN_STAMP && DESIGN_INFO.fingerprint
+      && storageGet(liveFingerprintKey) === DESIGN_INFO.fingerprint) {
+    // First open of the history copy of the run the live report shows:
+    // start from its statuses, and keep them, so a later run doesn't change them.
+    raw = storageGet(liveKey);
+    if (raw !== null) storageSet(storageKey, raw);
+  }
+  try { return JSON.parse(raw) || {}; } catch(e) { return {}; }
+}
+function saveStatuses(s) { storageSet(storageKey, JSON.stringify(s)); }
+if (!RUN_STAMP && !EMBEDDED && DESIGN_INFO.fingerprint) {
+  storageSet(liveFingerprintKey, DESIGN_INFO.fingerprint);
+}
+let statuses = loadStatuses();
+
+// An issue's triage key follows the issue, not its place in the list: the
+// rule plus a hash of its summary, with #2, #3 ... for exact repeats. The old
+// "rule:index" keys moved triage to another issue when a review reordered
+// its issues.
+function summaryHash(text) {
+  let h = 5381;
+  for (const ch of String(text || "")) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
+  return h.toString(36);
+}
+const ISSUE_KEYS = (() => {
+  const seen = {};
+  return ISSUES.map(issue => {
+    const base = ruleIdStr(issue.rule_id || "_") + "~" + summaryHash(issue.summary);
+    seen[base] = (seen[base] || 0) + 1;
+    return seen[base] > 1 ? base + "#" + seen[base] : base;
+  });
+})();
+function findingKey(issue, idx) { return ISSUE_KEYS[idx]; }
+
+// Statuses saved under the old "rule:index" keys move once to the new keys
+// of the issues at those positions, then the old keys are dropped.
+function migrateStatuses(s) {
+  let moved = false;
+  ISSUES.forEach((issue, idx) => {
+    const old = (issue.rule_id || "_") + ":" + idx;
+    if (s[old] !== undefined) {
+      if (s[ISSUE_KEYS[idx]] === undefined) s[ISSUE_KEYS[idx]] = s[old];
+      moved = true;
+    }
+  });
+  for (const k of Object.keys(s)) {
+    if (/^[^~]*:\d+$/.test(k)) { delete s[k]; moved = true; }
+  }
+  return moved;
+}
+if (migrateStatuses(statuses)) saveStatuses(statuses);
+
+function init() {
+  document.getElementById("projectName").textContent = FINDINGS_DATA.project_name;
+  document.getElementById("reviewDate").textContent = FINDINGS_DATA.export_date || FINDINGS_DATA.review_date || "N/A";
+  renderDesignVersion();
+
+  // Source documents block
+  if (SOURCES.length) {
+    const html = '<div class="source-docs"><h3>Source documents (' + SOURCES.length + ')</h3><ul>' +
+      SOURCES.map(s => {
+        const href = imageHrefFromSource(s.path);
+        const thumb = href ? renderImageThumb(href, s.label || s.path) : '';
+        return '<li><span class="kind">' + esc(s.kind || "—") + '</span>' + thumb + esc(s.path) + (s.label ? ' — ' + esc(s.label) : '') + '</li>';
+      }).join("") +
+      '</ul></div>';
+    document.getElementById("sourceDocs").innerHTML = html;
+  }
+
+  // Populate domain filter (across all sections)
+  const domains = [...new Set([...ISSUES, ...VERIFIED, ...CROSS].map(i => i.domain).filter(Boolean))].sort();
+  const domainSel = document.getElementById("filterDomain");
+  domains.forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = d; domainSel.appendChild(o); });
+
+  // Populate severity filter
+  const sevSel = document.getElementById("filterSeverity");
+  SEVERITY_ORDER.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; sevSel.appendChild(o); });
+
+  render();
+
+  domainSel.addEventListener("change", render);
+  sevSel.addEventListener("change", render);
+  document.getElementById("filterStatus").addEventListener("change", render);
+  document.getElementById("btnReset").addEventListener("click", () => { if(confirm("Reset all statuses to Open?")) { statuses = {}; saveStatuses(statuses); render(); } });
+  document.getElementById("btnExport").addEventListener("click", exportSummary);
+  document.getElementById("btnExportFile").addEventListener("click", exportFile);
+}
+
+function getStatus(key) { return statuses[key] || "Open"; }
+
+function render() {
+  const domainF = document.getElementById("filterDomain").value;
+  const sevF = document.getElementById("filterSeverity").value;
+  const statusF = document.getElementById("filterStatus").value;
+
+  const container = document.getElementById("findings");
+  container.innerHTML = "";
+
+  const counts = {total: 0, Critical: 0, Major: 0, Minor: 0, Advisory: 0, Informational: 0, Open: 0, Accept: 0, Ignore: 0};
+
+  const grouped = {};
+  SEVERITY_ORDER.forEach(s => grouped[s] = []);
+
+  ISSUES.forEach((issue, idx) => {
+    const key = findingKey(issue, idx);
+    const st = getStatus(key);
+    counts.total++;
+    counts[issue.severity] = (counts[issue.severity] || 0) + 1;
+    counts[st]++;
+
+    if (domainF && issue.domain !== domainF) return;
+    if (sevF && issue.severity !== sevF) return;
+    if (statusF && st !== statusF) return;
+
+    grouped[issue.severity || "Informational"].push({issue, idx, key, status: st});
+  });
+
+  document.getElementById("storageNote").textContent = storageWorks ? "" :
+    "This browser isn't keeping the statuses: they are lost when the page closes. Use Export File to save them.";
+
+  // Stats
+  const statsEl = document.getElementById("stats");
+  statsEl.innerHTML =
+    `<span class="stat">Issues: ${counts.total}</span>` +
+    SEVERITY_ORDER.filter(s => counts[s]).map(s => `<span class="stat ${s.toLowerCase()}">${s}: ${counts[s]}</span>`).join("") +
+    `<span class="stat">Open: ${counts.Open}</span>` +
+    `<span class="stat">Accepted: ${counts.Accept}</span>` +
+    `<span class="stat">Ignored: ${counts.Ignore}</span>` +
+    (VERIFIED.length ? `<span class="stat verified">Verified checks: ${VERIFIED.length}</span>` : "") +
+    (CROSS.length ? `<span class="stat cross">Cross checks: ${CROSS.length}</span>` : "");
+
+  // Summary table (issues only)
+  const tableEl = document.getElementById("summaryTable");
+  let thtml = '<table class="summary-table"><thead><tr><th>#</th><th>Severity</th><th>Rule ID</th><th>Summary</th></tr></thead><tbody>';
+  let rowNum = 0;
+  SEVERITY_ORDER.forEach(sev => {
+    ISSUES.forEach((issue, idx) => {
+      if (issue.severity !== sev) return;
+      const key = findingKey(issue, idx);
+      const st = getStatus(key);
+      if (domainF && issue.domain !== domainF) return;
+      if (sevF && issue.severity !== sevF) return;
+      if (statusF && st !== statusF) return;
+      rowNum++;
+      thtml += `<tr><td>${rowNum}</td><td><span class="sev-badge ${issue.severity}">${issue.severity}</span></td><td class="mono">${esc(ruleIdStr(issue.rule_id))}</td><td>${esc(issue.summary)}</td></tr>`;
+    });
+  });
+  thtml += '</tbody></table>';
+  tableEl.innerHTML = rowNum ? thtml : '';
+
+  let anyVisible = false;
+  SEVERITY_ORDER.forEach(sev => {
+    const items = grouped[sev];
+    if (!items.length) return;
+    anyVisible = true;
+
+    const section = document.createElement("div");
+    section.className = "severity-group";
+    section.innerHTML = `<h2>${sev} (${items.length})</h2>`;
+
+    items.forEach(({issue, idx, key, status}) => {
+      const card = document.createElement("div");
+      card.className = `card severity-${issue.severity} status-${status}`;
+      card.innerHTML = buildIssueCard(issue, key, status);
+      section.appendChild(card);
+      attachCardHandlers(card, key);
+    });
+
+    container.appendChild(section);
+  });
+
+  if (!anyVisible && rowNum === 0) container.innerHTML = '<div class="empty">No issues match the current filters.</div>';
+
+  // Static sections (verified_checks, cross_checks) — not filtered
+  document.getElementById("verifiedSection").innerHTML = renderStaticSection(
+    "Verified checks",
+    "Analyses the reviewer performed where the result was OK. Read-only.",
+    VERIFIED, "verified"
+  );
+  document.getElementById("crossSection").innerHTML = renderStaticSection(
+    "Cross-cutting checks",
+    "Design-wide analyses spanning multiple ontology rules. Read-only.",
+    CROSS, "cross"
+  );
+}
+
+function attachCardHandlers(card, key) {
+  const toggleBtn = card.querySelector(".toggle-details");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", function() {
+      const det = card.querySelector(".card-details");
+      det.classList.toggle("open");
+      this.textContent = det.classList.contains("open") ? "Hide details" : "Show details";
+    });
+  }
+  card.querySelectorAll(".actions button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      statuses[key] = btn.dataset.status;
+      saveStatuses(statuses);
+      render();
+    });
+  });
+}
+
+function renderStaticSection(title, intro, items, kind) {
+  if (!items.length) return "";
+  const cards = items.map((it, idx) => {
+    const inner = buildStaticCard(it, kind);
+    return `<div class="card kind-${kind}">${inner}</div>`;
+  }).join("");
+  const html =
+    `<div class="section"><div class="section-header">${esc(title)} (${items.length})</div>` +
+    `<div class="section-intro">${esc(intro)}</div>` +
+    cards + `</div>`;
+  // Attach toggle handlers after insertion via setTimeout
+  setTimeout(() => {
+    document.querySelectorAll(`.card.kind-${kind} .toggle-details`).forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", function() {
+        const det = this.parentElement.querySelector(".card-details");
+        det.classList.toggle("open");
+        this.textContent = det.classList.contains("open") ? "Hide details" : "Show details";
+      });
+    });
+  }, 0);
+  return html;
+}
+
+function ruleIdStr(rid) {
+  if (!rid) return "";
+  if (Array.isArray(rid)) return rid.join(", ");
+  return rid;
+}
+
+function renderDesignVersion() {
+  // Which saved version of the design this review describes (from the
+  // capture's export JSONs), plus a fingerprint of the export files.
+  const el = document.getElementById("designVersion");
+  const lines = [];
+  (DESIGN_INFO.documents || []).forEach(d => {
+    if (!d.available) { lines.push(`${d.role}: version unknown (${d.reason || "not recorded"})`); return; }
+    let t = `${d.role}: ${d.name}`;
+    if (d.version != null) t += ` — version ${d.version}` + (d.latest_version != null && d.latest_version !== d.version ? ` (latest is ${d.latest_version})` : "");
+    if (d.saved_at) t += `, saved ${d.saved_at.replace("T", " ").replace("Z", " UTC")}`;
+    if (d.saved_by) t += ` by ${d.saved_by}`;
+    if (d.unsaved_changes) t += " — HAD UNSAVED CHANGES at capture (matches no saved version)";
+    if (d.unsaved_changes_at_end && !d.unsaved_changes) t += " — capture left it modified";
+    lines.push(t);
+  });
+  const scope = {schematic: "schematic only", board: "board layout only"}[FINDINGS_DATA.review_scope];
+  if (scope) lines.unshift(`Review scope: ${scope} (partial review)`);
+  // Which ThomsonLint made it, only when not main or a release (issue #40).
+  const src = FINDINGS_DATA.thomsonlint_source;
+  if (src && !src.release && src.branch !== "main")
+    lines.push(`ThomsonLint: ${src.branch ? "branch " + src.branch : "detached HEAD"}, commit ${src.commit}`);
+  if (EMBEDDED) lines.unshift(`Shared copy: exported ${EMBEDDED.exported_at.replace("T", " ").replace("Z", " UTC")} with its triage statuses`);
+  if (DESIGN_INFO.fingerprint) lines.push(`Export fingerprint: ${DESIGN_INFO.fingerprint} (${DESIGN_INFO.files.length} export file${DESIGN_INFO.files.length === 1 ? "" : "s"})`);
+  el.innerHTML = lines.map(esc).join("<br>");
+  if (!lines.length) el.style.display = "none";
+}
+
+function imageHrefFromSource(s) {
+  if (!s) return null;
+  const m = String(s).match(/(\S+\.(?:png|jpe?g|svg))/i);
+  if (!m) return null;
+  let href = m[1];
+  // A path into the report's own folder resolves relative to the report —
+  // also for a copy under history/<stamp>/, whose findings point at the copy.
+  if (REPORT_DIR && href.indexOf(REPORT_DIR + "/") === 0) return href.substring(REPORT_DIR.length + 1);
+  // The HTML report is generated alongside the PNGs in exports/, so paths
+  // written as "exports/foo.png" (per the schema's repo-root convention)
+  // need their leading "exports/" segment stripped to resolve correctly
+  // against the report's own location.
+  if (href.indexOf("exports/") === 0) {
+    // ...and an export folder ("exports/<design>/foo.png") resolves the same
+    // way, since the report is written into that folder.
+    const parts = href.substring("exports/".length).split("/");
+    if (parts.length > 1 && parts[0] !== "preview" && parts[0] !== "history") parts.shift();
+    href = parts.join("/");
+  }
+  return href;
+}
+
+function renderImageThumb(href, alt) {
+  return `<a href="${esc(href)}" target="_blank"><img src="${esc(href)}" class="evidence-thumb" loading="lazy" alt="${esc(alt || href)}"></a>`;
+}
+
+function renderSourceCell(s) {
+  const href = imageHrefFromSource(s);
+  if (!href) return esc(s || "");
+  return `${renderImageThumb(href, s)}<div class="source">${esc(s)}</div>`;
+}
+
+function buildEvidenceHtml(evidence) {
+  if (!evidence || !evidence.length) return "";
+  const paramRows = evidence.filter(e => e.label && (e.datasheet || e.design || e.margin || e.verdict));
+  const noteRows = evidence.filter(e => !(e.label && (e.datasheet || e.design || e.margin || e.verdict)));
+
+  let html = "";
+  if (paramRows.length) {
+    html += '<table class="evidence-table"><thead><tr><th>Parameter</th><th>Datasheet / spec</th><th>Design</th><th>Margin</th><th>Verdict</th><th>Source</th></tr></thead><tbody>';
+    paramRows.forEach(r => {
+      const verdictKey = (r.verdict || "").replace("/", "");
+      const verdictHtml = r.verdict ? `<span class="verdict verdict-${verdictKey}">${esc(r.verdict)}</span>` : "";
+      const labelCell = esc(r.label) + (r.note ? `<br><span class="source">${esc(r.note)}</span>` : "");
+      html += `<tr><td>${labelCell}</td><td>${esc(r.datasheet || "")}</td><td>${esc(r.design || "")}</td><td>${esc(r.margin || "")}</td><td>${verdictHtml}</td><td class="source">${renderSourceCell(r.source)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+  }
+  if (noteRows.length) {
+    html += '<ul class="evidence-notes">';
+    noteRows.forEach(r => {
+      const txt = r.note || r.label || "";
+      const srcStr = r.source || "";
+      const href = imageHrefFromSource(srcStr);
+      const thumbHtml = href ? renderImageThumb(href, srcStr) : "";
+      html += `<li>${esc(txt)} <span class="source">[${esc(srcStr)}]</span>${thumbHtml}</li>`;
+    });
+    html += '</ul>';
+  }
+  return html;
+}
+
+function paragraphs(text) {
+  // Blank-line-separated paragraphs, one step each (issue #44); a single
+  // newline is a line break.
+  return String(text).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+    .map(p => `<p class="para">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+}
+
+function buildDetails(item) {
+  let details = "";
+  if (item.scope) details += `<dt>Scope</dt><dd>${esc(item.scope)}</dd>`;
+  if (item.description) details += `<dt>Description</dt><dd>${paragraphs(item.description)}</dd>`;
+  const evHtml = buildEvidenceHtml(item.evidence);
+  if (evHtml) details += `<dt>Evidence</dt><dd>${evHtml}</dd>`;
+  if (item.component_id && item.component_id.length) details += `<dt>Components</dt><dd>${item.component_id.map(esc).join(", ")}</dd>`;
+  if (item.net_id && item.net_id.length) details += `<dt>Nets</dt><dd>${item.net_id.map(esc).join(", ")}</dd>`;
+  if (item.recommended_actions && item.recommended_actions.length) details += `<dt>Recommended Actions</dt><dd><ul>${item.recommended_actions.map(a => "<li>" + esc(a) + "</li>").join("")}</ul></dd>`;
+  if (item.kb_references && item.kb_references.length) details += `<dt>KB References</dt><dd>${item.kb_references.map(esc).join(", ")}</dd>`;
+  return details;
+}
+
+function scopeTag(item) {
+  // Schematic or board fix, visible without opening the card (issue #41).
+  return ["Schematic", "Board"].includes(item.scope)
+    ? `<span class="scope-tag scope-${item.scope}">${item.scope}</span>` : "";
+}
+
+function buildIssueCard(issue, key, status) {
+  const details = buildDetails(issue);
+  const hasDetails = details.length > 0;
+  return `<div class="card-header">
+    <span class="badge ${issue.severity}">${esc(issue.severity || "")}</span>
+    <span class="rule-id">${esc(ruleIdStr(issue.rule_id))}</span>
+    <span class="domain-tag">${esc(issue.domain || "")}</span>
+    ${scopeTag(issue)}
+    <div class="actions">
+      <button data-status="Open" class="${status === 'Open' ? 'active-Open' : ''}">Open</button>
+      <button data-status="Accept" class="${status === 'Accept' ? 'active-Accept' : ''}">Accept</button>
+      <button data-status="Ignore" class="${status === 'Ignore' ? 'active-Ignore' : ''}">Ignore</button>
+    </div>
+  </div>
+  <div class="card-summary">${esc(issue.summary || "")}</div>
+  ${hasDetails ? '<button class="toggle-details">Show details</button>' : ''}
+  <dl class="card-details">${details}</dl>`;
+}
+
+function buildStaticCard(item, kind) {
+  const details = buildDetails(item);
+  const hasDetails = details.length > 0;
+  const badgeLabel = kind === "verified" ? "Verified" : "Cross";
+  return `<div class="card-header">
+    <span class="badge ${badgeLabel}">${badgeLabel}</span>
+    <span class="rule-id">${esc(ruleIdStr(item.rule_id))}</span>
+    <span class="domain-tag">${esc(item.domain || "")}</span>
+  </div>
+  <div class="card-summary">${esc(item.summary || "")}</div>
+  ${hasDetails ? '<button class="toggle-details">Show details</button>' : ''}
+  <dl class="card-details">${details}</dl>`;
+}
+
+function esc(s) { if (s === undefined || s === null) return ""; const d = document.createElement("div"); d.textContent = String(s); return d.innerHTML; }
+
+function exportSummary() {
+  let lines = [`ThomsonLint Review Summary — ${FINDINGS_DATA.project_name}`, `Date: ${FINDINGS_DATA.export_date || FINDINGS_DATA.review_date || "N/A"}`, ""];
+  SEVERITY_ORDER.forEach(sev => {
+    const items = ISSUES.map((issue, idx) => ({issue, key: findingKey(issue, idx)})).filter(x => x.issue.severity === sev);
+    if (!items.length) return;
+    lines.push(`## ${sev}`);
+    items.forEach(({issue, key}) => {
+      const st = getStatus(key);
+      lines.push(`[${st}] ${ruleIdStr(issue.rule_id)}: ${issue.summary}`);
+    });
+    lines.push("");
+  });
+  if (VERIFIED.length) {
+    lines.push("## Verified checks");
+    VERIFIED.forEach(v => lines.push(`- ${ruleIdStr(v.rule_id) || "(no rule)"}: ${v.summary}`));
+    lines.push("");
+  }
+  if (CROSS.length) {
+    lines.push("## Cross checks");
+    CROSS.forEach(c => lines.push(`- ${ruleIdStr(c.rule_id) || "(no rule)"}: ${c.summary}`));
+    lines.push("");
+  }
+  const failed = () => alert("Failed to copy to clipboard.");
+  if (!navigator.clipboard) { failed(); return; }
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Summary copied to clipboard."), failed);
+}
+
+function exportFile() {
+  // The page as it was generated, with the statuses in its EMBEDDED line.
+  // "<" is escaped so nothing in a status can close the script element.
+  const stamp = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  const data = JSON.stringify({exported_at: stamp, statuses: statuses})
+    .replace(/</g, "\\u003c");
+  const html = PRISTINE_HTML.replace(/^const EMBEDDED = .*;$/m, () => "const EMBEDDED = " + data + ";");
+  const name = FINDINGS_DATA.project_name.replace(/[^A-Za-z0-9._-]+/g, "_")
+    + "-review-shared-" + stamp.slice(0, 16).replace(/[-:]/g, "").replace("T", "-") + ".html";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type: "text/html"}));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+init();
+</script></body></html>

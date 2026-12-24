@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThomsonLint Review — Actuator_Controller</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f5f6f8; color: #1a1a1a; line-height: 1.5; }
+.container { max-width: 1040px; margin: 0 auto; padding: 16px; }
+header { background: #fff; border-bottom: 3px solid #2563eb; padding: 20px 24px; margin-bottom: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+header h1 { font-size: 1.4rem; color: #1e293b; }
+header .meta { font-size: .85rem; color: #64748b; margin-top: 4px; }
+.stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.stat { padding: 6px 14px; border-radius: 6px; font-size: .85rem; font-weight: 600; background: #f1f5f9; }
+.stat.critical { background: #fef2f2; color: #991b1b; }
+.stat.major { background: #fff7ed; color: #9a3412; }
+.stat.minor { background: #fefce8; color: #854d0e; }
+.stat.advisory { background: #eff6ff; color: #1e40af; }
+.stat.verified { background: #ecfdf5; color: #065f46; }
+.stat.cross { background: #f5f3ff; color: #5b21b6; }
+.toolbar { background: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.toolbar label { font-size: .8rem; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .03em; }
+.toolbar select { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: .85rem; background: #fff; }
+.toolbar-right { margin-left: auto; display: flex; gap: 8px; }
+.btn-sm { padding: 5px 12px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font-size: .8rem; cursor: pointer; font-weight: 500; }
+.btn-sm:hover { background: #f1f5f9; }
+.section { margin-top: 28px; }
+.section-header { font-size: 1.1rem; padding: 10px 0; border-bottom: 2px solid #cbd5e1; margin-bottom: 12px; color: #1e293b; }
+.section-intro { font-size: .85rem; color: #64748b; margin-bottom: 8px; }
+.severity-group { margin-bottom: 20px; }
+.severity-group h2 { font-size: 1rem; padding: 8px 0; border-bottom: 2px solid #e2e8f0; margin-bottom: 8px; color: #334155; }
+.card { background: #fff; border-radius: 8px; padding: 14px 18px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-left: 4px solid #94a3b8; }
+.card.severity-Critical { border-left-color: #dc2626; }
+.card.severity-Major { border-left-color: #ea580c; }
+.card.severity-Minor { border-left-color: #ca8a04; }
+.card.severity-Advisory { border-left-color: #2563eb; }
+.card.kind-verified { border-left-color: #10b981; }
+.card.kind-cross { border-left-color: #7c3aed; }
+.card.status-Accept { opacity: .55; }
+.card.status-Ignore { opacity: .35; }
+.card-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+.badge.Critical { background: #dc2626; }
+.badge.Major { background: #ea580c; }
+.badge.Minor { background: #ca8a04; }
+.badge.Advisory { background: #2563eb; }
+.badge.Informational { background: #64748b; }
+.badge.Verified { background: #10b981; }
+.badge.Cross { background: #7c3aed; }
+.rule-id { font-family: monospace; font-size: .82rem; color: #475569; }
+.domain-tag { font-size: .72rem; background: #e2e8f0; color: #475569; padding: 1px 7px; border-radius: 3px; }
+.scope-tag { font-size: .72rem; font-weight: 600; padding: 1px 7px; border-radius: 3px; }
+.scope-Schematic { background: #ede9fe; color: #5b21b6; }
+.scope-Board { background: #dcfce7; color: #166534; }
+.card-summary { margin-top: 6px; font-size: .92rem; }
+.card-details { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: .85rem; color: #475569; display: none; }
+.card-details.open { display: block; }
+.card-details dt { font-weight: 600; margin-top: 10px; color: #334155; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+.card-details dd { margin-left: 0; margin-top: 4px; }
+.card-details dd p.para { margin: 0 0 8px; }
+.card-details dd p.para:last-child { margin-bottom: 0; }
+.card-details dd p { margin-bottom: 4px; }
+.card-details ul { margin-left: 24px; margin-top: 4px; }
+.evidence-table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: .82rem; background: #fafbfc; border: 1px solid #e2e8f0; border-radius: 4px; overflow: hidden; }
+.evidence-table th { background: #f1f5f9; text-align: left; padding: 5px 10px; font-weight: 600; color: #334155; font-size: .76rem; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid #e2e8f0; }
+.evidence-table td { padding: 5px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.evidence-table tr:last-child td { border-bottom: none; }
+.evidence-table .verdict { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: .72rem; font-weight: 600; text-transform: uppercase; }
+.evidence-table .verdict-ok { background: #dcfce7; color: #166534; }
+.evidence-table .verdict-marginal { background: #fef3c7; color: #92400e; }
+.evidence-table .verdict-fail { background: #fee2e2; color: #991b1b; }
+.evidence-table .verdict-unverified { background: #e0e7ff; color: #3730a3; }
+.evidence-table .verdict-na { background: #f1f5f9; color: #64748b; }
+.evidence-table .source { color: #64748b; font-size: .78rem; font-family: monospace; }
+.evidence-notes { margin-top: 6px; }
+.evidence-notes li { margin-left: 18px; font-size: .82rem; }
+.evidence-notes .source { color: #64748b; font-size: .76rem; font-family: monospace; }
+.evidence-thumb { max-width: 200px; max-height: 160px; display: block; margin: 4px 0; border: 1px solid #cbd5e1; border-radius: 3px; cursor: zoom-in; }
+.source-docs .evidence-thumb { max-width: 80px; max-height: 60px; display: inline-block; margin: 2px 6px -4px 0; vertical-align: middle; }
+.toggle-details { background: none; border: none; color: #2563eb; cursor: pointer; font-size: .8rem; margin-top: 4px; padding: 0; }
+.toggle-details:hover { text-decoration: underline; }
+.actions { display: flex; gap: 4px; margin-left: auto; }
+.actions button { padding: 3px 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font-size: .78rem; cursor: pointer; font-weight: 500; }
+.actions button:hover { background: #f1f5f9; }
+.actions button.active-Open { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+.actions button.active-Accept { background: #dcfce7; border-color: #86efac; color: #166534; }
+.actions button.active-Ignore { background: #f1f5f9; border-color: #94a3b8; color: #64748b; }
+.storage-note { color: #9a3412; font-size: .85rem; font-weight: 600; margin-bottom: 8px; }
+.empty { text-align: center; padding: 40px; color: #94a3b8; font-size: .95rem; }
+.summary-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: .85rem; }
+.summary-table th { background: #f1f5f9; text-align: left; padding: 8px 12px; font-weight: 600; color: #334155; border-bottom: 2px solid #e2e8f0; }
+.summary-table td { padding: 6px 12px; border-bottom: 1px solid #e2e8f0; }
+.summary-table tr:last-child td { border-bottom: none; }
+.summary-table .sev-badge { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+.summary-table .sev-badge.Critical { background: #dc2626; }
+.summary-table .sev-badge.Major { background: #ea580c; }
+.summary-table .sev-badge.Minor { background: #ca8a04; }
+.summary-table .sev-badge.Advisory { background: #2563eb; }
+.summary-table .mono { font-family: monospace; font-size: .82rem; color: #475569; }
+.source-docs { background: #fff; padding: 10px 16px; border-radius: 8px; margin-bottom: 16px; font-size: .82rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.source-docs h3 { font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: #64748b; margin-bottom: 6px; }
+.source-docs ul { list-style: none; }
+.source-docs li { padding: 2px 0; font-family: monospace; color: #334155; }
+.source-docs .kind { display: inline-block; min-width: 100px; color: #64748b; font-size: .75rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>ThomsonLint Review — <span id="projectName"></span></h1>
+    <div class="meta">Review date: <span id="reviewDate"></span></div>
+    <div class="meta" id="designVersion"></div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div id="sourceDocs"></div>
+  <div id="summaryTable"></div>
+  <div class="toolbar">
+    <label>Domain</label>
+    <select id="filterDomain"><option value="">All</option></select>
+    <label>Severity</label>
+    <select id="filterSeverity"><option value="">All</option></select>
+    <label>Status</label>
+    <select id="filterStatus"><option value="">All</option><option>Open</option><option>Accept</option><option>Ignore</option></select>
+    <div class="toolbar-right">
+      <button class="btn-sm" id="btnReset">Reset All</button>
+      <button class="btn-sm" id="btnExport">Export Summary</button>
+      <button class="btn-sm" id="btnExportFile" title="Save a copy of this report with the current Open/Accept/Ignore statuses built in, to share">Export File</button>
+    </div>
+  </div>
+  <div id="storageNote" class="storage-note"></div>
+  <div id="findings"></div>
+  <div id="verifiedSection"></div>
+  <div id="crossSection"></div>
+</div>
+<script>
+const EMBEDDED = {"exported_at":"2026-12-24T07:45:57Z","statuses":{"SCH_FLOAT_001~812d13":"Accept","DFM_LIB_002~r4awwa":"Ignore","DFM_LIB_001~82jyof":"Accept","PWR_FUSE_001, DFM_BOM_001~4rb28r":"Accept","PWR_TVS_001, EMC_ESD_001~1tpm8ya":"Accept","EMC_GND_001~ozvxr3":"Accept","SCH_VAL_001~6sneyx":"Accept","SCH_IC_001, PWR_RATING_001~x7ujxc":"Accept","SCH_STRAP_001~1m316kb":"Accept","SCH_STRAP_001, SCH_IC_001~bgsmza":"Accept","SCH_VAL_001~1j6fr44":"Accept","SCH_STRAP_001, SCH_IC_001~fkb1n7":"Accept","SCH_GPIO_001, SCH_IC_001~t6mj4s":"Open","DFM_LIB_001~av49nv":"Accept","SCH_VAL_001~107hnan":"Accept","SCH_FET_001, SCH_DRIVE_001~3d59vw":"Open","SCH_VAL_001~1pitmqq":"Accept","SCH_IC_001, SCH_LVL_001~jtfzgi":"Open","SCH_VAL_001~1pwtzzn":"Accept","SCH_VAL_001~1jxez7x":"Accept","COMP_CAP_005~1rwsz5u":"Ignore","SCH_VAL_001~3r8k6j":"Accept","SCH_VAL_001, SCH_IC_001~1v63lk7":"Accept","SCH_DRIVE_001, PWR_RELAY_001~1ahqpaw":"Ignore","SCH_IC_001, SCH_GPIO_001~t6mj4s":"Ignore"}};
+// Issue #31: "Export File" saves this page with the statuses written into the
+// line above. The copy is taken now, before anything is rendered into the page.
+const PRISTINE_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const FINDINGS_DATA = {"project_name": "Actuator_Controller", "review_date": "2026-12-23", "export_date": "12/23/2026 10:24 PM", "review_scope": "schematic", "source_documents": [{"path": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json", "kind": "schematic_export", "label": "Schematic export (schematic v278, design v358, 2 sheets)"}, {"path": "exports/Actuator_Controller/Actuator_Controller-thomson-export-erc.json", "kind": "schematic_export", "label": "ERC results (run at capture)"}, {"path": "exports/Actuator_Controller/Actuator_Controller-img-sch-p1.png", "kind": "image", "label": "Schematic sheet 1 (ACTUATOR CTRL)"}, {"path": "exports/Actuator_Controller/Actuator_Controller-img-sch-p2.png", "kind": "image", "label": "Schematic sheet 2 (EIS CTRL, ESD Protection)"}, {"path": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf", "kind": "datasheet", "label": "DRV8874"}, {"path": "exports/_shared/datasheets/Power-Mux - TPS2121RUXR - VQFN-HR-12 - C485916.pdf", "kind": "datasheet", "label": "TPS2120/TPS2121 family"}, {"path": "exports/_shared/datasheets/Analog-Switch - 74VHC4066AFT - TSSOP-14 - C2673192.pdf", "kind": "datasheet", "label": "Toshiba 74VHC4066AFT"}, {"path": "https://www.lcsc.com/product-detail/C2673192.html", "kind": "other", "label": "LCSC product page for 74VHC4066AFT"}, {"path": "https://toshiba.semicon-storage.com/us/semiconductor/product/general-purpose-logic-ics/detail.74VHC4066AFT.html", "kind": "other", "label": "Toshiba product page for 74VHC4066AFT"}, {"path": "exports/_shared/datasheets/MOSFET-Array - BSS84DW-7-F - SOT-363 - NA.pdf", "kind": "datasheet", "label": "BSS84DW"}, {"path": "exports/_shared/datasheets/MOSFET-Array - BSS84DW-7-F - SOT-363 - C161617.pdf", "kind": "datasheet", "label": "File named BSS84DW, contains BSS138DW"}, {"path": "exports/_shared/datasheets/MOSFET-Array - BSS138DWQ-13 - SOT-363 - NA.pdf", "kind": "datasheet", "label": "BSS138DWQ"}, {"path": "exports/_shared/datasheets/Schottky - BAT54STQ-7-F - SOT-523 - C459838.pdf", "kind": "datasheet", "label": "BAT54TQ/STQ"}, {"path": "exports/_shared/datasheets/Diode - 1N4148W - SOD-123 - NA.pdf", "kind": "datasheet", "label": "BAV16W/1N4148W (Diodes Inc)"}, {"path": "exports/_shared/datasheets/Diode - 1N4148W - SOD-123F - NA.pdf", "kind": "datasheet", "label": "1N4148W (Diotec)"}, {"path": "exports/_shared/datasheets/Diode - 1N4148W - SOD-123F - Diotec.pdf", "kind": "datasheet", "label": "Duplicate of the Diotec 1N4148W sheet"}, {"path": "exports/_shared/datasheets/TVS - SMAJ13A-13-F - SMA - C110519.pdf", "kind": "datasheet", "label": "SMAJ5.0A–SMAJ200A family"}, {"path": "exports/_shared/datasheets/TVS - VESD16A2-03GHG3-08 - SOT-323 - NA.pdf", "kind": "datasheet", "label": "VESD01A2–VESD33A2 family"}, {"path": "exports/_shared/datasheets/TVS - D1213A-01T - SOD-523 - C460584.pdf", "kind": "datasheet", "label": "D1213A-01T"}, {"path": "exports/_shared/datasheets/TVS - SMS15 - SOT-23-6 - C1984032.pdf", "kind": "datasheet", "label": "SMS05–SMS24 family"}, {"path": "exports/_shared/datasheets/TVS - SC7538-08UTG - uDFN3810-9 - C3706365.pdf", "kind": "datasheet", "label": "SC7538-08UTG"}, {"path": "exports/_shared/datasheets/Ferrite-Bead - NFZ2MSD101SZ10L - 0806 - NA.pdf", "kind": "datasheet", "label": "NFZ2MSD101SZ10L"}, {"path": "exports/_shared/datasheets/Capacitor - EEH-ZA1H101V - G-case - NA.pdf", "kind": "datasheet", "label": "Panasonic EEH-ZA1H101V (C12)"}, {"path": "https://www.lcsc.com/product-detail/C454363.html", "kind": "other", "label": "LCSC product page for EEH-ZA1H101V"}, {"path": "exports/_shared/datasheets/Capacitor - KAF32LR71H106KU - 1210 - C18299728.pdf", "kind": "datasheet", "label": "KAF32LR71H106KU"}, {"path": "exports/_shared/datasheets/Capacitor - CGA2B3X5R1H104K050BB - 0402 - C2168987.pdf", "kind": "datasheet", "label": "TDK CGA series (100 nF)"}, {"path": "exports/_shared/datasheets/Capacitor - CGA2B3X5R1H103K050BB - 0402 - C3901680.pdf", "kind": "datasheet", "label": "TDK CGA series (10 nF)"}, {"path": "exports/_shared/datasheets/Capacitor - C0402C223J5RACAUTO - 0402 - C6756502.pdf", "kind": "datasheet", "label": "KEMET X7R AUTO series"}, {"path": "exports/_shared/datasheets/Fuse-Holder - 3588-20 - SMD - NA.pdf", "kind": "datasheet", "label": "Keystone 3588 series"}, {"path": "exports/_shared/datasheets/Fuse - BP-ATM-15-RP - ATM - NA.pdf", "kind": "datasheet", "label": "ATM blade fuse"}, {"path": "exports/_shared/datasheets/Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf", "kind": "datasheet", "label": "Yageo AC series"}, {"path": "exports/_shared/datasheets/Resistor - AC0402FR-7W330RL - 0402 - NA.pdf", "kind": "datasheet", "label": "Yageo AC series (330 Ω copy)"}, {"path": "exports/_shared/datasheets/Resistor - AC0201FR-0710KL - 0201 - C144833.pdf", "kind": "datasheet", "label": "Yageo AC series (0201 copy)"}, {"path": "exports/_shared/datasheets/Resistor - 5106 - 0805 - C2073530.pdf", "kind": "datasheet", "label": "Keystone 5106 jumper"}, {"path": "exports/_shared/datasheets/Connector - 45558-0003 - THT - NA.pdf", "kind": "datasheet", "label": "Molex 45558 header"}, {"path": "exports/_shared/datasheets/LED - LTST-C190KRKT - 0603 - C94869.pdf", "kind": "datasheet", "label": "LTST-C190KRKT"}, {"path": "exports/_shared/datasheets/LED - LTST-C190GKT - 0603 - C125093.pdf", "kind": "datasheet", "label": "LTST-C190GKT"}, {"path": "exports/_shared/datasheets/LED - LTST-C190KSKT - 0603 - C125095.pdf", "kind": "datasheet", "label": "LTST-C190KSKT"}, {"path": "exports/Actuator_Controller/_led_red.pdf", "kind": "datasheet", "label": "LTST-C190KRKT (copy in export folder)"}, {"path": "exports/Actuator_Controller/_led_green.pdf", "kind": "datasheet", "label": "LTST-C190TGKT (not in this design)"}], "issues": [{"rule_id": ["SCH_IC_001", "PWR_RATING_002"], "domain": "Power", "severity": "Minor", "scope": "Schematic", "component_id": ["R8", "R14", "IC1", "IC2"], "net_id": ["IPROPI", "ILIM", "VSEL-OUT", "FEED"], "summary": "DRV8874 limit sits above the TPS2121's minimum limit.", "description": "Two parts limit the motor current. The DRV8874 (IC1) is meant to regulate it, set by R8 on IPROPI; the TPS2121 mux (IC2) in front of it has its own limit, set by R14 on ILIM, as a backstop.\n\nR8 is now 1.82 kΩ, so the DRV8874 regulates at 4.03 A nominal (the IPROPI note says the same). R14 = 22.1 kΩ gives the TPS2121 a limit of 4.0 A minimum, 4.5 A typical, 5.0 A maximum. The driver's nominal limit is therefore above the mux's worst-case limit, before the driver's own current-mirror tolerance is counted. On the noted PA-14A 35 lb figures, the motor reaches 4.0 A at about 26 lbs, so the noted 20 lb load (about 3.29 A) is clear of both.\n\nWhen the actuator is pushed past about 26 lbs (a stiff or jammed selector) and the motor runs at full duty, a low-limit TPS2121 can reach its limit before the driver does. The mux then holds back the current instead of the driver: VM sags (in 5 V mode toward the DRV8874's undervoltage lockout) and the mux heats, rather than the driver chopping cleanly with nFAULT high. The design works at the stated 20 lb load; the overlap only matters above it.", "evidence": [{"label": "DRV8874 regulation with R8 = 1.82 kΩ", "datasheet": "ITRIP × AIPROPI = VVREF / RIPROPI; AIPROPI 450 µA/A", "design": "1820 × 450e-6 = 0.819; 3.3 / 0.819 = 4.03 A", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.13"}, {"label": "TPS2121 limit with R14 = 22.1 kΩ", "datasheet": "ILM 4.0 / 4.5 / 5.0 A (min / typ / max) at RILM 22.1 kΩ", "design": "DRV8874 limit 4.03 A nominal; 4.03 − 4.0 = +0.03 A above the mux minimum", "verdict": "marginal", "source": "exports/_shared/datasheets/Power-Mux - TPS2121RUXR - VQFN-HR-12 - C485916.pdf p.8"}, {"label": "TPS2121 continuous rating", "datasheet": "4.5 A continuous", "design": "4.5 / 4.03 = 1.12", "margin": "1.12×", "verdict": "marginal", "source": "exports/_shared/datasheets/Power-Mux - TPS2121RUXR - VQFN-HR-12 - C485916.pdf p.6"}, {"label": "DRV8874 current-mirror tolerance (AERR)", "datasheet": "not read: the PDF could not be opened in this session", "design": "would widen the 4.03 A nominal both ways", "verdict": "unverified", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.6"}, {"label": "Load at which the motor draws the mux minimum (35 lb version, linear estimate)", "design": "F = FFL × (I − I0) / (IFL − I0) = 35 × (4.0 − 1.0) / (5.0 − 1.0); 3.0 / 4.0 = 0.75; 35 × 0.75 = 26.25 lbs", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — notes[] sheet 1 'Actuator: Model: PA-14A' (1.0 A no load, 5.0 A full load, 35 lbs fitted)"}, {"label": "Notes", "design": "IPROPI note: '1.82kΩ => I_TRIP = 4.03A'; ILIM note: '22.1kΩ => 4.54A' (the typical value)", "verdict": "n/a", "source": "exports/Actuator_Controller/Actuator_Controller-img-sch-p1.png — notes under IC1 and IC2"}], "recommended_actions": ["Set the driver limit below the mux minimum: R8 = 1.87 kΩ (E96) → 1870 × 450e-6 = 0.8415; 3.3 / 0.8415 = 3.92 A, still 1.19× the 3.29 A needed at 20 lbs. Update the IPROPI note to match.", "Or keep R8 = 1.82 kΩ and add a note that loads above about 26 lbs may be limited by the TPS2121 rather than the DRV8874, and that this is accepted."]}, {"rule_id": ["SCH_IC_001", "PWR_RATING_002"], "domain": "Power", "severity": "Minor", "scope": "Schematic", "component_id": ["IC1", "IC2", "F1"], "net_id": ["+5V-REGULATED", "VSEL-OUT", "FEED"], "summary": "5 V motor mode runs DRV8874 near undervoltage lockout.", "description": "With V-SELECT high, the TPS2121 (IC2) feeds the motor from +5V-REGULATED instead of +12V-REGULATED, presumably for slow, low-force moves.\n\nThe note on sheet 1 gives +5V-REGULATED as 5.12 V nominal. The raised 4.03 A limit makes this mode tighter than before: after the mux drop at 4.03 A, VM is about 4.84 V, only about 0.24 V above the DRV8874's worst-case undervoltage threshold, before any fuse, trace or rail-sag drop. At the 20 lb load on the fitted 35 lb actuator (about 3.29 A) VM is about 4.89 V. The DRV8874 also specifies its current-sense accuracy (and so the current limit and the IPROPI reading) only from VM = 5.5 V, which this mode never reaches.\n\nA motor start or heavy load in 5 V mode can trip UVLO, which turns the H-bridge off and pulls nFAULT low. The current limit is also less accurate in this mode.", "evidence": [{"label": "VM in 5 V mode at the current limit", "datasheet": "TPS2121 RON max 70 mΩ at 25 °C", "design": "drop = 4.03 A × 0.070 Ω = 0.282 V; VM = 5.12 − 0.282 = 4.838 V (fuse and trace drops not included)", "verdict": "marginal", "source": "exports/_shared/datasheets/Power-Mux - TPS2121RUXR - VQFN-HR-12 - C485916.pdf p.7"}, {"label": "VM in 5 V mode at the 20 lb load (35 lb version)", "design": "drop = 3.29 A × 0.070 Ω = 0.230 V; VM = 5.12 − 0.230 = 4.890 V", "verdict": "marginal", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — notes[] sheet 1 (20 lb load, 35 lb version fitted, +5V 5.12 V)"}, {"label": "DRV8874 UVLO", "datasheet": "VUVLO rising max 4.6 V; falling max 4.5 V; VM min 4.5 V", "design": "4.838 − 4.6 = 0.238 V headroom", "margin": "+0.24 V", "verdict": "marginal", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.6"}, {"label": "Current-mirror accuracy range", "datasheet": "AERR specified for 5.5 V ≤ VVM ≤ 37 V", "design": "VM ≈ 4.84–4.89 V", "verdict": "fail", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.6"}, {"label": "5 V rail value", "design": "note: '+5V-REGULATED: Surge protection is controlled by the Power module. Provides 5.12V nominal.'", "verdict": "n/a", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — notes[] sheet 1"}, {"label": "Mux path", "design": "+5V-REGULATED: TP10, IC2.IN1, C2.1, C1.1, JP1.3, D9.K; VSEL-OUT: IC2.OUT_1/OUT_2, TP2, F1.1/4; FEED: F1.2/3, IC1.VM, C9.2, C10.1, C11.1, C12 +, TP1", "verdict": "n/a", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets +5V-REGULATED, VSEL-OUT, FEED"}], "recommended_actions": ["Add a note on sheet 1 saying why 5 V mode exists and the current it must deliver, e.g. '5 V mode: slow moves, ≤ 1.5 A'. If it is only for slow moves, lower I_TRIP in that mode (VREF from a divider or DAC) so VM stays well above 4.6 V.", "Or drop 5 V mode and get slow moves by PWM from +12V-REGULATED (the sheet 2 control table already plans PWM speed control)."]}, {"rule_id": ["SCH_IC_001", "SCH_GPIO_001"], "domain": "Schematic", "severity": "Minor", "scope": "Schematic", "component_id": ["IC1", "R7", "R8", "JP1", "TP16"], "net_id": ["NFAULT", "IPROPI"], "summary": "DRV8874 nFAULT and IPROPI do not reach the controller.", "description": "The DRV8874 reports faults (overcurrent, undervoltage, overtemperature) on nFAULT and gives a voltage proportional to motor current on IPROPI. Its datasheet intends both to go to the controller, e.g. for stall detection at the end of travel.\n\nNFAULT goes only to R7 (pull-up) and TP16, and IPROPI only to R8 (1.82 kΩ to PGND). Neither is on JP1, the controller connector, so the controller cannot see a fault or the motor current. JP1 pin 8 is still free.\n\nThe controller cannot tell when the actuator has stalled or the driver has shut down. It has only the brush potentiometer to judge from, and cannot tell a jammed actuator from a slow one.", "evidence": [{"label": "NFAULT net", "design": "TP16.TP, IC1.NFAULT, R7.2 — not on JP1", "verdict": "fail", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — net NFAULT"}, {"label": "IPROPI net", "design": "IC1.IPROPI, R8.1 — not on JP1", "verdict": "fail", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — net IPROPI"}, {"label": "JP1 pin use", "design": "pins 1–7, 9–20 used; pin 8 unconnected", "verdict": "n/a", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — analysis.unconnected_pins (JP1.8)"}, {"label": "Intended use", "datasheet": "IPROPI to controller ADC; nFAULT to controller I/O with pull-up (Figure 19)", "design": "neither connected", "verdict": "fail", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.20"}, {"label": "IPROPI voltage at I_TRIP", "datasheet": "AIPROPI 450 µA/A", "design": "4.03 A × 450e-6 = 1.814 mA; 1.814 mA × 1820 Ω = 3.30 V full scale, suits a 3.3 V ADC", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.12"}, {"note": "JP1 pin 8 is drawn with no net label; NFAULT ends at TP16 and R7 on sheet 1.", "source": "exports/Actuator_Controller/Actuator_Controller-img-sch-p2.png — JP1 temporary header"}], "recommended_actions": ["Route NFAULT to a free controller connector pin (JP1 pin 8 is free) and to the controller's input.", "Route IPROPI to a controller ADC input (a 1.00 kΩ (E96) series resistor near the ADC keeps R8 the only DC load), or add a note saying why the controller does not need it."]}, {"rule_id": "COMP_CAP_005", "domain": "Power", "severity": "Minor", "scope": "Schematic", "component_id": ["C12", "IC1", "R8"], "net_id": ["FEED"], "summary": "C12's ripple margin is gone at the new 4.03 A limit.", "description": "C12 is a 100 µF 50 V hybrid polymer capacitor (EEH-ZA1H101V) on FEED, the DRV8874 motor supply. The sheet 2 control table plans speed control by PWM, so C12 carries the motor's switched current; C10 and C11 add only 110 nF.\n\nWith R8 now 1.82 kΩ the motor current can reach 4.03 A. At 50 % PWM duty that is about 2.02 A RMS in C12, just over its 2 A rating at 100 kHz. At the noted 20 lb load (about 3.29 A) it is about 1.65 A, within the rating. Polymer capacitors are rated lower at lower frequencies, and the design does not state the PWM frequency, so the margin below 100 kHz is not known.\n\nLong PWM runs at the current limit, e.g. a slow move against a stiff selector, overheat C12 and shorten its life.", "evidence": [{"label": "C12 ripple at the 4.03 A limit, 50 % duty", "datasheet": "I_RMS = I_LOAD × √(D × (1 − D)); C12 2 A RMS @ 100 kHz", "design": "D × (1 − D) = 0.25; √0.25 = 0.5; 4.03 A × 0.5 = 2.015 A; 2 / 2.015 = 0.99", "margin": "0.99×", "verdict": "fail", "source": "https://www.lcsc.com/product-detail/C454363.html — ripple current 2 A @ 100 kHz (local PDF could not be opened)"}, {"label": "C12 ripple at the 20 lb load, 50 % duty", "design": "3.29 A × 0.5 = 1.645 A; 2 / 1.645 = 1.22", "margin": "1.22×", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — notes[] sheet 1 (PA-14A 35 lb, 20 lb load), C12 value 100uF/50V/2A"}, {"label": "C12 share of the ripple at 20 kHz", "design": "X(C10 + C11, 110 nF) = 1 / (2π × 20e3 × 110e-9) = 1 / 0.01382 = 72.3 Ω; |Z(C12)| = √(0.028² + 0.0796²) = √(0.000784 + 0.00634) = 0.0844 Ω; share = 72.3 / (72.3 + 0.084) ≈ 0.999", "verdict": "n/a", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — net FEED (C9, C10, C11, C12)"}, {"label": "C12 ripple rating below 100 kHz", "datasheet": "frequency correction factor not read: the local PDF could not be opened", "design": "PWM frequency not stated", "verdict": "unverified", "source": "exports/_shared/datasheets/Capacitor - EEH-ZA1H101V - G-case - NA.pdf"}, {"label": "C12 ESR heating at 2.015 A", "datasheet": "ESR 28 mΩ @ 100 kHz", "design": "P = 2.015² × 0.028 = 4.06 × 0.028 = 0.114 W", "verdict": "marginal", "source": "https://www.lcsc.com/product-detail/C454363.html — ESR"}, {"label": "FEED voltage ripple at 20 kHz, 50 % duty, 4.03 A", "design": "ΔV = I × D(1 − D) / (C × f) = 4.03 × 0.25 / (100e-6 × 20e3) = 1.0075 / 2 = 0.50 V p-p", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — C12 value 100uF/50V/2A"}], "recommended_actions": ["Add a note with the PWM frequency and the longest PWM run time, e.g. 'PWM 20 kHz, ≤ 2 s per move', next to the sheet 2 control table.", "Check the EEH-ZA frequency correction factor at that frequency. If C12 cannot carry 2.0 A there, add a second 100 µF (E6) EEH-ZA1H101V on FEED to halve the ripple per part, or lower the limit (R8 = 1.87 kΩ (E96) → 3.92 A, 1.96 A RMS at 50 %)."]}, {"rule_id": ["SCH_DRIVE_001", "PWR_RELAY_001"], "domain": "Schematic", "severity": "Minor", "scope": "Schematic", "component_id": ["Q1", "Q2", "D11", "D12", "D13", "IC3"], "net_id": ["EIS-RELAY/LOCK", "EIS-RELAY/START", "EIS-RELAY/SWITCH"], "summary": "EIS output load current is not stated.", "description": "Q1 and Q2 (BSS84DW P-channel MOSFETs) switch +12V-REGULATED onto EIS-RELAY/LOCK, START and SWITCH, with 1N4148W freewheel diodes (D11–D13) and SMS15 clamps (IC3). The net names suggest relay coils or EIS inputs, but no note gives the load.\n\nThe BSS84 is rated 130 mA continuous, so a typical 12 V automotive relay coil (often 100–200 mA) may be too much for it. The outputs also have no pulldown, so if the load is a high-impedance EIS input, an off output floats instead of reading low.\n\nIf the load is a relay coil above about 130 mA, Q1 and Q2 overheat. If it is a logic input, it may read an off output as on.", "evidence": [{"label": "BSS84DW current rating", "datasheet": "ID −130 mA continuous; PD 300 mW; RDS(on) max 10 Ω @ VGS −5 V", "design": "load not stated", "verdict": "unverified", "source": "exports/_shared/datasheets/MOSFET-Array - BSS84DW-7-F - SOT-363 - NA.pdf p.2"}, {"label": "Conduction loss at the full rating", "design": "P = 0.13² × 10 = 0.0169 × 10 = 0.169 W per FET; both halves of Q1 on: 2 × 0.169 = 0.338 W > 0.3 W package", "verdict": "marginal", "source": "exports/_shared/datasheets/MOSFET-Array - BSS84DW-7-F - SOT-363 - NA.pdf p.2"}, {"label": "Freewheel diodes", "datasheet": "Diotec 1N4148W IFAV 150 mA, IFRM 300 mA, VRRM 100 V", "design": "D11 START, D12 LOCK, D13 SWITCH, anode on PGND", "verdict": "ok", "source": "exports/_shared/datasheets/Diode - 1N4148W - SOD-123F - NA.pdf p.1"}, {"label": "Output net members", "design": "EIS-RELAY/LOCK: TP7, Q1.D1, D12.K, JP1.18, IC3.D1; START: TP6, Q1.D2, D11.K, JP1.19, IC3.D3; SWITCH: TP5, Q2.D1, D13.K, JP1.20, IC3.D4 — no pulldown", "verdict": "marginal", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets EIS-RELAY/*"}], "recommended_actions": ["Add a note beside the EIS CTRL frame giving each output's load and current, e.g. 'EIS-RELAY/LOCK: relay coil, 80 mA @ 12 V'.", "If any load exceeds about 100 mA, use a larger P-channel MOSFET (SOT-23 or SOT-223, rated ≥ 1 A, VDS ≥ 30 V) for that channel.", "If the loads are logic inputs, add a 10.0 kΩ (E96) pulldown from each EIS-RELAY output to PGND."]}, {"rule_id": ["SCH_SYMBOL_001", "DFM_LIB_002"], "domain": "DFM", "severity": "Advisory", "scope": "Schematic", "component_id": ["C12"], "net_id": ["FEED", "PGND"], "summary": "C12's six-pad symbol mapping needs checking.", "description": "C12 is the bulk capacitor on FEED, the motor supply. It is a Panasonic EEH-ZA1H101V hybrid polymer part in the vibration-proof G case ('Anti-Vibe'), drawn with a six-pin symbol on package HYBRID_G_VP.\n\nThe six pins are +_1, +_2, +_3 on FEED and −_1, −_2, −_3 on PGND, mapped to pads 1, 3, 4 (+) and 2, 5, 6 (−). A capacitor has two terminals; the other pads are presumably the support terminals of the vibration-proof case. The polarity of each support terminal, or whether it must stay unconnected, could not be checked: the shared datasheet PDF could not be opened in this session (no PDF renderer).\n\nIf a support terminal is tied to the can or the other electrode and the library puts it on the wrong net, FEED shorts to PGND at assembly. If the support terminals are isolated, the mapping is harmless.", "evidence": [{"label": "C12 pin map", "design": "+_1 → 1, −_1 → 2, +_2 → 3, +_3 → 4, −_2 → 5, −_3 → 6", "verdict": "unverified", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — components C12 pin_map"}, {"label": "C12 connections", "design": "FEED: C12 +_1, +_2, +_3; PGND: C12 −_1, −_2, −_3", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets FEED, PGND"}, {"label": "Terminal layout of the vibration-proof G case", "datasheet": "not read: the PDF is saved but could not be opened in this session", "design": "6 pads", "verdict": "unverified", "source": "exports/_shared/datasheets/Capacitor - EEH-ZA1H101V - G-case - NA.pdf"}, {"note": "C12 is drawn as a six-pin block in the FEED capacitor frame with C10 and C11, right side of sheet 1.", "source": "exports/Actuator_Controller/Actuator_Controller-img-sch-p1.png — FEED capacitor frame"}], "recommended_actions": ["Check the EEH-ZA1H101V land pattern and terminal drawing in the datasheet against the HYBRID_G_VP footprint and the six-pin symbol, and confirm which pads are support terminals and whether they may carry FEED or PGND.", "If the support terminals must stay unconnected, change the symbol so they are unconnected pins with a no-connect mark."]}], "verified_checks": [{"rule_id": "DFT_DRC_001", "domain": "DFT", "summary": "ERC ran at capture and reports no errors.", "description": "The schematic was saved (version 278) with no unsaved changes before or after the capture, so this review describes the saved design. Since the previous capture, R8 changed from 2.4 kΩ to 1.82 kΩ (AC0402FR-7W1K82L), the IPROPI note was updated to 4.03 A, and the actuator note now says the 35 lb PA-14A is fitted. Nets are unchanged.", "evidence": [{"label": "ERC state", "design": "ran_at_capture true, results_current true, error_count 0, active_count 0", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-erc.json"}, {"label": "Document state", "design": "schematic v278, unsaved_changes false before and after; design v358; 2 sheets; no assembly variant", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — project.document"}, {"label": "Supplement", "design": "available; 326 pins, pin maps and unconnected pins present", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — supplement"}]}, {"rule_id": ["SCH_VAL_001", "SCH_IC_001"], "domain": "Power", "component_id": ["R8", "IC1", "J1"], "net_id": ["IPROPI", "ACTUATOR-MOTOR/PLUS", "ACTUATOR-MOTOR/MINUS"], "summary": "Driver limit carries the 20 lb load on the fitted 35 lb PA-14A.", "description": "The previous review found the 3.06 A limit too low for the 35 lb version. The note now names the 35 lb version as fitted, and R8 = 1.82 kΩ raises the limit to 4.03 A, which carries the 20 lb load with about 22 % margin and lets the actuator push about 26 lbs.", "evidence": [{"label": "Actuator data and load in the notes", "design": "PA-14A: 1.0 A no load, 5.0 A full load; 'Expected max load is 20lbs.'; 'Fitted: PA-14A, 35lbs version.'", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — notes[] sheet 1 'Actuator: Model: PA-14A'"}, {"label": "Current at 20 lbs, 35 lb version (linear estimate)", "design": "I = I0 + (IFL − I0) × F / FFL = 1.0 + 4.0 × 20 / 35; 20 / 35 = 0.571; 4.0 × 0.571 = 2.29; 1.0 + 2.29 = 3.29 A; 4.03 / 3.29 = 1.22", "margin": "1.22×", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — notes[] sheet 1 (PA-14A currents, 20 lb load)"}, {"label": "Force at the 4.03 A limit", "design": "F = 35 × (4.03 − 1.0) / 4.0; 3.03 / 4.0 = 0.7575; 35 × 0.7575 = 26.5 lbs", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — notes[] sheet 1 (PA-14A currents)"}, {"label": "IPROPI note arithmetic", "datasheet": "ITRIP = VREF / (AIPROPI × RIPROPI); AIPROPI 450 µA/A", "design": "3.3 / (1820 × 450e-6) = 3.3 / 0.819 = 4.03 A — matches the note", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.13"}, {"label": "R8 dissipation", "datasheet": "Yageo AC0402 (7W): 1/8 W (family sheet covers AC0402FR-7W1K82L)", "design": "P ≤ 3.3² / 1820 = 10.89 / 1820 = 6.0 mW", "verdict": "ok", "source": "exports/_shared/datasheets/Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf p.5"}, {"note": "The PA-14A's own datasheet is not among the inputs; its currents and forces come from the designer's note. The linear current-force relation is an estimate for a brushed DC motor through a fixed gear train.", "source": "exports/Actuator_Controller/Actuator_Controller-img-sch-p1.png — actuator note"}]}, {"rule_id": "SCH_VAL_001", "domain": "Documentation", "component_id": ["IC4", "R22", "Q2", "IC3", "IC5"], "net_id": ["N$12", "PGND"], "summary": "Fourth-EIS-channel note matches IC4 and its pins.", "description": "The note below the EIS CTRL frame on sheet 2 lists the steps for adding a fourth EIS channel through the spare switch of IC4. It names the 74VHC4066 and its pin numbers, which match the placed part.", "evidence": [{"label": "Steps 1–2: control pin", "design": "note '74VHC4066.4C (pin 12)' with the pull-down to PGND; IC4 pin_map 4C → 12, on net N$12 with R22 10 kΩ to PGND", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — notes[] sheet 2, components IC4 pin_map, net N$12"}, {"label": "Steps 4–5: switch pins", "design": "note '4I/O (pin 11)' to +3V3, '4O/I (pin 10)' to the second BSS138's G2; IC4 pin_map 4I/O → 11, 4O/I → 10, both NC (marked); Q4.G2 NC (marked)", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — components IC4 pin_map, analysis.unconnected_pins"}, {"label": "Step 7: second BSS84 source", "design": "note 'Move second BSS84.S2 from PGND to +12V-REGULATED'; Q2.S2 is on PGND today (with Q3.S2, Q4.S2)", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — net PGND"}, {"label": "Steps 1 and 9: clamps", "design": "IC5 SC7538 LINE-7 and IC3 SMS15 D6 are both spare and marked NC", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — analysis.unconnected_pins"}, {"note": "The rendered note names 74VHC4066 with pins 12, 11 and 10; the IC4 symbol above it reads 74VHC4066AFT.", "source": "exports/Actuator_Controller/Actuator_Controller-img-sch-p2.png — note below the EIS CTRL frame"}]}, {"rule_id": ["SCH_IC_001", "SCH_LVL_001", "PWR_DECPL_001"], "domain": "Schematic", "component_id": ["IC4", "C15", "Q3", "Q4", "R19", "R20", "R21", "R22"], "net_id": ["+3V3-REGULATED", "N$5", "N$8", "N$4", "N$12"], "summary": "IC4 (74VHC4066AFT) suits its 3.3 V supply and loads.", "description": "The 74VHC4066AFT is rated from 2 V and specified at 3.0 V, so at 3.3 V each switch passes the rail to its BSS138 gate with only a small drop across its 10 kΩ pulldown.\n\nThis session could not read PDF text (no renderer, and text-extraction commands were not permitted). The figures below come from the LCSC and Toshiba product pages; the rows that need the PDF itself are marked unverified. None of them is close to a limit.", "evidence": [{"label": "Supply range", "datasheet": "VCC 2.0–5.5 V; −40 to +125 °C", "design": "+3V3-REGULATED (IC4.VCC pin 14)", "verdict": "ok", "source": "https://toshiba.semicon-storage.com/us/semiconductor/product/general-purpose-logic-ics/detail.74VHC4066AFT.html — supply voltage min / max"}, {"label": "BSS138 gate voltage", "datasheet": "RON 45 Ω typ @ VCC 3.0 V", "design": "Vg = 3.3 × 10 k / (10 k + 45) = 33 / 10.045 = 3.29 V", "verdict": "ok", "source": "https://www.lcsc.com/product-detail/C2673192.html — on-resistance"}, {"label": "Largest RON that still gives 2.5 V on the gate", "datasheet": "RON max not read (PDF not readable in this session)", "design": "10 k + RON ≤ 3.3 × 10 k / 2.5 = 13.2 k; RON ≤ 3.2 kΩ, about 70 × the 45 Ω typical", "verdict": "unverified", "source": "exports/_shared/datasheets/Analog-Switch - 74VHC4066AFT - TSSOP-14 - C2673192.pdf"}, {"label": "Control inputs", "datasheet": "'Power-down protection is provided on all control inputs'", "design": "1C/2C/3C driven by the controller's 3.3 V lines; 4C pulled to PGND by R22 10 kΩ", "verdict": "ok", "source": "https://www.lcsc.com/product-detail/C2673192.html — description"}, {"label": "Switch current", "design": "3.3 / 10 k = 0.33 mA per switch into R19, R20, R21", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets N$5 (IC4.1O/I, R19, Q3.G1), N$8 (IC4.2O/I, R20, Q3.G2), N$4 (IC4.3O/I, R21, Q4.G1)"}, {"label": "Pin map vs the standard 4066 pinout", "design": "1I/O 1, 1O/I 2, 2O/I 3, 2I/O 4, 2C 5, 3C 6, GND 7, 3I/O 8, 3O/I 9, 4O/I 10, 4I/O 11, 4C 12, 1C 13, VCC 14", "verdict": "unverified", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — components IC4 pin_map (pin table in the PDF not readable in this session)"}, {"label": "Bypass", "design": "C15 100 nF: pin 1 on +3V3-REGULATED with IC4.VCC, pin 2 on PGND", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — net +3V3-REGULATED (sheet 2)"}]}, {"rule_id": ["COMP_CAP_004", "SCH_POL_001"], "domain": "Power", "component_id": ["C12"], "net_id": ["FEED", "PGND"], "summary": "C12 (EEH-ZA1H101V) voltage, polarity and grade suit FEED.", "evidence": [{"label": "Voltage rating vs FEED", "datasheet": "50 V", "design": "12.1 V working; 50 / 12.1 = 4.13", "margin": "4.1×", "verdict": "ok", "source": "https://www.lcsc.com/product-detail/C454363.html — rated voltage 50 V"}, {"label": "Voltage rating vs +12V clamp", "datasheet": "SMAJ13A VC ≤ 21.5 V @ 18.6 A", "design": "21.5 V \u003c 50 V; 50 / 21.5 = 2.33", "margin": "2.3×", "verdict": "ok", "source": "exports/_shared/datasheets/TVS - SMAJ13A-13-F - SMA - C110519.pdf p.3"}, {"label": "Polarity", "design": "all + pins on FEED, all − pins on PGND", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets FEED, PGND"}, {"label": "Grade and life", "datasheet": "AEC-Q200; 10 000 h @ 105 °C", "design": "part description 'Anti-Vibe AEC-Q200'", "verdict": "ok", "source": "https://www.lcsc.com/product-detail/C454363.html"}, {"label": "Local datasheet", "datasheet": "saved, but could not be opened in this session; figures above are from the LCSC product page", "design": "MPN EEH-ZA1H101V, LCSC C454363", "verdict": "unverified", "source": "exports/_shared/datasheets/Capacitor - EEH-ZA1H101V - G-case - NA.pdf"}]}, {"rule_id": ["EMC_ESD_001", "SCH_IC_001"], "domain": "EMC", "component_id": ["D14", "R13", "C6", "D7", "J1"], "net_id": ["ACTUATOR-CTRL/BRUSH", "ADC_VREF", "AGND"], "summary": "D14 clamps BRUSH between AGND and ADC_VREF.", "description": "D14's common node is on ACTUATOR-CTRL/BRUSH, on the controller side of R13, so R13 limits the clamp current.", "evidence": [{"label": "D14 pin connections", "design": "pin 1 (A) → AGND; pin 2 (K) → ADC_VREF; pin 3 (K/A) → ACTUATOR-CTRL/BRUSH with C6.1 and R13.2", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets ACTUATOR-CTRL/BRUSH, ADC_VREF, AGND"}, {"label": "BAT54STQ internal connection", "datasheet": "series pair: pin 3 is the common node between the two diodes", "design": "common node on BRUSH", "verdict": "ok", "source": "exports/_shared/datasheets/Schottky - BAT54STQ-7-F - SOT-523 - C459838.pdf p.1"}, {"label": "Clamp current, wiper shorted to 12.1 V", "datasheet": "BAT54STQ IFM 200 mA; VF ≤ 0.40 V @ 10 mA", "design": "I = (12.1 − 3.3 − 0.4) / 1000 = 8.4 / 1000 = 8.4 mA; 200 / 8.4 = 23.8", "margin": "23.8×", "verdict": "ok", "source": "exports/_shared/datasheets/Schottky - BAT54STQ-7-F - SOT-523 - C459838.pdf p.2"}, {"label": "R13 dissipation in that fault", "datasheet": "AC0402 (7W): 1/8 W", "design": "P = 0.0084² × 1000 = 0.0000706 × 1000 = 0.071 W; 0.125 / 0.071 = 1.8", "margin": "1.8×", "verdict": "ok", "source": "exports/_shared/datasheets/Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf p.5"}, {"label": "Second clamp on BRUSH", "datasheet": "VESD05A2: VRWM 5 V, VC max 11.5 V", "design": "D7.K_1 on BRUSH, COM_A on AGND (ESD only)", "verdict": "ok", "source": "exports/_shared/datasheets/TVS - VESD16A2-03GHG3-08 - SOT-323 - NA.pdf p.4"}, {"note": "In that fault about 8.4 mA flows into ADC_VREF. ADC_VREF holds J1.1, TP11, D14.K, JP1.9 and D7.K_2; the controller's reference source (not in this design) must be able to sink it.", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — net ADC_VREF"}]}, {"rule_id": ["SCH_IC_001", "SCH_STRAP_001", "PWR_DECPL_001"], "domain": "Power", "component_id": ["IC1", "R10", "R18", "R8", "R7", "R3", "R4", "C8", "C9", "C10", "C11"], "summary": "DRV8874 straps and external parts match the datasheet.", "evidence": [{"label": "PMODE (tri-level) with R10 4.7 kΩ to 3.3 V", "datasheet": "internal 44 kΩ to GND, 156 kΩ to 5 V; logic high ≥ 1.5 V", "design": "internal Thevenin: 44 ∥ 156 = 34.3 kΩ at 5 × 44 / 200 = 1.10 V; V = (3.3/4.7 + 1.10/34.3) / (1/4.7 + 1/34.3) = (0.702 + 0.032) / (0.2128 + 0.0292) = 0.734 / 0.242 = 3.03 V → PWM mode", "margin": "+1.53 V", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.5"}, {"label": "nSLEEP with R18 27 kΩ to 3.3 V", "datasheet": "RPD 100 kΩ; VIH ≥ 1.5 V", "design": "3.3 × 100 / (27 + 100) = 330 / 127 = 2.60 V (matches note)", "margin": "+1.10 V", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.5"}, {"label": "IMODE tied to PGND", "datasheet": "Quad-level 1: fixed off-time chopping, automatic retry", "design": "IC1.IMODE on PGND", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.13"}, {"label": "VREF", "datasheet": "0–3.6 V recommended; 5.75 V abs max", "design": "+3V3-REGULATED direct", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.4"}, {"label": "IPROPI current at I_TRIP", "datasheet": "≤ 3 mA", "design": "4.03 × 450e-6 = 1.81 mA; 3 / 1.81 = 1.66", "margin": "1.66×", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.4"}, {"label": "nFAULT pull-up R7 10 kΩ (0201)", "datasheet": "AC0201 1/20 W, 25 V", "design": "3.3 / 10 k = 0.33 mA; 3.3² / 10 k = 1.1 mW", "verdict": "ok", "source": "exports/_shared/datasheets/Resistor - AC0201FR-0710KL - 0201 - C144833.pdf p.5"}, {"label": "CFLY (CPH–CPL)", "datasheet": "22 nF X7R 50 V ±5 % (C0402C223J5RACAUTO)", "design": "C8 between CPH and CPL", "verdict": "ok", "source": "exports/_shared/datasheets/Capacitor - C0402C223J5RACAUTO - 0402 - C6756502.pdf p.2"}, {"label": "CVCP (VCP–VM)", "datasheet": "100 nF X5R/X7R, 16 V", "design": "C9 100 nF 50 V X5R, VCP to FEED", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.10"}, {"label": "CVM bypass", "datasheet": "CGA2B3X5R1H103K050BB 10 nF 50 V X5R", "design": "C11 100 nF + C10 10 nF + C12 100 µF polymer on FEED", "verdict": "ok", "source": "exports/_shared/datasheets/Capacitor - CGA2B3X5R1H103K050BB - 0402 - C3901680.pdf p.14"}, {"label": "Input pulldowns", "datasheet": "EN/IN1, PH/IN2 internal 100 kΩ; VIH 1.5 V", "design": "R3, R4 10 kΩ to PGND: coast while the controller does not drive", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.11"}, {"label": "Grounds", "datasheet": "GND, PGND and thermal pad to system ground", "design": "IC1.GND, IC1.PGND, IC1.EP on PGND", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.3"}, {"label": "VM abs max", "datasheet": "40 V abs max, 37 V operating", "design": "≤ 12.1 V; D8 clamps +12V at 21.5 V", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.4"}, {"note": "The PMODE / nSLEEP summary in the sheet 2 note ('+3V3 via 4.7kΩ to PMODE', '+3V3 via 27kΩ to nSLEEP') matches R10 and R18.", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — notes[] sheet 2, nets PMODE, NSLEEP"}]}, {"rule_id": ["SCH_IC_001", "PWR_DECPL_001"], "domain": "Power", "component_id": ["IC2", "R5", "R6", "R12", "R14", "C1", "C2", "C4", "C5", "C7"], "summary": "TPS2121 selection, OV, status and soft start are correct.", "description": "V-SELECT high puts PR1 above VREF, so IN1 (+5 V) has priority. V-SELECT low or floating leaves PR1 and CP2 both below VREF, so the comparator mode picks the higher input, +12 V. The shared file is the TPS2120/TPS2121 sheet; RUXT and RUXR differ only in reel size.", "evidence": [{"label": "PR1 with V-SELECT = 3.3 V", "datasheet": "VREF 1.01 / 1.06 / 1.10 V rising", "design": "3.3 × 10 / (6.49 + 10) = 33 / 16.49 = 2.00 V → IN1", "margin": "+0.90 V", "verdict": "ok", "source": "exports/_shared/datasheets/Power-Mux - TPS2121RUXR - VQFN-HR-12 - C485916.pdf p.8"}, {"label": "PR1 with V-SELECT low / Hi-Z", "datasheet": "'If both PR1 and CP2 are \u003c VREF, the device will use an internal comparator between the two inputs'", "design": "PR1 0 V (R12 10 kΩ to PGND), CP2 on PGND → IN2 (12.1 V > 5.12 V)", "verdict": "ok", "source": "exports/_shared/datasheets/Power-Mux - TPS2121RUXR - VQFN-HR-12 - C485916.pdf p.17"}, {"label": "OV1, OV2, CP2", "datasheet": "'Connect to GND if not required'", "design": "all on PGND (note: supply regulated to 12.10 V)", "verdict": "ok", "source": "exports/_shared/datasheets/Power-Mux - TPS2121RUXR - VQFN-HR-12 - C485916.pdf p.4"}, {"label": "ILM resistor range", "datasheet": "RILM 18–100 kΩ", "design": "R14 22.1 kΩ (note alternative 46.4 kΩ also in range)", "verdict": "ok", "source": "exports/_shared/datasheets/Power-Mux - TPS2121RUXR - VQFN-HR-12 - C485916.pdf p.6"}, {"label": "ST pull-up", "datasheet": "RST 6–20 kΩ; VST ≤ 5.5 V", "design": "R5 10 kΩ to +3V3; ST → V-SELECT/STATUS → JP1.14", "verdict": "ok", "source": "exports/_shared/datasheets/Power-Mux - TPS2121RUXR - VQFN-HR-12 - C485916.pdf p.6"}, {"label": "Soft-start inrush", "datasheet": "CSS 100 nF → ≈ 800 V/s at 12 V", "design": "C7 100 nF; FEED ≈ 100 µF; I = 100e-6 F × 800 V/s = 0.08 A", "verdict": "ok", "source": "exports/_shared/datasheets/Power-Mux - TPS2121RUXR - VQFN-HR-12 - C485916.pdf p.13"}, {"label": "Input voltage", "datasheet": "2.8–22 V recommended; 24 V abs max", "design": "5.12 V (IN1) and 12.10 V (IN2); D8 SMAJ13A clamps ≤ 21.5 V", "verdict": "ok", "source": "exports/_shared/datasheets/Power-Mux - TPS2121RUXR - VQFN-HR-12 - C485916.pdf p.6"}, {"label": "Input decoupling", "datasheet": "KAF32LR71H106KU 10 µF ±10 % 50 V X7R 1210", "design": "IN1: C1 100 nF + C2 10 µF; IN2: C5 100 nF + C4 10 µF; +3V3: C3 + C14", "verdict": "ok", "source": "exports/_shared/datasheets/Capacitor - KAF32LR71H106KU - 1210 - C18299728.pdf p.1"}, {"label": "100 nF part", "datasheet": "CGA2B3X5R1H104K050BB: 50 V, X5R, ±10 %, AEC-Q200", "design": "C1, C3, C5, C6, C7, C9, C11, C13, C15", "verdict": "ok", "source": "exports/_shared/datasheets/Capacitor - CGA2B3X5R1H104K050BB - 0402 - C2168987.pdf p.14"}]}, {"rule_id": ["EMC_ESD_001", "PWR_TVS_001"], "domain": "EMC", "component_id": ["IC5", "IC3", "D6", "D7", "D8", "D9", "D10"], "summary": "TVS stand-off voltages suit their lines.", "evidence": [{"label": "IC5 SC7538-08UTG on 3.3 V controller lines", "datasheet": "VRWM 5 V; VBR ≥ 6 V; pin 3 GND", "design": "LINE-1 V-SELECT/STATUS, 2 EIS SWITCH, 3 V-SELECT, 4 START, 5 LOCK, 6 FRWRD, 8 BKWRD; LINE-7 NC (marked); GND on PGND", "verdict": "ok", "source": "exports/_shared/datasheets/TVS - SC7538-08UTG - uDFN3810-9 - C3706365.pdf p.2"}, {"label": "IC3 SMS15 on EIS outputs", "datasheet": "VRWM 15 V; VBR ≥ 16.7 V; VC ≤ 24 V @ 5 A", "design": "12.1 V; D1 LOCK, D3 START, D4 SWITCH, D6 NC (marked); 2.GND, 5.GND on PGND; 15 − 12.1 = 2.9 V", "margin": "+2.9 V", "verdict": "ok", "source": "exports/_shared/datasheets/TVS - SMS15 - SOT-23-6 - C1984032.pdf p.3"}, {"label": "D6 VESD16A2 on motor leads", "datasheet": "VRWM 16 V; VBR ≥ 17 V; VC ≤ 28 V", "design": "12.1 V + 0.9 V body-diode overshoot = 13.0 V; K_1 MOTOR+, K_2 MOTOR−, COM_A PGND", "margin": "+3.0 V", "verdict": "ok", "source": "exports/_shared/datasheets/TVS - VESD16A2-03GHG3-08 - SOT-323 - NA.pdf p.5"}, {"label": "D7 VESD05A2 on BRUSH and ADC_VREF", "datasheet": "VRWM 5 V; VBR ≥ 6.85 V; VC ≤ 11.5 V", "design": "3.3 V; COM_A on AGND (family sheet lists VESD05A2)", "verdict": "ok", "source": "exports/_shared/datasheets/TVS - VESD16A2-03GHG3-08 - SOT-323 - NA.pdf p.4"}, {"label": "D8 SMAJ13A on +12V-REGULATED", "datasheet": "VRWM 13 V; VBR ≥ 14.4 V; VC ≤ 21.5 V @ 18.6 A", "design": "12.10 V; clamp below TPS2121 24 V abs max and C12's 50 V rating", "margin": "+0.9 V", "verdict": "ok", "source": "exports/_shared/datasheets/TVS - SMAJ13A-13-F - SMA - C110519.pdf p.3"}, {"label": "D9 SMAJ7.0A on +5V-REGULATED", "datasheet": "VRWM 7.0 V; VBR ≥ 7.78 V; VC ≤ 12.0 V (family sheet lists SMAJ7.0A)", "design": "5.12 V; 7.0 − 5.12 = 1.88 V", "margin": "+1.88 V", "verdict": "ok", "source": "exports/_shared/datasheets/TVS - SMAJ13A-13-F - SMA - C110519.pdf p.3"}, {"label": "D10 D1213A-01T on +3V3-REGULATED", "datasheet": "VRWM 3.3 V; VBR ≥ 6.0 V; IR ≤ 1 µA", "design": "3.3 V: at VRWM, but breakdown is 2.7 V higher, so only leakage rises if the rail is slightly high", "verdict": "ok", "source": "exports/_shared/datasheets/TVS - D1213A-01T - SOD-523 - C460584.pdf p.2"}, {"note": "The ESD Protection frame on sheet 2 shows IC5, IC3, D6–D10 with their grounds; D7's common anode is on AGND, the others on PGND.", "source": "exports/Actuator_Controller/Actuator_Controller-img-sch-p2.png — ESD Protection frame"}]}, {"rule_id": ["SCH_FLOAT_001", "SCH_NET_002", "SCH_FET_001"], "domain": "Schematic", "component_id": ["Q2", "Q4", "IC4", "IC3", "IC5", "J1", "JP1", "R22"], "summary": "Unused pins and flagged single-pin nets are fine.", "description": "Every unconnected pin carries a no-connect mark or is a spare connector pin. The three single-pin nets the export lists are drawn on both sheets under the same name, so they are joined.", "evidence": [{"label": "Q2, Q4 spare halves", "design": "G2 and D2 NC (marked) on both; with the drain open, a floating gate cannot pass current", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — analysis.unconnected_pins"}, {"label": "IC4 switch 4", "design": "4C to PGND via R22 10 kΩ (switch held off); 4I/O, 4O/I NC (marked)", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — net N$12, analysis.unconnected_pins"}, {"label": "Other NC pins", "design": "IC5 LINE-7, IC3 D6, J1 pin 3 marked NC; JP1 pin 8 spare connector pin", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — analysis.unconnected_pins"}, {"label": "Flagged single-pin nets", "design": "ACTUATOR-CTRL/V-SELECT: R6.1 (sheet 1) + JP1.13, IC5.LINE-3 (sheet 2); ACTUATOR-MOTOR/PLUS: J1.5, TP4, FB1.1 + D6.K_1; ACTUATOR-MOTOR/MINUS: J1.6, TP3, FB2.1 + D6.K_2", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — analysis.single_pin_nets"}, {"label": "EIS control inputs at reset", "design": "EIS-CTRL/LOCK, START, SWITCH pulled down by R28, R29, R30 10 kΩ; BSS138 gates by R19, R20, R21", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets EIS-CTRL/*, N$4, N$5, N$8"}, {"label": "Floating inputs", "design": "analysis.floating_inputs is empty", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — analysis.floating_inputs"}]}, {"rule_id": ["COMP_RES_003", "SCH_DRIVE_001"], "domain": "Component", "component_id": ["D1", "D2", "D3", "D4", "D5", "R1", "R2", "R15", "R16", "R17", "R13", "C6", "R18"], "summary": "LED currents, resistor ratings and the brush filter are fine.", "evidence": [{"label": "D1 LTST-C190KRKT (red) via R1 330 Ω", "datasheet": "VF 2.0 typ / 2.4 max @ 20 mA; IF ≤ 30 mA", "design": "(3.3 − 2.0) / 330 = 1.3 / 330 = 3.9 mA", "verdict": "ok", "source": "exports/_shared/datasheets/LED - LTST-C190KRKT - 0603 - C94869.pdf p.3"}, {"label": "D1 copy in export folder", "design": "_led_red.pdf is the same LTST-C190KRKT sheet", "verdict": "ok", "source": "exports/Actuator_Controller/_led_red.pdf p.3"}, {"label": "D2 LTST-C190GKT (green) via R2 330 Ω", "datasheet": "VF 1.6–2.6 V @ 20 mA; IF ≤ 30 mA", "design": "worst case (3.3 − 1.6) / 330 = 1.7 / 330 = 5.2 mA", "verdict": "ok", "source": "exports/_shared/datasheets/LED - LTST-C190GKT - 0603 - C125093.pdf p.4"}, {"label": "D3–D5 LTST-C190KSKT (yellow) via 1.3 kΩ", "datasheet": "VF 1.8–2.4 V @ 20 mA; IF ≤ 30 mA", "design": "worst case (3.3 − 1.8) / 1300 = 1.5 / 1300 = 1.15 mA", "verdict": "ok", "source": "exports/_shared/datasheets/LED - LTST-C190KSKT - 0603 - C125095.pdf p.3"}, {"label": "R1, R2 330 Ω (AC0402FR-7W330RL)", "datasheet": "AC0402 (7W): 1/8 W", "design": "P = 0.0052² × 330 = 0.000027 × 330 = 0.0089 W", "verdict": "ok", "source": "exports/_shared/datasheets/Resistor - AC0402FR-7W330RL - 0402 - NA.pdf p.5"}, {"label": "Controller pin load (FRWRD / BKWRD)", "design": "LED ≤ 5.2 mA + 10 kΩ pulldown 0.33 mA = 5.5 mA per pin; controller not in this design", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets ACTUATOR-CTRL/FRWRD, BKWRD"}, {"label": "0201 resistors (R7, R18)", "datasheet": "AC0201: 1/20 W, 25 V", "design": "≤ 3.3 V; R18: 0.7² / 27 k = 0.02 mW", "verdict": "ok", "source": "exports/_shared/datasheets/Resistor - AC0201FR-0710KL - 0201 - C144833.pdf p.5"}, {"label": "0402 resistors on +12V (R23, R26, R27, R24, R25, R11)", "datasheet": "AC0402 7W: 1/8 W, 75 V", "design": "12.1² / 20 k = 146.4 / 20000 = 7.3 mW", "verdict": "ok", "source": "exports/_shared/datasheets/Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf p.5"}, {"label": "Brush low-pass filter", "design": "fc = 1 / (2π × 1000 × 100e-9) = 1 / 6.283e-4 = 1.59 kHz", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — R13, C6"}]}, {"rule_id": ["PWR_FUSE_001", "COMP_CAP_004"], "domain": "Power", "component_id": ["F1", "FB1", "FB2", "J1", "R9"], "summary": "Fuse, ferrite, connector and ground-tie ratings cover the motor path.", "evidence": [{"label": "F1 holder", "datasheet": "3588-15 blue listed; holder 20 A", "design": "MPN 3588-15, value 15A/Blue", "verdict": "ok", "source": "exports/_shared/datasheets/Fuse-Holder - 3588-20 - SMD - NA.pdf p.1"}, {"label": "F1 fuse", "datasheet": "ATM 15 A, 32 V, fast-acting", "design": "FUSE_RATING 15A/32V/FAST, FUSE_INCLUDED_PN BP-ATM-15-RP on 12.1 V; clears only a failed mux, since the driver limits at 4.03 A", "verdict": "ok", "source": "exports/_shared/datasheets/Fuse - BP-ATM-15-RP - ATM - NA.pdf p.1"}, {"label": "F1 pins", "design": "pins 1, 4 VSEL-OUT; pins 2, 3 FEED", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets VSEL-OUT, FEED"}, {"label": "FB1, FB2 current", "datasheet": "5.2 A; DCR ≤ 18 mΩ", "design": "≤ 4.03 A; 4.03² × 0.018 = 16.24 × 0.018 = 0.29 W; 5.2 / 4.03 = 1.29", "margin": "1.29×", "verdict": "ok", "source": "exports/_shared/datasheets/Ferrite-Bead - NFZ2MSD101SZ10L - 0806 - NA.pdf p.1"}, {"label": "J1 contact rating", "datasheet": "current per contact depends on wire gauge and circuit count (9 A for AWG 16, 2 circuits; 2 A for AWG 24, 11–24 circuits)", "design": "6 circuits, motor ≤ 4.03 A on pins 5, 6; harness wire gauge not stated", "verdict": "unverified", "source": "exports/_shared/datasheets/Connector - 45558-0003 - THT - NA.pdf p.3"}, {"label": "R9 AGND–PGND tie", "datasheet": "Keystone 5106: 20 A", "design": "single tie between AGND and PGND; carries only sensor return current", "verdict": "ok", "source": "exports/_shared/datasheets/Resistor - 5106 - 0805 - C2073530.pdf p.1"}]}, {"rule_id": ["DFT_TP_001", "DFT_TP_003"], "domain": "DFT", "component_id": ["TP1", "TP2", "TP3", "TP4", "TP5", "TP6", "TP7", "TP8", "TP9", "TP10", "TP11", "TP12", "TP13", "TP14", "TP15", "TP16", "TP17", "TP18"], "summary": "Rails, motor nodes, EIS outputs and driver nodes have test points.", "evidence": [{"label": "Test points", "design": "TP1 FEED, TP2 VSEL-OUT, TP3/TP4 motor −/+, TP5–TP7 EIS SWITCH/START/LOCK, TP8 +12V, TP9 +3V3, TP10 +5V, TP11 ADC_VREF, TP12 PGND, TP13 CPL, TP14 CPH, TP15 VCP, TP16 NFAULT, TP17 SS, TP18 ILIM", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json"}, {"note": "IPROPI and BRUSH have no test pad; IPROPI can be probed at R8, BRUSH at C6.", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets IPROPI, ACTUATOR-CTRL/BRUSH"}]}, {"domain": "Schematic", "summary": "Visual review of the schematic sheets.", "evidence": [{"note": "Sheet 1 (ACTUATOR CTRL): TPS2121 mux with R14 22.1 kΩ and its ILIM note, F1, DRV8874 with straps and notes (R8 now 1.82 kΩ, IPROPI note giving 4.03 A), FEED capacitor group with C10, C11 and the six-pin C12, J1 with brush filter and D14 clamp, input decoupling frames, PA-14A actuator note ending 'Expected max load is 20lbs.' and 'Fitted: PA-14A, 35lbs version.', +5V note reading 5.12 V. Matches the netlist.", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-img-sch-p1.png"}, {"note": "Sheet 2: EIS CTRL (IC4 74VHC4066AFT, Q1–Q4, D11–D13, LEDs D3–D5, C13 and C15 frames), ESD Protection (IC3, IC5, D6–D10), temporary header JP1, DRV8874 mode note, fourth-channel note. Unchanged since the previous capture; matches the netlist.", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-img-sch-p2.png"}]}, {"domain": "Documentation", "summary": "Datasheet file notes.", "description": "Every part checked has a datasheet; several are family sheets that list the placed part. The PDFs could not be opened in this session (no PDF renderer, and Python text extraction was not permitted), so the figures and pages cited are the ones read from these same files in earlier reviews of this design; only R8's value has changed since, and it is covered by the Yageo AC family sheet. The 74VHC4066AFT and C12 figures come from their product pages. The PA-14A actuator has no datasheet among the inputs; its figures come from the designer's note. Two shared files need tidying; they are not design issues.", "evidence": [{"note": "'MOSFET-Array - BSS84DW-7-F - SOT-363 - C161617.pdf' contains the BSS138DW (dual N-channel) datasheet, not BSS84DW. BSS84 figures were taken from the '… - NA.pdf' copy. Replace this file with the BSS84DW sheet.", "source": "exports/_shared/datasheets/MOSFET-Array - BSS84DW-7-F - SOT-363 - C161617.pdf p.1"}, {"note": "'Diode - 1N4148W - SOD-123F - Diotec.pdf' is a duplicate of the Diotec sheet. The copy named '… - SOD-123F - NA.pdf' is the one to keep.", "source": "exports/_shared/datasheets/Diode - 1N4148W - SOD-123F - Diotec.pdf"}, {"note": "D11–D13 are Diotec 1N4148W; the older shared file is the Diodes Inc BAV16W/1N4148W sheet (VRRM 100 V, IFM 300 mA), with ratings close to Diotec's.", "source": "exports/_shared/datasheets/Diode - 1N4148W - SOD-123 - NA.pdf p.2"}, {"note": "Family sheets used: SMAJ (SMAJ7.0A), VESD01A2–33A2 (VESD05A2), Keystone 3588 (3588-15), TPS2120/2121 (RUXT), Yageo AC (all resistor values, including R8 AC0402FR-7W1K82L). BSS138DWQ ratings for Q3/Q4 come from its own sheet: VDSS 50 V, ID 200 mA, VGS(th) 0.5–1.5 V.", "source": "exports/_shared/datasheets/MOSFET-Array - BSS138DWQ-13 - SOT-363 - NA.pdf p.2"}]}, {"domain": "Documentation", "summary": "Datasheets for parts not in this design", "evidence": [{"note": "_led_green.pdf is the LTST-C190TGKT (InGaN green) sheet; D2 is LTST-C190GKT. Kept for earlier runs.", "source": "exports/Actuator_Controller/_led_green.pdf p.1"}]}], "cross_checks": [{"rule_id": ["SCH_FET_001", "SCH_LVL_001", "SCH_DRIVE_001", "EMC_ESD_001", "PWR_DECPL_001"], "domain": "Schematic", "component_id": ["IC4", "Q1", "Q2", "Q3", "Q4", "IC3", "IC5"], "summary": "EIS control chain: controller → IC4 → BSS138 → BSS84 → output.", "description": "All three channels have the same polarity: controller high → IC4 switch closed → BSS138 gate high → BSS84 gate pulled to 6 V → output at +12 V. The gate pulldowns hold every stage off at reset. The open point is the unstated load (issues).", "evidence": [{"label": "LOCK", "design": "JP1.15 → IC4.1C; 1O/I → Q3.G1 (R19); Q3.D1 → R25 → Q1.G1 (R23 to +12V); Q1.S1 +12V, Q1.D1 → EIS-RELAY/LOCK", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets EIS-CTRL/LOCK, N$5, N$10, N$13, EIS-RELAY/LOCK"}, {"label": "START", "design": "JP1.16 → IC4.2C; 2O/I → Q3.G2 (R20); Q3.D2 → R24 → Q1.G2 (R26 to +12V); Q1.S2 +12V, Q1.D2 → EIS-RELAY/START", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets EIS-CTRL/START, N$8, N$9, N$11, EIS-RELAY/START"}, {"label": "SWITCH", "design": "JP1.17 → IC4.3C; 3O/I → Q4.G1 (R21); Q4.D1 → R11 → Q2.G1 (R27 to +12V); Q2.S1 +12V, Q2.D1 → EIS-RELAY/SWITCH", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-thomson-export-sch.json — nets EIS-CTRL/SWITCH, N$4, N$14, N$15, EIS-RELAY/SWITCH"}, {"label": "BSS84 gate drive", "datasheet": "VGSS ±20 V; VGS(th) −0.8 to −2.0 V; RDS(on) ≤ 10 Ω @ −5 V", "design": "VG = 12.1 × 10 / (10 + 10) = 6.05 V → VGS = −6.05 V on, 0 V off", "verdict": "ok", "source": "exports/_shared/datasheets/MOSFET-Array - BSS84DW-7-F - SOT-363 - NA.pdf p.2"}, {"label": "BSS138 gate threshold", "datasheet": "VGS(th) 0.5–1.5 V @ 250 µA", "design": "gate 3.29 V; drain current 12.1 V / (10 k + 10 k) = 0.6 mA", "verdict": "ok", "source": "exports/_shared/datasheets/MOSFET-Array - BSS138DWQ-13 - SOT-363 - NA.pdf p.2"}, {"label": "BSS138 (non-Q sheet, same ratings)", "datasheet": "BSS138DW: VDSS 50 V, ID 200 mA, VGS(th) 0.5–1.5 V", "design": "drain sees ≤ 12.1 V, 0.6 mA", "verdict": "ok", "source": "exports/_shared/datasheets/MOSFET-Array - BSS84DW-7-F - SOT-363 - C161617.pdf p.2"}, {"label": "Indicators, clamps and bypass", "design": "D3–D5 on the control lines; IC5 on EIS-CTRL; IC3 and D11–D13 on EIS-RELAY; C13 bypasses +12V; C15 bypasses +3V3 and IC4", "verdict": "ok", "source": "exports/Actuator_Controller/Actuator_Controller-img-sch-p2.png — EIS CTRL and ESD Protection frames"}]}, {"rule_id": ["SCH_IC_001", "PWR_RATING_002", "PWR_FUSE_001", "COMP_CAP_005"], "domain": "Power", "component_id": ["IC2", "F1", "IC1", "FB1", "FB2", "C12"], "summary": "Motor power path: current limits and voltage margins end to end.", "description": "+5V / +12V → TPS2121 → F1 → FEED → DRV8874 → FB1/FB2 → J1. The intended order of limits is DRV8874 regulation (4.03 A), TPS2121 (4.0–5.0 A), ferrite beads (5.2 A), DRV8874 overcurrent trip (≥ 6 A), fuse (15 A). The first two now overlap at the TPS2121's minimum (issues). The 4.03 A regulation carries the noted 20 lb load on the fitted 35 lb actuator. Voltage margins are comfortable in 12 V mode and thin in 5 V mode (issues). C12's ripple rating is just exceeded at the limit with 50 % PWM (issues).", "evidence": [{"label": "DRV8874 overcurrent trip", "datasheet": "IOCP 6 A min", "design": "I_TRIP 4.03 A; 6 / 4.03 = 1.49", "margin": "1.49×", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.6"}, {"label": "TPS2121 at the 20 lb load", "datasheet": "ILM 4.0 A min at 22.1 kΩ; 4.5 A continuous", "design": "3.29 A; 4.0 / 3.29 = 1.22", "margin": "1.22×", "verdict": "ok", "source": "exports/_shared/datasheets/Power-Mux - TPS2121RUXR - VQFN-HR-12 - C485916.pdf p.8"}, {"label": "12 V mode headroom", "datasheet": "VM ≤ 37 V; IN ≤ 22 V; FEED capacitors all 50 V", "design": "12.10 V", "verdict": "ok", "source": "exports/_shared/datasheets/Motor-Driver - DRV8874PWPR - HTSSOP-16 - C1855818.pdf p.4"}]}], "thomsonlint_source": {"branch": "main", "commit": "bb40519", "release": null}};
+const ISSUES = FINDINGS_DATA.issues || [];
+const VERIFIED = FINDINGS_DATA.verified_checks || [];
+const CROSS = FINDINGS_DATA.cross_checks || [];
+const SOURCES = FINDINGS_DATA.source_documents || [];
+const DESIGN_INFO = {"documents": [{"name": "Actuator Controller", "version": 358, "latest_version": 358, "saved_at": "2026-12-23T22:23:58Z", "saved_by": "Turbo Fredriksson", "file_id": "urn:adsk.wipprod:dm.lineage:uFKiarHvTYOpwTcJFawKxA", "version_id": "urn:adsk.wipprod:fs.file:vf.uFKiarHvTYOpwTcJFawKxA?version=358", "role": "Design", "available": true}, {"name": "Actuator Controller", "unsaved_changes": false, "version": 278, "latest_version": 278, "saved_at": "2026-12-23T22:23:57Z", "saved_by": "Turbo Fredriksson", "file_id": "urn:adsk.wipprod:dm.lineage:hxGxoOFDSmydS1W21xnalw", "version_id": "urn:adsk.wipprod:fs.file:vf.hxGxoOFDSmydS1W21xnalw?version=278", "project": "Gear Switch Controller", "available": true, "read_source": "Actuator Controller", "read_source_matches": true, "fusion_build": "2707.1.38", "unsaved_changes_at_end": false, "role": "Schematic"}], "files": ["Actuator_Controller-thomson-export-erc.json", "Actuator_Controller-thomson-export-sch.json"], "fingerprint": "sha256:71f95cff202a013f"};
+// The report's own folder as findings paths spell it ("exports/<design>" or
+// "exports/<design>/history/<stamp>"), or null outside exports/.
+const REPORT_DIR = "exports/Actuator_Controller";
+
+// The history/<stamp> folder name for a report in a run's history copy,
+// null for the live report in the export folder.
+const RUN_STAMP = null;
+
+const SEVERITY_ORDER = ["Critical", "Major", "Minor", "Advisory", "Informational"];
+// Triage statuses (issue #32). The live report keeps the original key, so its
+// statuses carry over from run to run; each history copy has its own, so
+// opening one never overwrites the live report's (or another run's).
+const liveKey = "thomsonlint-review-" + FINDINGS_DATA.project_name;
+// An exported file (#31) has its own key, so opening it changes nobody's own
+// statuses; it starts from the statuses it was exported with.
+// A browser may refuse storage (private window, policy, file:// setting). The
+// report still works then; it says that statuses won't be kept.
+let storageWorks = true;
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch(e) { storageWorks = false; return null; }
+}
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); } catch(e) { storageWorks = false; }
+}
+const storageKey = (RUN_STAMP ? liveKey + "@" + RUN_STAMP : liveKey)
+  + (EMBEDDED ? "!exported-" + EMBEDDED.exported_at : "");
+// The export fingerprint of the run the live statuses were last opened with.
+const liveFingerprintKey = liveKey + ":fingerprint";
+
+function loadStatuses() {
+  let raw = storageGet(storageKey);
+  if (raw === null && EMBEDDED) return Object.assign({}, EMBEDDED.statuses);
+  if (raw === null && RUN_STAMP && DESIGN_INFO.fingerprint
+      && storageGet(liveFingerprintKey) === DESIGN_INFO.fingerprint) {
+    // First open of the history copy of the run the live report shows:
+    // start from its statuses, and keep them, so a later run doesn't change them.
+    raw = storageGet(liveKey);
+    if (raw !== null) storageSet(storageKey, raw);
+  }
+  try { return JSON.parse(raw) || {}; } catch(e) { return {}; }
+}
+function saveStatuses(s) { storageSet(storageKey, JSON.stringify(s)); }
+if (!RUN_STAMP && !EMBEDDED && DESIGN_INFO.fingerprint) {
+  storageSet(liveFingerprintKey, DESIGN_INFO.fingerprint);
+}
+let statuses = loadStatuses();
+
+// An issue's triage key follows the issue, not its place in the list: the
+// rule plus a hash of its summary, with #2, #3 ... for exact repeats. The old
+// "rule:index" keys moved triage to another issue when a review reordered
+// its issues.
+function summaryHash(text) {
+  let h = 5381;
+  for (const ch of String(text || "")) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
+  return h.toString(36);
+}
+const ISSUE_KEYS = (() => {
+  const seen = {};
+  return ISSUES.map(issue => {
+    const base = ruleIdStr(issue.rule_id || "_") + "~" + summaryHash(issue.summary);
+    seen[base] = (seen[base] || 0) + 1;
+    return seen[base] > 1 ? base + "#" + seen[base] : base;
+  });
+})();
+function findingKey(issue, idx) { return ISSUE_KEYS[idx]; }
+
+// Statuses saved under the old "rule:index" keys move once to the new keys
+// of the issues at those positions, then the old keys are dropped.
+function migrateStatuses(s) {
+  let moved = false;
+  ISSUES.forEach((issue, idx) => {
+    const old = (issue.rule_id || "_") + ":" + idx;
+    if (s[old] !== undefined) {
+      if (s[ISSUE_KEYS[idx]] === undefined) s[ISSUE_KEYS[idx]] = s[old];
+      moved = true;
+    }
+  });
+  for (const k of Object.keys(s)) {
+    if (/^[^~]*:\d+$/.test(k)) { delete s[k]; moved = true; }
+  }
+  return moved;
+}
+if (migrateStatuses(statuses)) saveStatuses(statuses);
+
+function init() {
+  document.getElementById("projectName").textContent = FINDINGS_DATA.project_name;
+  document.getElementById("reviewDate").textContent = FINDINGS_DATA.export_date || FINDINGS_DATA.review_date || "N/A";
+  renderDesignVersion();
+
+  // Source documents block
+  if (SOURCES.length) {
+    const html = '<div class="source-docs"><h3>Source documents (' + SOURCES.length + ')</h3><ul>' +
+      SOURCES.map(s => {
+        const href = imageHrefFromSource(s.path);
+        const thumb = href ? renderImageThumb(href, s.label || s.path) : '';
+        return '<li><span class="kind">' + esc(s.kind || "—") + '</span>' + thumb + esc(s.path) + (s.label ? ' — ' + esc(s.label) : '') + '</li>';
+      }).join("") +
+      '</ul></div>';
+    document.getElementById("sourceDocs").innerHTML = html;
+  }
+
+  // Populate domain filter (across all sections)
+  const domains = [...new Set([...ISSUES, ...VERIFIED, ...CROSS].map(i => i.domain).filter(Boolean))].sort();
+  const domainSel = document.getElementById("filterDomain");
+  domains.forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = d; domainSel.appendChild(o); });
+
+  // Populate severity filter
+  const sevSel = document.getElementById("filterSeverity");
+  SEVERITY_ORDER.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; sevSel.appendChild(o); });
+
+  render();
+
+  domainSel.addEventListener("change", render);
+  sevSel.addEventListener("change", render);
+  document.getElementById("filterStatus").addEventListener("change", render);
+  document.getElementById("btnReset").addEventListener("click", () => { if(confirm("Reset all statuses to Open?")) { statuses = {}; saveStatuses(statuses); render(); } });
+  document.getElementById("btnExport").addEventListener("click", exportSummary);
+  document.getElementById("btnExportFile").addEventListener("click", exportFile);
+}
+
+function getStatus(key) { return statuses[key] || "Open"; }
+
+function render() {
+  const domainF = document.getElementById("filterDomain").value;
+  const sevF = document.getElementById("filterSeverity").value;
+  const statusF = document.getElementById("filterStatus").value;
+
+  const container = document.getElementById("findings");
+  container.innerHTML = "";
+
+  const counts = {total: 0, Critical: 0, Major: 0, Minor: 0, Advisory: 0, Informational: 0, Open: 0, Accept: 0, Ignore: 0};
+
+  const grouped = {};
+  SEVERITY_ORDER.forEach(s => grouped[s] = []);
+
+  ISSUES.forEach((issue, idx) => {
+    const key = findingKey(issue, idx);
+    const st = getStatus(key);
+    counts.total++;
+    counts[issue.severity] = (counts[issue.severity] || 0) + 1;
+    counts[st]++;
+
+    if (domainF && issue.domain !== domainF) return;
+    if (sevF && issue.severity !== sevF) return;
+    if (statusF && st !== statusF) return;
+
+    grouped[issue.severity || "Informational"].push({issue, idx, key, status: st});
+  });
+
+  document.getElementById("storageNote").textContent = storageWorks ? "" :
+    "This browser isn't keeping the statuses: they are lost when the page closes. Use Export File to save them.";
+
+  // Stats
+  const statsEl = document.getElementById("stats");
+  statsEl.innerHTML =
+    `<span class="stat">Issues: ${counts.total}</span>` +
+    SEVERITY_ORDER.filter(s => counts[s]).map(s => `<span class="stat ${s.toLowerCase()}">${s}: ${counts[s]}</span>`).join("") +
+    `<span class="stat">Open: ${counts.Open}</span>` +
+    `<span class="stat">Accepted: ${counts.Accept}</span>` +
+    `<span class="stat">Ignored: ${counts.Ignore}</span>` +
+    (VERIFIED.length ? `<span class="stat verified">Verified checks: ${VERIFIED.length}</span>` : "") +
+    (CROSS.length ? `<span class="stat cross">Cross checks: ${CROSS.length}</span>` : "");
+
+  // Summary table (issues only)
+  const tableEl = document.getElementById("summaryTable");
+  let thtml = '<table class="summary-table"><thead><tr><th>#</th><th>Severity</th><th>Rule ID</th><th>Summary</th></tr></thead><tbody>';
+  let rowNum = 0;
+  SEVERITY_ORDER.forEach(sev => {
+    ISSUES.forEach((issue, idx) => {
+      if (issue.severity !== sev) return;
+      const key = findingKey(issue, idx);
+      const st = getStatus(key);
+      if (domainF && issue.domain !== domainF) return;
+      if (sevF && issue.severity !== sevF) return;
+      if (statusF && st !== statusF) return;
+      rowNum++;
+      thtml += `<tr><td>${rowNum}</td><td><span class="sev-badge ${issue.severity}">${issue.severity}</span></td><td class="mono">${esc(ruleIdStr(issue.rule_id))}</td><td>${esc(issue.summary)}</td></tr>`;
+    });
+  });
+  thtml += '</tbody></table>';
+  tableEl.innerHTML = rowNum ? thtml : '';
+
+  let anyVisible = false;
+  SEVERITY_ORDER.forEach(sev => {
+    const items = grouped[sev];
+    if (!items.length) return;
+    anyVisible = true;
+
+    const section = document.createElement("div");
+    section.className = "severity-group";
+    section.innerHTML = `<h2>${sev} (${items.length})</h2>`;
+
+    items.forEach(({issue, idx, key, status}) => {
+      const card = document.createElement("div");
+      card.className = `card severity-${issue.severity} status-${status}`;
+      card.innerHTML = buildIssueCard(issue, key, status);
+      section.appendChild(card);
+      attachCardHandlers(card, key);
+    });
+
+    container.appendChild(section);
+  });
+
+  if (!anyVisible && rowNum === 0) container.innerHTML = '<div class="empty">No issues match the current filters.</div>';
+
+  // Static sections (verified_checks, cross_checks) — not filtered
+  document.getElementById("verifiedSection").innerHTML = renderStaticSection(
+    "Verified checks",
+    "Analyses the reviewer performed where the result was OK. Read-only.",
+    VERIFIED, "verified"
+  );
+  document.getElementById("crossSection").innerHTML = renderStaticSection(
+    "Cross-cutting checks",
+    "Design-wide analyses spanning multiple ontology rules. Read-only.",
+    CROSS, "cross"
+  );
+}
+
+function attachCardHandlers(card, key) {
+  const toggleBtn = card.querySelector(".toggle-details");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", function() {
+      const det = card.querySelector(".card-details");
+      det.classList.toggle("open");
+      this.textContent = det.classList.contains("open") ? "Hide details" : "Show details";
+    });
+  }
+  card.querySelectorAll(".actions button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      statuses[key] = btn.dataset.status;
+      saveStatuses(statuses);
+      render();
+    });
+  });
+}
+
+function renderStaticSection(title, intro, items, kind) {
+  if (!items.length) return "";
+  const cards = items.map((it, idx) => {
+    const inner = buildStaticCard(it, kind);
+    return `<div class="card kind-${kind}">${inner}</div>`;
+  }).join("");
+  const html =
+    `<div class="section"><div class="section-header">${esc(title)} (${items.length})</div>` +
+    `<div class="section-intro">${esc(intro)}</div>` +
+    cards + `</div>`;
+  // Attach toggle handlers after insertion via setTimeout
+  setTimeout(() => {
+    document.querySelectorAll(`.card.kind-${kind} .toggle-details`).forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", function() {
+        const det = this.parentElement.querySelector(".card-details");
+        det.classList.toggle("open");
+        this.textContent = det.classList.contains("open") ? "Hide details" : "Show details";
+      });
+    });
+  }, 0);
+  return html;
+}
+
+function ruleIdStr(rid) {
+  if (!rid) return "";
+  if (Array.isArray(rid)) return rid.join(", ");
+  return rid;
+}
+
+function renderDesignVersion() {
+  // Which saved version of the design this review describes (from the
+  // capture's export JSONs), plus a fingerprint of the export files.
+  const el = document.getElementById("designVersion");
+  const lines = [];
+  (DESIGN_INFO.documents || []).forEach(d => {
+    if (!d.available) { lines.push(`${d.role}: version unknown (${d.reason || "not recorded"})`); return; }
+    let t = `${d.role}: ${d.name}`;
+    if (d.version != null) t += ` — version ${d.version}` + (d.latest_version != null && d.latest_version !== d.version ? ` (latest is ${d.latest_version})` : "");
+    if (d.saved_at) t += `, saved ${d.saved_at.replace("T", " ").replace("Z", " UTC")}`;
+    if (d.saved_by) t += ` by ${d.saved_by}`;
+    if (d.unsaved_changes) t += " — HAD UNSAVED CHANGES at capture (matches no saved version)";
+    if (d.unsaved_changes_at_end && !d.unsaved_changes) t += " — capture left it modified";
+    lines.push(t);
+  });
+  const scope = {schematic: "schematic only", board: "board layout only"}[FINDINGS_DATA.review_scope];
+  if (scope) lines.unshift(`Review scope: ${scope} (partial review)`);
+  // Which ThomsonLint made it, only when not main or a release (issue #40).
+  const src = FINDINGS_DATA.thomsonlint_source;
+  if (src && !src.release && src.branch !== "main")
+    lines.push(`ThomsonLint: ${src.branch ? "branch " + src.branch : "detached HEAD"}, commit ${src.commit}`);
+  if (EMBEDDED) lines.unshift(`Shared copy: exported ${EMBEDDED.exported_at.replace("T", " ").replace("Z", " UTC")} with its triage statuses`);
+  if (DESIGN_INFO.fingerprint) lines.push(`Export fingerprint: ${DESIGN_INFO.fingerprint} (${DESIGN_INFO.files.length} export file${DESIGN_INFO.files.length === 1 ? "" : "s"})`);
+  el.innerHTML = lines.map(esc).join("<br>");
+  if (!lines.length) el.style.display = "none";
+}
+
+function imageHrefFromSource(s) {
+  if (!s) return null;
+  const m = String(s).match(/(\S+\.(?:png|jpe?g|svg))/i);
+  if (!m) return null;
+  let href = m[1];
+  // A path into the report's own folder resolves relative to the report —
+  // also for a copy under history/<stamp>/, whose findings point at the copy.
+  if (REPORT_DIR && href.indexOf(REPORT_DIR + "/") === 0) return href.substring(REPORT_DIR.length + 1);
+  // The HTML report is generated alongside the PNGs in exports/, so paths
+  // written as "exports/foo.png" (per the schema's repo-root convention)
+  // need their leading "exports/" segment stripped to resolve correctly
+  // against the report's own location.
+  if (href.indexOf("exports/") === 0) {
+    // ...and an export folder ("exports/<design>/foo.png") resolves the same
+    // way, since the report is written into that folder.
+    const parts = href.substring("exports/".length).split("/");
+    if (parts.length > 1 && parts[0] !== "preview" && parts[0] !== "history") parts.shift();
+    href = parts.join("/");
+  }
+  return href;
+}
+
+function renderImageThumb(href, alt) {
+  return `<a href="${esc(href)}" target="_blank"><img src="${esc(href)}" class="evidence-thumb" loading="lazy" alt="${esc(alt || href)}"></a>`;
+}
+
+function renderSourceCell(s) {
+  const href = imageHrefFromSource(s);
+  if (!href) return esc(s || "");
+  return `${renderImageThumb(href, s)}<div class="source">${esc(s)}</div>`;
+}
+
+function buildEvidenceHtml(evidence) {
+  if (!evidence || !evidence.length) return "";
+  const paramRows = evidence.filter(e => e.label && (e.datasheet || e.design || e.margin || e.verdict));
+  const noteRows = evidence.filter(e => !(e.label && (e.datasheet || e.design || e.margin || e.verdict)));
+
+  let html = "";
+  if (paramRows.length) {
+    html += '<table class="evidence-table"><thead><tr><th>Parameter</th><th>Datasheet / spec</th><th>Design</th><th>Margin</th><th>Verdict</th><th>Source</th></tr></thead><tbody>';
+    paramRows.forEach(r => {
+      const verdictKey = (r.verdict || "").replace("/", "");
+      const verdictHtml = r.verdict ? `<span class="verdict verdict-${verdictKey}">${esc(r.verdict)}</span>` : "";
+      const labelCell = esc(r.label) + (r.note ? `<br><span class="source">${esc(r.note)}</span>` : "");
+      html += `<tr><td>${labelCell}</td><td>${esc(r.datasheet || "")}</td><td>${esc(r.design || "")}</td><td>${esc(r.margin || "")}</td><td>${verdictHtml}</td><td class="source">${renderSourceCell(r.source)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+  }
+  if (noteRows.length) {
+    html += '<ul class="evidence-notes">';
+    noteRows.forEach(r => {
+      const txt = r.note || r.label || "";
+      const srcStr = r.source || "";
+      const href = imageHrefFromSource(srcStr);
+      const thumbHtml = href ? renderImageThumb(href, srcStr) : "";
+      html += `<li>${esc(txt)} <span class="source">[${esc(srcStr)}]</span>${thumbHtml}</li>`;
+    });
+    html += '</ul>';
+  }
+  return html;
+}
+
+function paragraphs(text) {
+  // Blank-line-separated paragraphs, one step each (issue #44); a single
+  // newline is a line break.
+  return String(text).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+    .map(p => `<p class="para">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+}
+
+function buildDetails(item) {
+  let details = "";
+  if (item.scope) details += `<dt>Scope</dt><dd>${esc(item.scope)}</dd>`;
+  if (item.description) details += `<dt>Description</dt><dd>${paragraphs(item.description)}</dd>`;
+  const evHtml = buildEvidenceHtml(item.evidence);
+  if (evHtml) details += `<dt>Evidence</dt><dd>${evHtml}</dd>`;
+  if (item.component_id && item.component_id.length) details += `<dt>Components</dt><dd>${item.component_id.map(esc).join(", ")}</dd>`;
+  if (item.net_id && item.net_id.length) details += `<dt>Nets</dt><dd>${item.net_id.map(esc).join(", ")}</dd>`;
+  if (item.recommended_actions && item.recommended_actions.length) details += `<dt>Recommended Actions</dt><dd><ul>${item.recommended_actions.map(a => "<li>" + esc(a) + "</li>").join("")}</ul></dd>`;
+  if (item.kb_references && item.kb_references.length) details += `<dt>KB References</dt><dd>${item.kb_references.map(esc).join(", ")}</dd>`;
+  return details;
+}
+
+function scopeTag(item) {
+  // Schematic or board fix, visible without opening the card (issue #41).
+  return ["Schematic", "Board"].includes(item.scope)
+    ? `<span class="scope-tag scope-${item.scope}">${item.scope}</span>` : "";
+}
+
+function buildIssueCard(issue, key, status) {
+  const details = buildDetails(issue);
+  const hasDetails = details.length > 0;
+  return `<div class="card-header">
+    <span class="badge ${issue.severity}">${esc(issue.severity || "")}</span>
+    <span class="rule-id">${esc(ruleIdStr(issue.rule_id))}</span>
+    <span class="domain-tag">${esc(issue.domain || "")}</span>
+    ${scopeTag(issue)}
+    <div class="actions">
+      <button data-status="Open" class="${status === 'Open' ? 'active-Open' : ''}">Open</button>
+      <button data-status="Accept" class="${status === 'Accept' ? 'active-Accept' : ''}">Accept</button>
+      <button data-status="Ignore" class="${status === 'Ignore' ? 'active-Ignore' : ''}">Ignore</button>
+    </div>
+  </div>
+  <div class="card-summary">${esc(issue.summary || "")}</div>
+  ${hasDetails ? '<button class="toggle-details">Show details</button>' : ''}
+  <dl class="card-details">${details}</dl>`;
+}
+
+function buildStaticCard(item, kind) {
+  const details = buildDetails(item);
+  const hasDetails = details.length > 0;
+  const badgeLabel = kind === "verified" ? "Verified" : "Cross";
+  return `<div class="card-header">
+    <span class="badge ${badgeLabel}">${badgeLabel}</span>
+    <span class="rule-id">${esc(ruleIdStr(item.rule_id))}</span>
+    <span class="domain-tag">${esc(item.domain || "")}</span>
+  </div>
+  <div class="card-summary">${esc(item.summary || "")}</div>
+  ${hasDetails ? '<button class="toggle-details">Show details</button>' : ''}
+  <dl class="card-details">${details}</dl>`;
+}
+
+function esc(s) { if (s === undefined || s === null) return ""; const d = document.createElement("div"); d.textContent = String(s); return d.innerHTML; }
+
+function exportSummary() {
+  let lines = [`ThomsonLint Review Summary — ${FINDINGS_DATA.project_name}`, `Date: ${FINDINGS_DATA.export_date || FINDINGS_DATA.review_date || "N/A"}`, ""];
+  SEVERITY_ORDER.forEach(sev => {
+    const items = ISSUES.map((issue, idx) => ({issue, key: findingKey(issue, idx)})).filter(x => x.issue.severity === sev);
+    if (!items.length) return;
+    lines.push(`## ${sev}`);
+    items.forEach(({issue, key}) => {
+      const st = getStatus(key);
+      lines.push(`[${st}] ${ruleIdStr(issue.rule_id)}: ${issue.summary}`);
+    });
+    lines.push("");
+  });
+  if (VERIFIED.length) {
+    lines.push("## Verified checks");
+    VERIFIED.forEach(v => lines.push(`- ${ruleIdStr(v.rule_id) || "(no rule)"}: ${v.summary}`));
+    lines.push("");
+  }
+  if (CROSS.length) {
+    lines.push("## Cross checks");
+    CROSS.forEach(c => lines.push(`- ${ruleIdStr(c.rule_id) || "(no rule)"}: ${c.summary}`));
+    lines.push("");
+  }
+  const failed = () => alert("Failed to copy to clipboard.");
+  if (!navigator.clipboard) { failed(); return; }
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Summary copied to clipboard."), failed);
+}
+
+function exportFile() {
+  // The page as it was generated, with the statuses in its EMBEDDED line.
+  // "<" is escaped so nothing in a status can close the script element.
+  const stamp = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  const data = JSON.stringify({exported_at: stamp, statuses: statuses})
+    .replace(/</g, "\\u003c");
+  const html = PRISTINE_HTML.replace(/^const EMBEDDED = .*;$/m, () => "const EMBEDDED = " + data + ";");
+  const name = FINDINGS_DATA.project_name.replace(/[^A-Za-z0-9._-]+/g, "_")
+    + "-review-shared-" + stamp.slice(0, 16).replace(/[-:]/g, "").replace("T", "-") + ".html";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type: "text/html"}));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+init();
+</script></body></html>

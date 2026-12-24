@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThomsonLint Review — CAN_Bus_Adapter</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f5f6f8; color: #1a1a1a; line-height: 1.5; }
+.container { max-width: 1040px; margin: 0 auto; padding: 16px; }
+header { background: #fff; border-bottom: 3px solid #2563eb; padding: 20px 24px; margin-bottom: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+header h1 { font-size: 1.4rem; color: #1e293b; }
+header .meta { font-size: .85rem; color: #64748b; margin-top: 4px; }
+.stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.stat { padding: 6px 14px; border-radius: 6px; font-size: .85rem; font-weight: 600; background: #f1f5f9; }
+.stat.critical { background: #fef2f2; color: #991b1b; }
+.stat.major { background: #fff7ed; color: #9a3412; }
+.stat.minor { background: #fefce8; color: #854d0e; }
+.stat.advisory { background: #eff6ff; color: #1e40af; }
+.stat.verified { background: #ecfdf5; color: #065f46; }
+.stat.cross { background: #f5f3ff; color: #5b21b6; }
+.toolbar { background: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.toolbar label { font-size: .8rem; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .03em; }
+.toolbar select { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: .85rem; background: #fff; }
+.toolbar-right { margin-left: auto; display: flex; gap: 8px; }
+.btn-sm { padding: 5px 12px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font-size: .8rem; cursor: pointer; font-weight: 500; }
+.btn-sm:hover { background: #f1f5f9; }
+.section { margin-top: 28px; }
+.section-header { font-size: 1.1rem; padding: 10px 0; border-bottom: 2px solid #cbd5e1; margin-bottom: 12px; color: #1e293b; }
+.section-intro { font-size: .85rem; color: #64748b; margin-bottom: 8px; }
+.severity-group { margin-bottom: 20px; }
+.severity-group h2 { font-size: 1rem; padding: 8px 0; border-bottom: 2px solid #e2e8f0; margin-bottom: 8px; color: #334155; }
+.card { background: #fff; border-radius: 8px; padding: 14px 18px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-left: 4px solid #94a3b8; }
+.card.severity-Critical { border-left-color: #dc2626; }
+.card.severity-Major { border-left-color: #ea580c; }
+.card.severity-Minor { border-left-color: #ca8a04; }
+.card.severity-Advisory { border-left-color: #2563eb; }
+.card.kind-verified { border-left-color: #10b981; }
+.card.kind-cross { border-left-color: #7c3aed; }
+.card.status-Accept { opacity: .55; }
+.card.status-Ignore { opacity: .35; }
+.card-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+.badge.Critical { background: #dc2626; }
+.badge.Major { background: #ea580c; }
+.badge.Minor { background: #ca8a04; }
+.badge.Advisory { background: #2563eb; }
+.badge.Informational { background: #64748b; }
+.badge.Verified { background: #10b981; }
+.badge.Cross { background: #7c3aed; }
+.rule-id { font-family: monospace; font-size: .82rem; color: #475569; }
+.domain-tag { font-size: .72rem; background: #e2e8f0; color: #475569; padding: 1px 7px; border-radius: 3px; }
+.scope-tag { font-size: .72rem; font-weight: 600; padding: 1px 7px; border-radius: 3px; }
+.scope-Schematic { background: #ede9fe; color: #5b21b6; }
+.scope-Board { background: #dcfce7; color: #166534; }
+.card-summary { margin-top: 6px; font-size: .92rem; }
+.card-details { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: .85rem; color: #475569; display: none; }
+.card-details.open { display: block; }
+.card-details dt { font-weight: 600; margin-top: 10px; color: #334155; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+.card-details dd { margin-left: 0; margin-top: 4px; }
+.card-details dd p.para { margin: 0 0 8px; }
+.card-details dd p.para:last-child { margin-bottom: 0; }
+.card-details dd p { margin-bottom: 4px; }
+.card-details ul { margin-left: 24px; margin-top: 4px; }
+.evidence-table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: .82rem; background: #fafbfc; border: 1px solid #e2e8f0; border-radius: 4px; overflow: hidden; }
+.evidence-table th { background: #f1f5f9; text-align: left; padding: 5px 10px; font-weight: 600; color: #334155; font-size: .76rem; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid #e2e8f0; }
+.evidence-table td { padding: 5px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.evidence-table tr:last-child td { border-bottom: none; }
+.evidence-table .verdict { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: .72rem; font-weight: 600; text-transform: uppercase; }
+.evidence-table .verdict-ok { background: #dcfce7; color: #166534; }
+.evidence-table .verdict-marginal { background: #fef3c7; color: #92400e; }
+.evidence-table .verdict-fail { background: #fee2e2; color: #991b1b; }
+.evidence-table .verdict-unverified { background: #e0e7ff; color: #3730a3; }
+.evidence-table .verdict-na { background: #f1f5f9; color: #64748b; }
+.evidence-table .source { color: #64748b; font-size: .78rem; font-family: monospace; }
+.evidence-notes { margin-top: 6px; }
+.evidence-notes li { margin-left: 18px; font-size: .82rem; }
+.evidence-notes .source { color: #64748b; font-size: .76rem; font-family: monospace; }
+.evidence-thumb { max-width: 200px; max-height: 160px; display: block; margin: 4px 0; border: 1px solid #cbd5e1; border-radius: 3px; cursor: zoom-in; }
+.source-docs .evidence-thumb { max-width: 80px; max-height: 60px; display: inline-block; margin: 2px 6px -4px 0; vertical-align: middle; }
+.toggle-details { background: none; border: none; color: #2563eb; cursor: pointer; font-size: .8rem; margin-top: 4px; padding: 0; }
+.toggle-details:hover { text-decoration: underline; }
+.actions { display: flex; gap: 4px; margin-left: auto; }
+.actions button { padding: 3px 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font-size: .78rem; cursor: pointer; font-weight: 500; }
+.actions button:hover { background: #f1f5f9; }
+.actions button.active-Open { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+.actions button.active-Accept { background: #dcfce7; border-color: #86efac; color: #166534; }
+.actions button.active-Ignore { background: #f1f5f9; border-color: #94a3b8; color: #64748b; }
+.storage-note { color: #9a3412; font-size: .85rem; font-weight: 600; margin-bottom: 8px; }
+.empty { text-align: center; padding: 40px; color: #94a3b8; font-size: .95rem; }
+.summary-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: .85rem; }
+.summary-table th { background: #f1f5f9; text-align: left; padding: 8px 12px; font-weight: 600; color: #334155; border-bottom: 2px solid #e2e8f0; }
+.summary-table td { padding: 6px 12px; border-bottom: 1px solid #e2e8f0; }
+.summary-table tr:last-child td { border-bottom: none; }
+.summary-table .sev-badge { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+.summary-table .sev-badge.Critical { background: #dc2626; }
+.summary-table .sev-badge.Major { background: #ea580c; }
+.summary-table .sev-badge.Minor { background: #ca8a04; }
+.summary-table .sev-badge.Advisory { background: #2563eb; }
+.summary-table .mono { font-family: monospace; font-size: .82rem; color: #475569; }
+.source-docs { background: #fff; padding: 10px 16px; border-radius: 8px; margin-bottom: 16px; font-size: .82rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.source-docs h3 { font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: #64748b; margin-bottom: 6px; }
+.source-docs ul { list-style: none; }
+.source-docs li { padding: 2px 0; font-family: monospace; color: #334155; }
+.source-docs .kind { display: inline-block; min-width: 100px; color: #64748b; font-size: .75rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>ThomsonLint Review — <span id="projectName"></span></h1>
+    <div class="meta">Review date: <span id="reviewDate"></span></div>
+    <div class="meta" id="designVersion"></div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div id="sourceDocs"></div>
+  <div id="summaryTable"></div>
+  <div class="toolbar">
+    <label>Domain</label>
+    <select id="filterDomain"><option value="">All</option></select>
+    <label>Severity</label>
+    <select id="filterSeverity"><option value="">All</option></select>
+    <label>Status</label>
+    <select id="filterStatus"><option value="">All</option><option>Open</option><option>Accept</option><option>Ignore</option></select>
+    <div class="toolbar-right">
+      <button class="btn-sm" id="btnReset">Reset All</button>
+      <button class="btn-sm" id="btnExport">Export Summary</button>
+      <button class="btn-sm" id="btnExportFile" title="Save a copy of this report with the current Open/Accept/Ignore statuses built in, to share">Export File</button>
+    </div>
+  </div>
+  <div id="storageNote" class="storage-note"></div>
+  <div id="findings"></div>
+  <div id="verifiedSection"></div>
+  <div id="crossSection"></div>
+</div>
+<script>
+const EMBEDDED = {"exported_at":"2026-12-24T07:46:51Z","statuses":{"SCH_IC_001~18ue6c0":"Accept","SCH_XTAL_001~1urtn8k":"Accept","DFM_BOM_001~o4b9rj":"Accept","MS_RST_001~1orym1v":"Accept","SCH_NET_003~13pfz1x":"Accept","SCH_FLOAT_001~1g5fpxa":"Accept","PROD_ENV_001~1m4ye8j":"Accept","SCH_PULLUP_001~pi1aqo":"Accept","SCH_DNP_001, SCH_XTAL_001~9wn5yi":"Ignore","SCH_NET_001~1b99ms7":"Accept","SCH_VAL_001~20dco4":"Ignore","SCH_GPIO_001~12smsnh":"Accept","SCH_IC_001~1l3pnng":"Accept","SCH_NET_001~19z7tp8":"Accept","SCH_LVL_001~hzsa7h":"Accept","MS_RST_001~ky1mo2":"Accept","PWR_DECPL_001~1cdoszh":"Accept","SCH_SYMBOL_001~lbpypu":"Accept","SCH_VAL_001~crahun":"Accept","PROD_ENV_001~nxae2j":"Accept","SCH_FLOAT_001~6hh6hh":"Accept","SCH_DRIVE_001~1iz8gk4":"Accept","PWR_RATING_001~xdrowc":"Accept","SCH_LVL_001, SCH_PULLUP_001~m53nch":"Accept","SCH_DNP_001, SCH_XTAL_001~5gionz":"Accept","SCH_DRIVE_001, SCH_LVL_001~bbq5g4":"Accept","SCH_IC_001~2xde39":"Accept","SCH_IC_001, SCH_GPIO_001~1z974q":"Accept","SCH_DRIVE_001, SCH_GPIO_001~14tizp0":"Accept","SCH_DNP_001, SCH_XTAL_001~p5m5y":"Accept","SCH_VAL_001, SCH_NET_004~h4osl9":"Accept","SCH_DRIVE_001~1d5pjxe":"Accept","SCH_DNP_001, SCH_XTAL_001~1sibzxz":"Accept","SCH_DRIVE_001, SCH_GPIO_001~1vj38c0":"Accept","PWR_IQ_001~wkg75w":"Accept","SCH_OPT_001~3l5im2":"Ignore","SCH_VAL_001~1tk48h1":"Ignore","SCH_DNP_001~1d4oeoz":"Accept","SCH_NET_001, SCH_NET_002, SCH_DNP_001~5a1n2d":"Accept","SCH_DNP_001~utu5a5":"Accept","SCH_DRIVE_001, SCH_PULLUP_001~rk8u26":"Accept","SCH_DNP_001, SCH_NET_001~gw055o":"Accept","HS_CLK_001, SCH_LVL_001~18038p6":"Accept","HS_CLK_001~46hrzc":"Accept","SCH_VAL_001~12cp3ot":"Accept","SCH_VAL_001~5lhl3z":"Accept","_~1fz0e5t":"Accept","HS_CLK_001, SCH_DNP_001, SCH_DRIVE_001~8jxryj":"Accept","SCH_NET_001~1llt2d2":"Accept","SCH_NET_001~4b2q04":"Ignore","SCH_VAL_001~17tk7jv":"Ignore","SCH_LVL_001~1487q6b":"Ignore","SCH_DRIVE_001, SCH_PULLUP_001~ymz0v1":"Accept","SCH_NET_001~1a3vqrc":"Accept","SCH_NET_001~1z0ynof":"Accept","SCH_IC_001, SCH_GPIO_001~1y52bc9":"Ignore"}};
+// Issue #31: "Export File" saves this page with the statuses written into the
+// line above. The copy is taken now, before anything is rendered into the page.
+const PRISTINE_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const FINDINGS_DATA = {"project_name": "CAN_Bus_Adapter", "review_date": "2026-12-23", "review_scope": "schematic", "export_date": "12/23/2026 9:34 PM", "source_documents": [{"path": "exports/CAN_Bus_Adapter/CAN_Bus_Adapter-thomson-export-sch.json", "kind": "schematic_export", "label": "Schematic export"}, {"path": "exports/CAN_Bus_Adapter/CAN_Bus_Adapter-thomson-export-erc.json", "kind": "other", "label": "ERC results"}, {"path": "exports/CAN_Bus_Adapter/CAN_Bus_Adapter-img-sch-p1.png", "kind": "image", "label": "Schematic sheet 1 (CAN Bus)"}, {"path": "exports/CAN_Bus_Adapter/CAN_Bus_Adapter-img-sch-p2.png", "kind": "image", "label": "Schematic sheet 2 (CAN Osc, JP1)"}, {"path": "exports/_shared/datasheets/Transceiver - TJA1055T_3 - SO14 - C2998207.pdf", "kind": "datasheet", "label": "TJA1055 datasheet"}, {"path": "exports/_shared/datasheets/CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf", "kind": "datasheet", "label": "MCP2515 datasheet"}, {"path": "exports/_shared/datasheets/CAN-Controller - MCP2515-E_SO - SOIC-18 - NA.pdf", "kind": "datasheet", "label": "MCP2515 datasheet (second copy)"}, {"path": "exports/_shared/datasheets/Logic-Gate - SN74AUP1G17DBVR - SOT-23-5 - C183012.pdf", "kind": "datasheet", "label": "SN74AUP1G17 datasheet"}, {"path": "exports/_shared/datasheets/TVS - PESD2IVN24T-QR - SOT23 - C6735025.pdf", "kind": "datasheet", "label": "PESD2IVN24T-Q datasheet"}, {"path": "exports/_shared/datasheets/TVS - PESD2IVN24T-Q - SOT23 - NA.pdf", "kind": "datasheet", "label": "PESD2IVN24T-Q datasheet (second copy)"}, {"path": "exports/_shared/datasheets/Crystal - ECS-160-18-5PX-CKM-TR - CSM-7X - NA.pdf", "kind": "datasheet", "label": "ECS CSM-7X crystal"}, {"path": "exports/_shared/datasheets/LED - LTST-C190KSKT - 0603 - C125095.pdf", "kind": "datasheet", "label": "Yellow LED LTST-C190KSKT"}, {"path": "exports/_shared/datasheets/LED - LTST-C190GKT - 0603 - C125093.pdf", "kind": "datasheet", "label": "Green LED LTST-C190GKT"}, {"path": "exports/_shared/datasheets/LED - LTST-C190KRKT - 0603 - C94869.pdf", "kind": "datasheet", "label": "Red LED LTST-C190KRKT"}, {"path": "exports/_shared/datasheets/Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf", "kind": "datasheet", "label": "Yageo AC series"}, {"path": "exports/_shared/datasheets/Resistor - AC0402FR-7W330RL - 0402 - NA.pdf", "kind": "datasheet", "label": "Yageo AC series (second copy)"}, {"path": "exports/_shared/datasheets/Capacitor - CGA2B3X5R1H104K050BB - 0402 - C2168987.pdf", "kind": "datasheet", "label": "TDK CGA 100 nF X5R"}, {"path": "exports/_shared/datasheets/Capacitor - CGA2B2C0G1H270J050BA - 0402 - C2181997.pdf", "kind": "datasheet", "label": "TDK CGA 27 pF C0G"}], "issues": [{"domain": "Interface", "severity": "Advisory", "scope": "Schematic", "summary": "Bus termination R2/R7 still marked TODO.", "rule_id": "SCH_VAL_001", "component_id": ["R2", "R7", "U1"], "net_id": ["CAN_H", "CAN_L", "N$1", "N$2"], "description": "In an ISO 11898-3 fault-tolerant network every node carries part of the bus termination, on U1's RTH and RTL pins.\n\nR2 = R7 = 510 Ω 1 %, just above the TJA1055 minimum of 500 Ω per node. The note beside them says the values need calibration once the full bus is known, and the schematic does not say how many nodes the vehicle bus has or what total termination it needs.\n\nA wrong total termination overloads the bus drivers or slows the edges.", "evidence": [{"label": "RTH / RTL termination resistance", "datasheet": "500 to 16000 Ω", "design": "510 Ω − 1 % = 510 × 0.99 = 504.9 Ω", "margin": "504.9 − 500 = 4.9 Ω above minimum", "verdict": "marginal", "note": "Range re-read this run from an online render of the NXP datasheet (Table 6).", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf p.10 Table 6"}, {"note": "Note: 'TODO: TJA1055 termination resistors will need calibration once the full CAN-Bus is known.' Net N$1: U1 RTH, R2.2; R2.1 on CAN_H. Net N$2: U1 RTL, R7.2; R7.1 on CAN_L.", "source": "CAN_Bus_Adapter-thomson-export-sch.json notes[] sheet 1, nets N$1, N$2"}, {"note": "TODO note drawn left of R7/R2, bottom centre of sheet 1.", "source": "CAN_Bus_Adapter-img-sch-p1.png — bottom centre"}], "recommended_actions": ["Add a note next to R2/R7 with the target network (number of nodes and total termination per line for the whole bus), and choose R2/R7 to suit, never below 500 Ω."]}, {"domain": "Interface", "severity": "Advisory", "scope": "Schematic", "summary": "U2 !INT is unconnected, so the host must poll.", "rule_id": ["SCH_IC_001", "SCH_GPIO_001"], "component_id": ["U2", "JP1"], "net_id": ["CAN_CTRL", "MISO", "MOSI", "CLK"], "description": "U2 (MCP2515) is controlled over SPI from an SC18IS606 I2C-to-SPI bridge on the CAN Controller module, as the note on sheet 1 says.\n\n!INT and !RX1BF carry no-connect marks and JP1 has no interrupt pin, so the host learns of received frames only by polling U2 through the I2C bridge. The MCP2515 holds at most two received frames.\n\nIf the bus is busy and one poll (an I2C transaction followed by an SPI transfer) takes longer than two frames, frames are overwritten and lost. Whether that matters depends on the bus load, which the schematic does not state.", "evidence": [{"note": "analysis.unconnected_pins: U2 !INT (pad 12) and !RX1BF (pad 10), direction NC, marked_intentional true. JP1 pins: 1 +12V-REGULATED, 2 PGND, 3 +5V-REGULATED, 4 +3V3-REGULATED, 5 MISO, 6 MOSI, 7 CLK, 8 CAN_CTRL, 9 CAN_H, 10 CAN_L, 11 OSC_EXTERNAL; no interrupt line.", "source": "CAN_Bus_Adapter-thomson-export-sch.json analysis.unconnected_pins, nets"}, {"note": "Sheet 1 note 'SPI source: SC18IS606PWJ.'; !INT (pin 12) drawn with a no-connect cross.", "source": "CAN_Bus_Adapter-img-sch-p1.png — U2 left side, pins 10 and 12"}, {"label": "Receive buffers", "datasheet": "2 receive buffers (RXB0, RXB1)", "design": "host polls through the I2C-to-SPI bridge, no !INT", "verdict": "unverified", "note": "Frame loss depends on bus load and polling rate, neither stated in the design.", "source": "CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf p.1"}], "recommended_actions": ["Route U2 !INT, with a 10.0 kΩ (E96) pull-up to +3V3-REGULATED, to a spare JP1 pin or a GPIO of the CAN Controller module; or add a note on sheet 1 stating the expected bus load and polling interval that make polling sufficient, e.g. 'Bus load ≤ 30 %, polled every 1 ms'."]}, {"domain": "Interface", "severity": "Advisory", "scope": "Schematic", "summary": "Power-up order of +5V and +3V3 not stated.", "rule_id": "SCH_LVL_001", "component_id": ["U1", "U2", "R11", "D3", "D4"], "net_id": ["CAN_TX", "CAN_RX", "+5V-REGULATED", "+3V3-REGULATED"], "description": "U1 (TJA1055T/3) runs from +5V-REGULATED, while U2's TXCAN output, the R11 pull-up on U1's RXD and the LED resistors on both lines sit at 3.3 V. Both rails come from the Power module.\n\nIf +3V3-REGULATED is up while +5V-REGULATED is not, U1's TXD and RXD see 3.3 V while U1 is unpowered, above the absolute-maximum limit relative to VCC.\n\nThe TJA1055 is described as not loading the microcontroller interface when unpowered, so damage is unlikely, but the absolute-maximum table is exceeded during that window.", "evidence": [{"label": "TXD / RXD absolute maximum with VCC = 0 V", "datasheet": "VCC + 0.3 V", "design": "0 + 0.3 = 0.3 V allowed; 3.3 V present (TXCAN idle high, R11 pull-up)", "verdict": "unverified", "note": "Only if +3V3 comes up before +5V; the order is not stated. The limit is from earlier reviews of this file; an online render read this run gave the reference pin ambiguously, so it was not re-confirmed.", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf p.10 Table 6"}, {"note": "Net CAN_TX: U2 TXCAN, U1 TXD, D4 K. Net CAN_RX: U2 RXCAN, U1 RXD, D3 K, R11.2; R11.1 on +3V3-REGULATED. U1 VCC on +5V-REGULATED. The supply notes say only that the rails and their surge protection come from the Power module.", "source": "CAN_Bus_Adapter-thomson-export-sch.json nets CAN_TX, CAN_RX, +5V-REGULATED; notes[] sheet 1"}], "recommended_actions": ["Add a note on sheet 1 stating the power-up order, e.g. '+5V-REGULATED is up no later than +3V3-REGULATED', or confirm it in the Power module."]}, {"domain": "DFM", "severity": "Advisory", "scope": "Schematic", "summary": "Off-sheet port references show '??'.", "rule_id": "SCH_NET_001", "component_id": [], "description": "The off-sheet ports name the sheet and frame position where each net continues.\n\nEvery port shows '??' for the position (e.g. 'CAN_CTRL/2.??', 'PGND/1.??'), because the sheets have no frame with column and row markings.\n\nThe nets connect correctly; only the printed cross-reference is unreadable.", "evidence": [{"note": "Ports CAN_CTRL/2.??, MISO/2.??, MOSI/2.??, CLK/2.??, PGND/2.??, +12V-REGULATED/2.??, +5V-REGULATED/2.??, OSC/2.??, OSC_FEED_1/2.??, OSC_FEED_2/2.??, CAN_L/2.??, CAN_H/2.?? on sheet 1.", "source": "CAN_Bus_Adapter-img-sch-p1.png — left and right edges"}, {"note": "Ports PGND/1.??, OSC_FEED_1/1.??, OSC_FEED_2/1.??, OSC/1.??, +3V3-REGULATED/1.??, +12V-REGULATED/1.??, +5V-REGULATED/1.?? and the JP1 ports on sheet 2.", "source": "CAN_Bus_Adapter-img-sch-p2.png"}], "recommended_actions": ["Add a drawing frame with column and row markings to both sheets so the port references resolve."]}], "verified_checks": [{"domain": "Power", "summary": "New +5V range 5.01–5.23 V fits U1 VCC.", "rule_id": ["SCH_IC_001", "PWR_RATING_001"], "component_id": ["U1", "C2"], "net_id": ["+5V-REGULATED"], "evidence": [{"note": "Only change since the previous capture besides attribute order: the +5V note now reads 'Provides 5.01-5.23V (5.12V nominal)' (was 5.07 V nominal). Net +5V-REGULATED: U1 VCC, !STB, EN, C2.1, JP1.3.", "source": "CAN_Bus_Adapter-thomson-export-sch.json notes[] sheet 1, nets +5V-REGULATED"}, {"label": "U1 VCC upper limit", "datasheet": "4.75 to 5.25 V", "design": "5.23 V maximum (note)", "margin": "5.25 − 5.23 = 0.02 V", "verdict": "ok", "note": "Within range but with little margin; if the Power module's tolerance grows, recheck. Re-read this run from an online render of the NXP datasheet.", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf p.11 Table 8"}, {"label": "U1 VCC lower limit", "datasheet": "4.75 V", "design": "5.01 V minimum (note)", "margin": "5.01 − 4.75 = 0.26 V", "verdict": "ok", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf p.11 Table 8"}, {"note": "Supply note on the left edge, beside the +5V-REGULATED port.", "source": "CAN_Bus_Adapter-img-sch-p1.png — bottom left"}]}, {"domain": "Power", "summary": "U1 BAT, mode pins, WAKE and INH match the TJA1055T/3.", "rule_id": ["SCH_IC_001", "PWR_DECPL_001"], "component_id": ["U1", "C2", "C6", "R6"], "net_id": ["+12V-REGULATED", "+5V-REGULATED", "N$3"], "evidence": [{"label": "BAT operating range", "datasheet": "5.0 to 40 V", "design": "12.10 V (note)", "verdict": "ok", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf p.11 Table 8"}, {"label": "STB / EN", "datasheet": "STB = EN = HIGH is normal operating mode", "design": "both tied to +5V-REGULATED (VCC)", "verdict": "ok", "note": "Always in normal mode; acceptable because +12V-REGULATED is switched with ignition (note).", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf p.8 Table 5"}, {"label": "Unused WAKE", "datasheet": "connect a not-used WAKE pin to BAT", "design": "WAKE to +12V-REGULATED (BAT) through R6 1 kΩ", "verdict": "ok", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf p.8"}, {"note": "INH open with a no-connect mark (INH only drives an external regulator enable); !ERR no-connect per the designer's note. +12V-REGULATED: U1 BAT, C6.1, R6.2, JP1.1. Each U1 supply pin has its own 100 nF (C2 on VCC, C6 on BAT).", "source": "CAN_Bus_Adapter-thomson-export-sch.json nets +12V-REGULATED, +5V-REGULATED, N$3; analysis.unconnected_pins"}]}, {"domain": "Interface", "summary": "TXCAN drives U1 TXD and the TX LED within limits.", "rule_id": ["SCH_DRIVE_001", "SCH_LVL_001"], "component_id": ["U2", "U1", "D4", "R4"], "net_id": ["CAN_TX", "N$17"], "evidence": [{"note": "Net CAN_TX: U2 TXCAN, U1 TXD, D4 K; N$17: D4 A, R4.1; R4.2 on +3V3-REGULATED. R4 = 1 kΩ.", "source": "CAN_Bus_Adapter-thomson-export-sch.json nets CAN_TX, N$17"}, {"label": "TXD logic levels", "datasheet": "VIH ≥ 2.2 V, VIL ≤ 0.8 V", "design": "TXCAN VOH ≥ 3.3 − 0.7 = 2.6 V; VOL ≤ 0.6 V", "verdict": "ok", "note": "TXD thresholds re-read this run from an online render of the NXP datasheet.", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf p.12 Table 8"}, {"label": "TXCAN sink when dominant", "datasheet": "VOL ≤ 0.6 V at 6.0 mA", "design": "(3.3 − 1.4 − 0.6) / 1000 = 1.3 / 1000 = 1.3 mA worst case", "margin": "6.0 / 1.3 = 4.6×", "verdict": "ok", "source": "CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf p.74 Table 13-1"}, {"note": "Green TX LED LTST-C190GKT lit at about 1 mA, a few percent of its 20 mA rating.", "source": "LED - LTST-C190GKT - 0603 - C125093.pdf p.4"}]}, {"domain": "Interface", "summary": "CAN_RX load is within U1's RXD sink.", "rule_id": ["SCH_DRIVE_001", "SCH_PULLUP_001"], "component_id": ["U1", "R5", "D3", "R11", "U2"], "net_id": ["CAN_RX", "N$16"], "evidence": [{"note": "Net CAN_RX: U2 RXCAN, U1 RXD, D3 K, R11.2. Net N$16: D3 A, R5.1. R5.2 and R11.1 on +3V3-REGULATED. R5 = 1.5 kΩ, R11 = 10 kΩ.", "source": "CAN_Bus_Adapter-thomson-export-sch.json nets CAN_RX, N$16"}, {"label": "RXD sink, typical LED VF 1.8 V", "datasheet": "IOL ≥ 1.3 mA at VO = 0.4 V", "design": "R11: (3.3 − 0.4) / 10000 = 0.29 mA; D3: (3.3 − 1.8 − 0.4) / 1500 = 1.1 / 1500 = 0.73 mA; total 0.29 + 0.73 = 1.02 mA", "margin": "1.3 − 1.02 = 0.28 mA", "verdict": "ok", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf p.12 Table 8"}, {"label": "RXD sink, low LED VF 1.4 V", "datasheet": "IOL ≥ 1.3 mA at VO = 0.4 V", "design": "D3: (3.3 − 1.4 − 0.4) / 1500 = 1.5 / 1500 = 1.00 mA; total 0.29 + 1.00 = 1.29 mA", "margin": "1.3 − 1.29 = 0.01 mA", "verdict": "ok", "note": "Inside the guaranteed current with almost no margin at the lowest LED forward voltage; VF at low current from the forward-voltage curve.", "source": "LED - LTST-C190KSKT - 0603 - C125095.pdf p.6 Fig. 2"}, {"label": "RXCAN low threshold", "datasheet": "VIL ≤ 0.15 × VDD", "design": "0.15 × 3.3 = 0.495 V; RXD guaranteed ≤ 0.4 V", "margin": "0.495 − 0.4 = 0.095 V", "verdict": "ok", "source": "CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf p.74 Table 13-1"}, {"note": "D3 with R5 1.5 kΩ from +3V3-REGULATED to CAN_RX, sharing the line with R11.", "source": "CAN_Bus_Adapter-img-sch-p1.png — top right, D3/R5 and R11"}]}, {"domain": "Interface", "summary": "ERR LED D2 is within RX0BF drive.", "rule_id": "SCH_DRIVE_001", "component_id": ["D2", "R3", "U2"], "net_id": ["CAN_ERR", "N$18"], "evidence": [{"label": "D2 current, lowest VF", "datasheet": "RXnBF VOL ≤ 0.6 V at 8.5 mA", "design": "(3.3 − 1.4) / 330 = 1.9 / 330 = 5.8 mA", "margin": "8.5 / 5.8 = 1.5×", "verdict": "ok", "source": "CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf p.74 Table 13-1"}, {"note": "Net CAN_ERR: D2 K, U2 !RX0BF; N$18: D2 A, R3.1; R3.2 on +3V3-REGULATED. RX0BF is high-impedance after reset; firmware must set BFPCTRL B0BFE = 1, B0BFM = 0 to drive D2. Red LED LTST-C190KRKT, 20 mA rating. R3 is AC0402FR-7W330RL (Yageo AC series).", "source": "CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf p.29 Register 4-3; LED - LTST-C190KRKT - 0603 - C94869.pdf p.4; Resistor - AC0402FR-7W330RL - 0402 - NA.pdf"}]}, {"domain": "Interface", "summary": "MCP2515 supply, clock, SPI and reset are within ratings.", "rule_id": ["SCH_IC_001", "MS_RST_001", "SCH_PULLUP_001", "SCH_FLOAT_001"], "component_id": ["U2", "C1", "R1", "C5", "R10"], "net_id": ["+3V3-REGULATED", "CAN_RESET", "CAN_CTRL", "MISO"], "evidence": [{"label": "VDD and temperature", "datasheet": "2.7 to 5.5 V; E part −40 to +125 °C", "design": "3.3 V; 0 to +45 °C (note)", "verdict": "ok", "source": "CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf p.1, p.74 Table 13-1"}, {"label": "Clock frequency", "datasheet": "1 to 25 MHz", "design": "16 MHz", "verdict": "ok", "source": "CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf p.75 Table 13-2"}, {"label": "RESET low time", "datasheet": "tRL ≥ 2 µs", "design": "τ = 10 kΩ × 100 nF = 10000 × 0.0000001 = 1 ms", "margin": "1 ms / 2 µs = 500×", "verdict": "ok", "source": "CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf p.75 Table 13-4"}, {"note": "Net CAN_RESET: U2 !RESET, C5.1, R1.1. Net CAN_CTRL: U2 !CS, R10.2, JP1.8 — !CS pulled up by R10 10 kΩ. SO swings to VDD = 3.3 V, below the note 'SC18IS606PWJ.MISO max 3.6V'. TXnRTS no-connect marked. C1 100 nF on VDD. The SPI nets listed as single-pin nets are sheet halves joined by name (MOSI = U2 SI + JP1.6, etc.).", "source": "CAN-Controller - MCP2515-E_SO - SOIC-18 - NA.pdf p.4 Table 1-1 (same datasheet as the C12368 copy); CAN_Bus_Adapter-thomson-export-sch.json nets"}]}, {"domain": "DFM", "summary": "LocalClock variant is active and consistent with the notes.", "rule_id": ["SCH_DNP_001", "HS_CLK_001"], "component_id": ["Y1", "C3", "C4", "IC1", "C7", "R14", "R8", "R9"], "net_id": ["OSC", "OSC_EXTERNAL", "N$4", "OSC_FEED_1", "OSC_FEED_2"], "evidence": [{"note": "project.variant = LocalClock (active), matching the sheet 2 note 'Default build (LocalClock) is using the crystal'. R8, R9 not_populated_because 'variant LocalClock'; Y1, C3, C4, IC1, C7, R14 fitted (left out in ExternalClock). The review covers the LocalClock variant.", "source": "CAN_Bus_Adapter-thomson-export-sch.json project.variants, components"}, {"note": "OSC = U2 CLKOUT/SOF (sheet 1) + IC1 A (sheet 2); OSC_EXTERNAL = JP1.11, R9.1, R14.1; N$4 = IC1 Y, R14.2.", "source": "CAN_Bus_Adapter-thomson-export-sch.json nets OSC, OSC_EXTERNAL, N$4; notes[] sheet 2"}, {"note": "Sheet 2: Remote clock R9/R8 crossed out (not fitted in LocalClock); Local clock IC1/C7/R14/Y1/C3/C4 fitted; temporary connector JP1 with 11 pins.", "source": "CAN_Bus_Adapter-img-sch-p2.png"}]}, {"domain": "HighSpeed", "summary": "IC1 buffer suits the exported 16 MHz clock.", "rule_id": ["HS_CLK_001", "PWR_DECPL_001", "SCH_FLOAT_001"], "component_id": ["IC1", "C7", "R14"], "net_id": ["OSC", "N$4", "OSC_EXTERNAL", "+3V3-REGULATED"], "evidence": [{"label": "IC1 supply", "datasheet": "0.8 to 3.6 V", "design": "+3V3-REGULATED = 3.3 V", "verdict": "ok", "source": "Logic-Gate - SN74AUP1G17DBVR - SOT-23-5 - C183012.pdf p.1"}, {"label": "Propagation delay against clock period", "datasheet": "tpd ≤ 5.1 ns at 3.3 V", "design": "period = 1 / 16 MHz = 62.5 ns", "margin": "62.5 / 5.1 = 12×", "verdict": "ok", "source": "Logic-Gate - SN74AUP1G17DBVR - SOT-23-5 - C183012.pdf p.1"}, {"note": "analysis.floating_inputs lists IC1 A, but its net OSC is joined by name across sheets to U2 CLKOUT/SOF, so A is driven: a false positive of the per-sheet net split. IC1 pin 1 is the package NC pin (direction NC), not a floating input. C7 100 nF from IC1 VCC to PGND; R14 22 Ω series source resistor on Y. Sheet 2 note: clock-source firmware sets CANCTRL CLKPRE = 00 (16 MHz on CLKOUT); CLKOUT is Fosc/8 after reset.", "source": "CAN_Bus_Adapter-thomson-export-sch.json analysis.floating_inputs, nets OSC, N$4; CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf p.60 Register 10-1"}]}, {"domain": "Analog", "summary": "ExternalClock routes the incoming clock to U2 OSC1.", "rule_id": ["HS_CLK_001", "SCH_DNP_001"], "component_id": ["R9", "R8", "U2"], "net_id": ["OSC_EXTERNAL", "OSC_FEED_1", "OSC_FEED_2"], "evidence": [{"note": "R9 (0 Ω, fitted only in ExternalClock) joins OSC_EXTERNAL (JP1.11) to OSC_FEED_1 = U2 OSC1 (pin 8); R8 (10 kΩ, fitted only in ExternalClock) joins OSC_FEED_2 = OSC2 to PGND. IC1, R14, Y1, C3, C4, C7 are left out there, so nothing else drives OSC_EXTERNAL.", "source": "CAN_Bus_Adapter-thomson-export-sch.json nets OSC_EXTERNAL, OSC_FEED_1, OSC_FEED_2; components R8, R9"}, {"label": "External clock input", "datasheet": "OSC1 external clock input; OSC2 open, optional resistor to ground to reduce noise", "design": "OSC1 via R9; OSC2 via R8 10 kΩ: 3.3 / 10000 = 0.33 mA while high", "verdict": "ok", "source": "CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf p.4 Table 1-1, p.55 Fig. 8-2"}]}, {"domain": "Analog", "summary": "Y1 and C3/C4 suit the MCP2515 in LocalClock.", "rule_id": ["SCH_XTAL_001", "HS_XTAL_001"], "component_id": ["Y1", "C3", "C4"], "net_id": ["OSC_FEED_1", "OSC_FEED_2"], "evidence": [{"label": "Effective load from C3 / C4", "datasheet": "CL = 18 pF", "design": "27 × 27 / (27 + 27) = 729 / 54 = 13.5 pF; + 2 to 5 pF stray = 15.5 to 18.5 pF", "verdict": "ok", "source": "Crystal - ECS-160-18-5PX-CKM-TR - CSM-7X - NA.pdf p.1"}, {"label": "Temperature range", "datasheet": "−20 to +70 °C", "design": "0 to +45 °C (note)", "verdict": "ok", "source": "Crystal - ECS-160-18-5PX-CKM-TR - CSM-7X - NA.pdf p.1"}, {"note": "C3/C4 CGA2B2C0G1H270J050BA: 27 pF C0G 5 % 50 V. Net OSC_FEED_1: Y1.1, C4.1, R9.2 (+ U2 OSC1 on sheet 1); OSC_FEED_2: Y1.2, C3.1, R8.2 (+ U2 OSC2).", "source": "Capacitor - CGA2B2C0G1H270J050BA - 0402 - C2181997.pdf p.1; CAN_Bus_Adapter-thomson-export-sch.json nets OSC_FEED_1, OSC_FEED_2"}]}, {"domain": "EMC", "summary": "D1 protects CAN_H and CAN_L to PGND.", "rule_id": "EMC_ESD_001", "component_id": ["D1", "U1"], "net_id": ["CAN_H", "CAN_L", "PGND"], "evidence": [{"label": "Stand-off voltage", "datasheet": "VRWM = 24 V", "design": "12.10 V supply (note)", "margin": "24 / 12.10 = 1.98×", "verdict": "ok", "source": "TVS - PESD2IVN24T-QR - SOT23 - C6735025.pdf p.1 Table 1"}, {"note": "Pin 1 K1 on CAN_L, pin 2 K2 on CAN_H, pin 3 common on PGND, as in the application figure. Second copy of the same datasheet: -QR is the reel packing.", "source": "TVS - PESD2IVN24T-QR - SOT23 - C6735025.pdf p.2 Table 2; TVS - PESD2IVN24T-Q - SOT23 - NA.pdf"}, {"label": "Bus pin rating", "datasheet": "CANH/CANL −58 to +58 V", "design": "12 V vehicle bus", "verdict": "ok", "note": "Re-read this run from an online render of the NXP datasheet.", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf p.9 Table 6"}]}, {"domain": "Thermal", "summary": "R2 / R7 dissipation in normal use and bus faults.", "rule_id": ["COMP_RES_003", "THM_DISS_001"], "component_id": ["R2", "R7", "U1"], "evidence": [{"label": "R2/R7 in normal operation", "datasheet": "1/16 W (part DESCRIPTION)", "design": "≤ 5 V across 510 Ω: 5² / 510 = 25 / 510 = 0.049 W worst case, less in practice", "margin": "0.0625 / 0.049 = 1.3×", "verdict": "ok", "source": "Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf p.2 (AC series family datasheet)"}, {"label": "R2, CANH shorted to battery (failure 3)", "datasheet": "Rsw(RTH) ≤ 100 Ω (typ. 40 Ω); detection 1.6 to 8.0 ms, then 75 µA weak pull-down", "design": "I = 12.10 / (510 + 40) = 22.0 mA; P = 0.022² × 510 = 0.247 W for ≤ 8 ms; E = 0.247 × 0.008 = 2.0 mJ", "verdict": "unverified", "note": "Short pulse, 4× the 1/16 W rating; the resistor's pulse capability was not read. Switch resistance, detection time and weak-termination current re-read this run from an online render of the NXP datasheet.", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf p.15 Table 9"}, {"label": "R7, CANL shorted to battery (failure 6)", "datasheet": "detection 0.3 to 1.6 ms, then 75 µA weak pull-up", "design": "I = (12.10 − 5.0) / (510 + 40) = 7.1 / 550 = 12.9 mA; P = 0.0129² × 510 = 0.085 W for ≤ 1.6 ms", "verdict": "ok", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf p.15 Table 9"}, {"note": "Yageo AC series family datasheet, covering every AC0402 value used here (0 Ω, 22 Ω, 330 Ω, 510 Ω, 1 kΩ, 1.5 kΩ, 10 kΩ); second copy also present.", "source": "Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf; Resistor - AC0402FR-7W330RL - 0402 - NA.pdf"}]}, {"domain": "DFM", "summary": "Capacitor voltage and temperature ratings fit.", "rule_id": ["COMP_CAP_004", "COMP_CAP_007"], "component_id": ["C1", "C2", "C5", "C6", "C7"], "evidence": [{"label": "C1, C2, C5, C6, C7", "datasheet": "100 nF X5R 50 V", "design": "highest bias 12.10 V (C6); 0 to +45 °C", "margin": "50 / 12.10 = 4.1×", "verdict": "ok", "source": "Capacitor - CGA2B3X5R1H104K050BB - 0402 - C2168987.pdf p.1"}]}, {"domain": "DFM", "summary": "ERC current and clean; nets, no-connects and MPNs complete.", "rule_id": ["DFT_DRC_001", "SCH_NET_002", "SCH_FLOAT_001", "DFM_BOM_001"], "evidence": [{"note": "ERC ran at capture, results_current true: 2 warnings, both approved (IC1 VCC and GND power pins on named nets), 0 active.", "source": "CAN_Bus_Adapter-thomson-export-erc.json"}, {"note": "single_pin_nets are sheet halves of nets joined by name (e.g. MOSI = U2 SI + JP1.6, +12V-REGULATED = U1 BAT, C6, R6 + JP1.1). Unconnected pins carry no-connect marks except IC1 pin 1, the package NC pin. Every fitted part except the generic temporary header JP1 has a manufacturer part number.", "source": "CAN_Bus_Adapter-thomson-export-sch.json analysis, components"}, {"note": "Document saved, no unsaved changes before or after capture; schematic version 64 (design version 73). Review covers the LocalClock variant.", "source": "CAN_Bus_Adapter-thomson-export-sch.json project.document, project.variant"}]}, {"domain": "DFM", "summary": "How the datasheet figures were obtained in this run.", "evidence": [{"note": "The PDFs could not be opened in this run (no PDF renderer is installed, and running a text extractor needs approval an unattended run cannot get; the manufacturers' PDFs fetched online could not be parsed either). The TJA1055 figures marked 're-read this run' were checked against an online HTML render of the NXP datasheet. The circuit is unchanged since the previous capture (only the +5V note and attribute order changed), so the remaining figures and page numbers for the MCP2515, SN74AUP1G17, crystal, TVS, LEDs, resistors and capacitors are the ones earlier reviews of this design read from these same files. Installing poppler (pdftoppm) lets the next run read them directly.", "source": "Transceiver - TJA1055T_3 - SO14 - C2998207.pdf; CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf; Logic-Gate - SN74AUP1G17DBVR - SOT-23-5 - C183012.pdf"}]}], "cross_checks": [], "thomsonlint_source": {"branch": "main", "commit": "bb40519", "release": null}};
+const ISSUES = FINDINGS_DATA.issues || [];
+const VERIFIED = FINDINGS_DATA.verified_checks || [];
+const CROSS = FINDINGS_DATA.cross_checks || [];
+const SOURCES = FINDINGS_DATA.source_documents || [];
+const DESIGN_INFO = {"documents": [{"name": "CAN Bus Adapter", "version": 73, "latest_version": 73, "saved_at": "2026-12-23T21:33:58Z", "saved_by": "Turbo Fredriksson", "file_id": "urn:adsk.wipprod:dm.lineage:i7Ov0Xs_R-yvh3ty8RiMsQ", "version_id": "urn:adsk.wipprod:fs.file:vf.i7Ov0Xs_R-yvh3ty8RiMsQ?version=73", "role": "Design", "available": true}, {"name": "CAN Bus Adapter", "unsaved_changes": false, "version": 64, "latest_version": 64, "saved_at": "2026-12-23T21:33:55Z", "saved_by": "Turbo Fredriksson", "file_id": "urn:adsk.wipprod:dm.lineage:ebtDfFvsQDiAcIfY8CJbGA", "version_id": "urn:adsk.wipprod:fs.file:vf.ebtDfFvsQDiAcIfY8CJbGA?version=64", "project": "Gear Switch Controller", "available": true, "read_source": "CAN Bus Adapter", "read_source_matches": true, "fusion_build": "2707.1.38", "unsaved_changes_at_end": false, "role": "Schematic"}], "files": ["CAN_Bus_Adapter-thomson-export-erc.json", "CAN_Bus_Adapter-thomson-export-sch.json"], "fingerprint": "sha256:c00535a481d4b6b3"};
+// The report's own folder as findings paths spell it ("exports/<design>" or
+// "exports/<design>/history/<stamp>"), or null outside exports/.
+const REPORT_DIR = "exports/CAN_Bus_Adapter";
+
+// The history/<stamp> folder name for a report in a run's history copy,
+// null for the live report in the export folder.
+const RUN_STAMP = null;
+
+const SEVERITY_ORDER = ["Critical", "Major", "Minor", "Advisory", "Informational"];
+// Triage statuses (issue #32). The live report keeps the original key, so its
+// statuses carry over from run to run; each history copy has its own, so
+// opening one never overwrites the live report's (or another run's).
+const liveKey = "thomsonlint-review-" + FINDINGS_DATA.project_name;
+// An exported file (#31) has its own key, so opening it changes nobody's own
+// statuses; it starts from the statuses it was exported with.
+// A browser may refuse storage (private window, policy, file:// setting). The
+// report still works then; it says that statuses won't be kept.
+let storageWorks = true;
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch(e) { storageWorks = false; return null; }
+}
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); } catch(e) { storageWorks = false; }
+}
+const storageKey = (RUN_STAMP ? liveKey + "@" + RUN_STAMP : liveKey)
+  + (EMBEDDED ? "!exported-" + EMBEDDED.exported_at : "");
+// The export fingerprint of the run the live statuses were last opened with.
+const liveFingerprintKey = liveKey + ":fingerprint";
+
+function loadStatuses() {
+  let raw = storageGet(storageKey);
+  if (raw === null && EMBEDDED) return Object.assign({}, EMBEDDED.statuses);
+  if (raw === null && RUN_STAMP && DESIGN_INFO.fingerprint
+      && storageGet(liveFingerprintKey) === DESIGN_INFO.fingerprint) {
+    // First open of the history copy of the run the live report shows:
+    // start from its statuses, and keep them, so a later run doesn't change them.
+    raw = storageGet(liveKey);
+    if (raw !== null) storageSet(storageKey, raw);
+  }
+  try { return JSON.parse(raw) || {}; } catch(e) { return {}; }
+}
+function saveStatuses(s) { storageSet(storageKey, JSON.stringify(s)); }
+if (!RUN_STAMP && !EMBEDDED && DESIGN_INFO.fingerprint) {
+  storageSet(liveFingerprintKey, DESIGN_INFO.fingerprint);
+}
+let statuses = loadStatuses();
+
+// An issue's triage key follows the issue, not its place in the list: the
+// rule plus a hash of its summary, with #2, #3 ... for exact repeats. The old
+// "rule:index" keys moved triage to another issue when a review reordered
+// its issues.
+function summaryHash(text) {
+  let h = 5381;
+  for (const ch of String(text || "")) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
+  return h.toString(36);
+}
+const ISSUE_KEYS = (() => {
+  const seen = {};
+  return ISSUES.map(issue => {
+    const base = ruleIdStr(issue.rule_id || "_") + "~" + summaryHash(issue.summary);
+    seen[base] = (seen[base] || 0) + 1;
+    return seen[base] > 1 ? base + "#" + seen[base] : base;
+  });
+})();
+function findingKey(issue, idx) { return ISSUE_KEYS[idx]; }
+
+// Statuses saved under the old "rule:index" keys move once to the new keys
+// of the issues at those positions, then the old keys are dropped.
+function migrateStatuses(s) {
+  let moved = false;
+  ISSUES.forEach((issue, idx) => {
+    const old = (issue.rule_id || "_") + ":" + idx;
+    if (s[old] !== undefined) {
+      if (s[ISSUE_KEYS[idx]] === undefined) s[ISSUE_KEYS[idx]] = s[old];
+      moved = true;
+    }
+  });
+  for (const k of Object.keys(s)) {
+    if (/^[^~]*:\d+$/.test(k)) { delete s[k]; moved = true; }
+  }
+  return moved;
+}
+if (migrateStatuses(statuses)) saveStatuses(statuses);
+
+function init() {
+  document.getElementById("projectName").textContent = FINDINGS_DATA.project_name;
+  document.getElementById("reviewDate").textContent = FINDINGS_DATA.export_date || FINDINGS_DATA.review_date || "N/A";
+  renderDesignVersion();
+
+  // Source documents block
+  if (SOURCES.length) {
+    const html = '<div class="source-docs"><h3>Source documents (' + SOURCES.length + ')</h3><ul>' +
+      SOURCES.map(s => {
+        const href = imageHrefFromSource(s.path);
+        const thumb = href ? renderImageThumb(href, s.label || s.path) : '';
+        return '<li><span class="kind">' + esc(s.kind || "—") + '</span>' + thumb + esc(s.path) + (s.label ? ' — ' + esc(s.label) : '') + '</li>';
+      }).join("") +
+      '</ul></div>';
+    document.getElementById("sourceDocs").innerHTML = html;
+  }
+
+  // Populate domain filter (across all sections)
+  const domains = [...new Set([...ISSUES, ...VERIFIED, ...CROSS].map(i => i.domain).filter(Boolean))].sort();
+  const domainSel = document.getElementById("filterDomain");
+  domains.forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = d; domainSel.appendChild(o); });
+
+  // Populate severity filter
+  const sevSel = document.getElementById("filterSeverity");
+  SEVERITY_ORDER.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; sevSel.appendChild(o); });
+
+  render();
+
+  domainSel.addEventListener("change", render);
+  sevSel.addEventListener("change", render);
+  document.getElementById("filterStatus").addEventListener("change", render);
+  document.getElementById("btnReset").addEventListener("click", () => { if(confirm("Reset all statuses to Open?")) { statuses = {}; saveStatuses(statuses); render(); } });
+  document.getElementById("btnExport").addEventListener("click", exportSummary);
+  document.getElementById("btnExportFile").addEventListener("click", exportFile);
+}
+
+function getStatus(key) { return statuses[key] || "Open"; }
+
+function render() {
+  const domainF = document.getElementById("filterDomain").value;
+  const sevF = document.getElementById("filterSeverity").value;
+  const statusF = document.getElementById("filterStatus").value;
+
+  const container = document.getElementById("findings");
+  container.innerHTML = "";
+
+  const counts = {total: 0, Critical: 0, Major: 0, Minor: 0, Advisory: 0, Informational: 0, Open: 0, Accept: 0, Ignore: 0};
+
+  const grouped = {};
+  SEVERITY_ORDER.forEach(s => grouped[s] = []);
+
+  ISSUES.forEach((issue, idx) => {
+    const key = findingKey(issue, idx);
+    const st = getStatus(key);
+    counts.total++;
+    counts[issue.severity] = (counts[issue.severity] || 0) + 1;
+    counts[st]++;
+
+    if (domainF && issue.domain !== domainF) return;
+    if (sevF && issue.severity !== sevF) return;
+    if (statusF && st !== statusF) return;
+
+    grouped[issue.severity || "Informational"].push({issue, idx, key, status: st});
+  });
+
+  document.getElementById("storageNote").textContent = storageWorks ? "" :
+    "This browser isn't keeping the statuses: they are lost when the page closes. Use Export File to save them.";
+
+  // Stats
+  const statsEl = document.getElementById("stats");
+  statsEl.innerHTML =
+    `<span class="stat">Issues: ${counts.total}</span>` +
+    SEVERITY_ORDER.filter(s => counts[s]).map(s => `<span class="stat ${s.toLowerCase()}">${s}: ${counts[s]}</span>`).join("") +
+    `<span class="stat">Open: ${counts.Open}</span>` +
+    `<span class="stat">Accepted: ${counts.Accept}</span>` +
+    `<span class="stat">Ignored: ${counts.Ignore}</span>` +
+    (VERIFIED.length ? `<span class="stat verified">Verified checks: ${VERIFIED.length}</span>` : "") +
+    (CROSS.length ? `<span class="stat cross">Cross checks: ${CROSS.length}</span>` : "");
+
+  // Summary table (issues only)
+  const tableEl = document.getElementById("summaryTable");
+  let thtml = '<table class="summary-table"><thead><tr><th>#</th><th>Severity</th><th>Rule ID</th><th>Summary</th></tr></thead><tbody>';
+  let rowNum = 0;
+  SEVERITY_ORDER.forEach(sev => {
+    ISSUES.forEach((issue, idx) => {
+      if (issue.severity !== sev) return;
+      const key = findingKey(issue, idx);
+      const st = getStatus(key);
+      if (domainF && issue.domain !== domainF) return;
+      if (sevF && issue.severity !== sevF) return;
+      if (statusF && st !== statusF) return;
+      rowNum++;
+      thtml += `<tr><td>${rowNum}</td><td><span class="sev-badge ${issue.severity}">${issue.severity}</span></td><td class="mono">${esc(ruleIdStr(issue.rule_id))}</td><td>${esc(issue.summary)}</td></tr>`;
+    });
+  });
+  thtml += '</tbody></table>';
+  tableEl.innerHTML = rowNum ? thtml : '';
+
+  let anyVisible = false;
+  SEVERITY_ORDER.forEach(sev => {
+    const items = grouped[sev];
+    if (!items.length) return;
+    anyVisible = true;
+
+    const section = document.createElement("div");
+    section.className = "severity-group";
+    section.innerHTML = `<h2>${sev} (${items.length})</h2>`;
+
+    items.forEach(({issue, idx, key, status}) => {
+      const card = document.createElement("div");
+      card.className = `card severity-${issue.severity} status-${status}`;
+      card.innerHTML = buildIssueCard(issue, key, status);
+      section.appendChild(card);
+      attachCardHandlers(card, key);
+    });
+
+    container.appendChild(section);
+  });
+
+  if (!anyVisible && rowNum === 0) container.innerHTML = '<div class="empty">No issues match the current filters.</div>';
+
+  // Static sections (verified_checks, cross_checks) — not filtered
+  document.getElementById("verifiedSection").innerHTML = renderStaticSection(
+    "Verified checks",
+    "Analyses the reviewer performed where the result was OK. Read-only.",
+    VERIFIED, "verified"
+  );
+  document.getElementById("crossSection").innerHTML = renderStaticSection(
+    "Cross-cutting checks",
+    "Design-wide analyses spanning multiple ontology rules. Read-only.",
+    CROSS, "cross"
+  );
+}
+
+function attachCardHandlers(card, key) {
+  const toggleBtn = card.querySelector(".toggle-details");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", function() {
+      const det = card.querySelector(".card-details");
+      det.classList.toggle("open");
+      this.textContent = det.classList.contains("open") ? "Hide details" : "Show details";
+    });
+  }
+  card.querySelectorAll(".actions button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      statuses[key] = btn.dataset.status;
+      saveStatuses(statuses);
+      render();
+    });
+  });
+}
+
+function renderStaticSection(title, intro, items, kind) {
+  if (!items.length) return "";
+  const cards = items.map((it, idx) => {
+    const inner = buildStaticCard(it, kind);
+    return `<div class="card kind-${kind}">${inner}</div>`;
+  }).join("");
+  const html =
+    `<div class="section"><div class="section-header">${esc(title)} (${items.length})</div>` +
+    `<div class="section-intro">${esc(intro)}</div>` +
+    cards + `</div>`;
+  // Attach toggle handlers after insertion via setTimeout
+  setTimeout(() => {
+    document.querySelectorAll(`.card.kind-${kind} .toggle-details`).forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", function() {
+        const det = this.parentElement.querySelector(".card-details");
+        det.classList.toggle("open");
+        this.textContent = det.classList.contains("open") ? "Hide details" : "Show details";
+      });
+    });
+  }, 0);
+  return html;
+}
+
+function ruleIdStr(rid) {
+  if (!rid) return "";
+  if (Array.isArray(rid)) return rid.join(", ");
+  return rid;
+}
+
+function renderDesignVersion() {
+  // Which saved version of the design this review describes (from the
+  // capture's export JSONs), plus a fingerprint of the export files.
+  const el = document.getElementById("designVersion");
+  const lines = [];
+  (DESIGN_INFO.documents || []).forEach(d => {
+    if (!d.available) { lines.push(`${d.role}: version unknown (${d.reason || "not recorded"})`); return; }
+    let t = `${d.role}: ${d.name}`;
+    if (d.version != null) t += ` — version ${d.version}` + (d.latest_version != null && d.latest_version !== d.version ? ` (latest is ${d.latest_version})` : "");
+    if (d.saved_at) t += `, saved ${d.saved_at.replace("T", " ").replace("Z", " UTC")}`;
+    if (d.saved_by) t += ` by ${d.saved_by}`;
+    if (d.unsaved_changes) t += " — HAD UNSAVED CHANGES at capture (matches no saved version)";
+    if (d.unsaved_changes_at_end && !d.unsaved_changes) t += " — capture left it modified";
+    lines.push(t);
+  });
+  const scope = {schematic: "schematic only", board: "board layout only"}[FINDINGS_DATA.review_scope];
+  if (scope) lines.unshift(`Review scope: ${scope} (partial review)`);
+  // Which ThomsonLint made it, only when not main or a release (issue #40).
+  const src = FINDINGS_DATA.thomsonlint_source;
+  if (src && !src.release && src.branch !== "main")
+    lines.push(`ThomsonLint: ${src.branch ? "branch " + src.branch : "detached HEAD"}, commit ${src.commit}`);
+  if (EMBEDDED) lines.unshift(`Shared copy: exported ${EMBEDDED.exported_at.replace("T", " ").replace("Z", " UTC")} with its triage statuses`);
+  if (DESIGN_INFO.fingerprint) lines.push(`Export fingerprint: ${DESIGN_INFO.fingerprint} (${DESIGN_INFO.files.length} export file${DESIGN_INFO.files.length === 1 ? "" : "s"})`);
+  el.innerHTML = lines.map(esc).join("<br>");
+  if (!lines.length) el.style.display = "none";
+}
+
+function imageHrefFromSource(s) {
+  if (!s) return null;
+  const m = String(s).match(/(\S+\.(?:png|jpe?g|svg))/i);
+  if (!m) return null;
+  let href = m[1];
+  // A path into the report's own folder resolves relative to the report —
+  // also for a copy under history/<stamp>/, whose findings point at the copy.
+  if (REPORT_DIR && href.indexOf(REPORT_DIR + "/") === 0) return href.substring(REPORT_DIR.length + 1);
+  // The HTML report is generated alongside the PNGs in exports/, so paths
+  // written as "exports/foo.png" (per the schema's repo-root convention)
+  // need their leading "exports/" segment stripped to resolve correctly
+  // against the report's own location.
+  if (href.indexOf("exports/") === 0) {
+    // ...and an export folder ("exports/<design>/foo.png") resolves the same
+    // way, since the report is written into that folder.
+    const parts = href.substring("exports/".length).split("/");
+    if (parts.length > 1 && parts[0] !== "preview" && parts[0] !== "history") parts.shift();
+    href = parts.join("/");
+  }
+  return href;
+}
+
+function renderImageThumb(href, alt) {
+  return `<a href="${esc(href)}" target="_blank"><img src="${esc(href)}" class="evidence-thumb" loading="lazy" alt="${esc(alt || href)}"></a>`;
+}
+
+function renderSourceCell(s) {
+  const href = imageHrefFromSource(s);
+  if (!href) return esc(s || "");
+  return `${renderImageThumb(href, s)}<div class="source">${esc(s)}</div>`;
+}
+
+function buildEvidenceHtml(evidence) {
+  if (!evidence || !evidence.length) return "";
+  const paramRows = evidence.filter(e => e.label && (e.datasheet || e.design || e.margin || e.verdict));
+  const noteRows = evidence.filter(e => !(e.label && (e.datasheet || e.design || e.margin || e.verdict)));
+
+  let html = "";
+  if (paramRows.length) {
+    html += '<table class="evidence-table"><thead><tr><th>Parameter</th><th>Datasheet / spec</th><th>Design</th><th>Margin</th><th>Verdict</th><th>Source</th></tr></thead><tbody>';
+    paramRows.forEach(r => {
+      const verdictKey = (r.verdict || "").replace("/", "");
+      const verdictHtml = r.verdict ? `<span class="verdict verdict-${verdictKey}">${esc(r.verdict)}</span>` : "";
+      const labelCell = esc(r.label) + (r.note ? `<br><span class="source">${esc(r.note)}</span>` : "");
+      html += `<tr><td>${labelCell}</td><td>${esc(r.datasheet || "")}</td><td>${esc(r.design || "")}</td><td>${esc(r.margin || "")}</td><td>${verdictHtml}</td><td class="source">${renderSourceCell(r.source)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+  }
+  if (noteRows.length) {
+    html += '<ul class="evidence-notes">';
+    noteRows.forEach(r => {
+      const txt = r.note || r.label || "";
+      const srcStr = r.source || "";
+      const href = imageHrefFromSource(srcStr);
+      const thumbHtml = href ? renderImageThumb(href, srcStr) : "";
+      html += `<li>${esc(txt)} <span class="source">[${esc(srcStr)}]</span>${thumbHtml}</li>`;
+    });
+    html += '</ul>';
+  }
+  return html;
+}
+
+function paragraphs(text) {
+  // Blank-line-separated paragraphs, one step each (issue #44); a single
+  // newline is a line break.
+  return String(text).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+    .map(p => `<p class="para">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+}
+
+function buildDetails(item) {
+  let details = "";
+  if (item.scope) details += `<dt>Scope</dt><dd>${esc(item.scope)}</dd>`;
+  if (item.description) details += `<dt>Description</dt><dd>${paragraphs(item.description)}</dd>`;
+  const evHtml = buildEvidenceHtml(item.evidence);
+  if (evHtml) details += `<dt>Evidence</dt><dd>${evHtml}</dd>`;
+  if (item.component_id && item.component_id.length) details += `<dt>Components</dt><dd>${item.component_id.map(esc).join(", ")}</dd>`;
+  if (item.net_id && item.net_id.length) details += `<dt>Nets</dt><dd>${item.net_id.map(esc).join(", ")}</dd>`;
+  if (item.recommended_actions && item.recommended_actions.length) details += `<dt>Recommended Actions</dt><dd><ul>${item.recommended_actions.map(a => "<li>" + esc(a) + "</li>").join("")}</ul></dd>`;
+  if (item.kb_references && item.kb_references.length) details += `<dt>KB References</dt><dd>${item.kb_references.map(esc).join(", ")}</dd>`;
+  return details;
+}
+
+function scopeTag(item) {
+  // Schematic or board fix, visible without opening the card (issue #41).
+  return ["Schematic", "Board"].includes(item.scope)
+    ? `<span class="scope-tag scope-${item.scope}">${item.scope}</span>` : "";
+}
+
+function buildIssueCard(issue, key, status) {
+  const details = buildDetails(issue);
+  const hasDetails = details.length > 0;
+  return `<div class="card-header">
+    <span class="badge ${issue.severity}">${esc(issue.severity || "")}</span>
+    <span class="rule-id">${esc(ruleIdStr(issue.rule_id))}</span>
+    <span class="domain-tag">${esc(issue.domain || "")}</span>
+    ${scopeTag(issue)}
+    <div class="actions">
+      <button data-status="Open" class="${status === 'Open' ? 'active-Open' : ''}">Open</button>
+      <button data-status="Accept" class="${status === 'Accept' ? 'active-Accept' : ''}">Accept</button>
+      <button data-status="Ignore" class="${status === 'Ignore' ? 'active-Ignore' : ''}">Ignore</button>
+    </div>
+  </div>
+  <div class="card-summary">${esc(issue.summary || "")}</div>
+  ${hasDetails ? '<button class="toggle-details">Show details</button>' : ''}
+  <dl class="card-details">${details}</dl>`;
+}
+
+function buildStaticCard(item, kind) {
+  const details = buildDetails(item);
+  const hasDetails = details.length > 0;
+  const badgeLabel = kind === "verified" ? "Verified" : "Cross";
+  return `<div class="card-header">
+    <span class="badge ${badgeLabel}">${badgeLabel}</span>
+    <span class="rule-id">${esc(ruleIdStr(item.rule_id))}</span>
+    <span class="domain-tag">${esc(item.domain || "")}</span>
+  </div>
+  <div class="card-summary">${esc(item.summary || "")}</div>
+  ${hasDetails ? '<button class="toggle-details">Show details</button>' : ''}
+  <dl class="card-details">${details}</dl>`;
+}
+
+function esc(s) { if (s === undefined || s === null) return ""; const d = document.createElement("div"); d.textContent = String(s); return d.innerHTML; }
+
+function exportSummary() {
+  let lines = [`ThomsonLint Review Summary — ${FINDINGS_DATA.project_name}`, `Date: ${FINDINGS_DATA.export_date || FINDINGS_DATA.review_date || "N/A"}`, ""];
+  SEVERITY_ORDER.forEach(sev => {
+    const items = ISSUES.map((issue, idx) => ({issue, key: findingKey(issue, idx)})).filter(x => x.issue.severity === sev);
+    if (!items.length) return;
+    lines.push(`## ${sev}`);
+    items.forEach(({issue, key}) => {
+      const st = getStatus(key);
+      lines.push(`[${st}] ${ruleIdStr(issue.rule_id)}: ${issue.summary}`);
+    });
+    lines.push("");
+  });
+  if (VERIFIED.length) {
+    lines.push("## Verified checks");
+    VERIFIED.forEach(v => lines.push(`- ${ruleIdStr(v.rule_id) || "(no rule)"}: ${v.summary}`));
+    lines.push("");
+  }
+  if (CROSS.length) {
+    lines.push("## Cross checks");
+    CROSS.forEach(c => lines.push(`- ${ruleIdStr(c.rule_id) || "(no rule)"}: ${c.summary}`));
+    lines.push("");
+  }
+  const failed = () => alert("Failed to copy to clipboard.");
+  if (!navigator.clipboard) { failed(); return; }
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Summary copied to clipboard."), failed);
+}
+
+function exportFile() {
+  // The page as it was generated, with the statuses in its EMBEDDED line.
+  // "<" is escaped so nothing in a status can close the script element.
+  const stamp = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  const data = JSON.stringify({exported_at: stamp, statuses: statuses})
+    .replace(/</g, "\\u003c");
+  const html = PRISTINE_HTML.replace(/^const EMBEDDED = .*;$/m, () => "const EMBEDDED = " + data + ";");
+  const name = FINDINGS_DATA.project_name.replace(/[^A-Za-z0-9._-]+/g, "_")
+    + "-review-shared-" + stamp.slice(0, 16).replace(/[-:]/g, "").replace("T", "-") + ".html";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type: "text/html"}));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+init();
+</script></body></html>

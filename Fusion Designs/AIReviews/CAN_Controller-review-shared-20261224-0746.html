@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThomsonLint Review — CAN_Controller</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f5f6f8; color: #1a1a1a; line-height: 1.5; }
+.container { max-width: 1040px; margin: 0 auto; padding: 16px; }
+header { background: #fff; border-bottom: 3px solid #2563eb; padding: 20px 24px; margin-bottom: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+header h1 { font-size: 1.4rem; color: #1e293b; }
+header .meta { font-size: .85rem; color: #64748b; margin-top: 4px; }
+.stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.stat { padding: 6px 14px; border-radius: 6px; font-size: .85rem; font-weight: 600; background: #f1f5f9; }
+.stat.critical { background: #fef2f2; color: #991b1b; }
+.stat.major { background: #fff7ed; color: #9a3412; }
+.stat.minor { background: #fefce8; color: #854d0e; }
+.stat.advisory { background: #eff6ff; color: #1e40af; }
+.stat.verified { background: #ecfdf5; color: #065f46; }
+.stat.cross { background: #f5f3ff; color: #5b21b6; }
+.toolbar { background: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.toolbar label { font-size: .8rem; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .03em; }
+.toolbar select { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: .85rem; background: #fff; }
+.toolbar-right { margin-left: auto; display: flex; gap: 8px; }
+.btn-sm { padding: 5px 12px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font-size: .8rem; cursor: pointer; font-weight: 500; }
+.btn-sm:hover { background: #f1f5f9; }
+.section { margin-top: 28px; }
+.section-header { font-size: 1.1rem; padding: 10px 0; border-bottom: 2px solid #cbd5e1; margin-bottom: 12px; color: #1e293b; }
+.section-intro { font-size: .85rem; color: #64748b; margin-bottom: 8px; }
+.severity-group { margin-bottom: 20px; }
+.severity-group h2 { font-size: 1rem; padding: 8px 0; border-bottom: 2px solid #e2e8f0; margin-bottom: 8px; color: #334155; }
+.card { background: #fff; border-radius: 8px; padding: 14px 18px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-left: 4px solid #94a3b8; }
+.card.severity-Critical { border-left-color: #dc2626; }
+.card.severity-Major { border-left-color: #ea580c; }
+.card.severity-Minor { border-left-color: #ca8a04; }
+.card.severity-Advisory { border-left-color: #2563eb; }
+.card.kind-verified { border-left-color: #10b981; }
+.card.kind-cross { border-left-color: #7c3aed; }
+.card.status-Accept { opacity: .55; }
+.card.status-Ignore { opacity: .35; }
+.card-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+.badge.Critical { background: #dc2626; }
+.badge.Major { background: #ea580c; }
+.badge.Minor { background: #ca8a04; }
+.badge.Advisory { background: #2563eb; }
+.badge.Informational { background: #64748b; }
+.badge.Verified { background: #10b981; }
+.badge.Cross { background: #7c3aed; }
+.rule-id { font-family: monospace; font-size: .82rem; color: #475569; }
+.domain-tag { font-size: .72rem; background: #e2e8f0; color: #475569; padding: 1px 7px; border-radius: 3px; }
+.scope-tag { font-size: .72rem; font-weight: 600; padding: 1px 7px; border-radius: 3px; }
+.scope-Schematic { background: #ede9fe; color: #5b21b6; }
+.scope-Board { background: #dcfce7; color: #166534; }
+.card-summary { margin-top: 6px; font-size: .92rem; }
+.card-details { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: .85rem; color: #475569; display: none; }
+.card-details.open { display: block; }
+.card-details dt { font-weight: 600; margin-top: 10px; color: #334155; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+.card-details dd { margin-left: 0; margin-top: 4px; }
+.card-details dd p.para { margin: 0 0 8px; }
+.card-details dd p.para:last-child { margin-bottom: 0; }
+.card-details dd p { margin-bottom: 4px; }
+.card-details ul { margin-left: 24px; margin-top: 4px; }
+.evidence-table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: .82rem; background: #fafbfc; border: 1px solid #e2e8f0; border-radius: 4px; overflow: hidden; }
+.evidence-table th { background: #f1f5f9; text-align: left; padding: 5px 10px; font-weight: 600; color: #334155; font-size: .76rem; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid #e2e8f0; }
+.evidence-table td { padding: 5px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.evidence-table tr:last-child td { border-bottom: none; }
+.evidence-table .verdict { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: .72rem; font-weight: 600; text-transform: uppercase; }
+.evidence-table .verdict-ok { background: #dcfce7; color: #166534; }
+.evidence-table .verdict-marginal { background: #fef3c7; color: #92400e; }
+.evidence-table .verdict-fail { background: #fee2e2; color: #991b1b; }
+.evidence-table .verdict-unverified { background: #e0e7ff; color: #3730a3; }
+.evidence-table .verdict-na { background: #f1f5f9; color: #64748b; }
+.evidence-table .source { color: #64748b; font-size: .78rem; font-family: monospace; }
+.evidence-notes { margin-top: 6px; }
+.evidence-notes li { margin-left: 18px; font-size: .82rem; }
+.evidence-notes .source { color: #64748b; font-size: .76rem; font-family: monospace; }
+.evidence-thumb { max-width: 200px; max-height: 160px; display: block; margin: 4px 0; border: 1px solid #cbd5e1; border-radius: 3px; cursor: zoom-in; }
+.source-docs .evidence-thumb { max-width: 80px; max-height: 60px; display: inline-block; margin: 2px 6px -4px 0; vertical-align: middle; }
+.toggle-details { background: none; border: none; color: #2563eb; cursor: pointer; font-size: .8rem; margin-top: 4px; padding: 0; }
+.toggle-details:hover { text-decoration: underline; }
+.actions { display: flex; gap: 4px; margin-left: auto; }
+.actions button { padding: 3px 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font-size: .78rem; cursor: pointer; font-weight: 500; }
+.actions button:hover { background: #f1f5f9; }
+.actions button.active-Open { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+.actions button.active-Accept { background: #dcfce7; border-color: #86efac; color: #166534; }
+.actions button.active-Ignore { background: #f1f5f9; border-color: #94a3b8; color: #64748b; }
+.storage-note { color: #9a3412; font-size: .85rem; font-weight: 600; margin-bottom: 8px; }
+.empty { text-align: center; padding: 40px; color: #94a3b8; font-size: .95rem; }
+.summary-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: .85rem; }
+.summary-table th { background: #f1f5f9; text-align: left; padding: 8px 12px; font-weight: 600; color: #334155; border-bottom: 2px solid #e2e8f0; }
+.summary-table td { padding: 6px 12px; border-bottom: 1px solid #e2e8f0; }
+.summary-table tr:last-child td { border-bottom: none; }
+.summary-table .sev-badge { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+.summary-table .sev-badge.Critical { background: #dc2626; }
+.summary-table .sev-badge.Major { background: #ea580c; }
+.summary-table .sev-badge.Minor { background: #ca8a04; }
+.summary-table .sev-badge.Advisory { background: #2563eb; }
+.summary-table .mono { font-family: monospace; font-size: .82rem; color: #475569; }
+.source-docs { background: #fff; padding: 10px 16px; border-radius: 8px; margin-bottom: 16px; font-size: .82rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.source-docs h3 { font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: #64748b; margin-bottom: 6px; }
+.source-docs ul { list-style: none; }
+.source-docs li { padding: 2px 0; font-family: monospace; color: #334155; }
+.source-docs .kind { display: inline-block; min-width: 100px; color: #64748b; font-size: .75rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>ThomsonLint Review — <span id="projectName"></span></h1>
+    <div class="meta">Review date: <span id="reviewDate"></span></div>
+    <div class="meta" id="designVersion"></div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div id="sourceDocs"></div>
+  <div id="summaryTable"></div>
+  <div class="toolbar">
+    <label>Domain</label>
+    <select id="filterDomain"><option value="">All</option></select>
+    <label>Severity</label>
+    <select id="filterSeverity"><option value="">All</option></select>
+    <label>Status</label>
+    <select id="filterStatus"><option value="">All</option><option>Open</option><option>Accept</option><option>Ignore</option></select>
+    <div class="toolbar-right">
+      <button class="btn-sm" id="btnReset">Reset All</button>
+      <button class="btn-sm" id="btnExport">Export Summary</button>
+      <button class="btn-sm" id="btnExportFile" title="Save a copy of this report with the current Open/Accept/Ignore statuses built in, to share">Export File</button>
+    </div>
+  </div>
+  <div id="storageNote" class="storage-note"></div>
+  <div id="findings"></div>
+  <div id="verifiedSection"></div>
+  <div id="crossSection"></div>
+</div>
+<script>
+const EMBEDDED = {"exported_at":"2026-12-24T07:46:26Z","statuses":{"SCH_DRIVE_001, SCH_FLOAT_001~r1n4cm":"Accept","MS_RST_001~oki3p4":"Accept","DFM_BOM_001~17xauio":"Accept","SCH_NET_003~15tjp0d":"Accept","SCH_I2C_001, SCH_STRAP_001~1xp0up8":"Accept","SCH_LVL_001, PWR_RATING_001~nnzx82":"Accept","SCH_NET_001~1pxgk5r":"Ignore","SCH_LVL_001, PWR_RATING_001~1f302ll":"Accept","MS_RST_001, SCH_STRAP_001~duraco":"Ignore","SCH_NET_001~18azbio":"Ignore"}};
+// Issue #31: "Export File" saves this page with the statuses written into the
+// line above. The copy is taken now, before anything is rendered into the page.
+const PRISTINE_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const FINDINGS_DATA = {"project_name": "CAN_Controller", "review_date": "2026-12-23", "export_date": "12/23/2026 10:36 PM", "review_scope": "schematic", "source_documents": [{"path": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json", "kind": "schematic_export", "label": "Schematic export"}, {"path": "exports/CAN_Controller/CAN_Controller-thomson-export-erc.json", "kind": "schematic_export", "label": "ERC results"}, {"path": "exports/CAN_Controller/CAN_Controller-img-sch-p1.png", "kind": "image", "label": "Schematic sheet 1"}, {"path": "exports/CAN_Controller/CAN_Controller-img-sch-p2.png", "kind": "image", "label": "Schematic sheet 2"}, {"path": "exports/_shared/datasheets/Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf", "kind": "datasheet", "label": "NXP SC18IS606 datasheet"}, {"path": "exports/_shared/datasheets/Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf", "kind": "datasheet", "label": "Yageo AC series datasheet (family sheet)"}, {"path": "exports/_shared/datasheets/Capacitor - CGA2B3X5R1H104K050BB - 0402 - C2168987.pdf", "kind": "datasheet", "label": "TDK CGA2B3 datasheet"}, {"path": "exports/_shared/datasheets/CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf", "kind": "datasheet", "label": "Microchip MCP2515 datasheet (off-board SPI target named in a sheet note)"}], "issues": [{"domain": "Digital", "severity": "Advisory", "scope": "Schematic", "rule_id": ["MS_RST_001", "SCH_STRAP_001"], "summary": "U1 reset is not brought out to the host.", "component_id": ["U1", "R7", "JP1"], "net_id": ["CAN_CTRL_RST"], "description": "U1 latches its address straps at reset, and a reset is the only way to recover a hung bridge. R7 holds !RESET high.\n\nCAN_CTRL_RST connects only U1 pin 4 and R7; it has no port and does not reach JP1. The reset therefore relies on !RESET rising with the supply through R7.\n\nThe host cannot reset the bridge, so a changed address jumper or a lock-up needs a power cycle of the whole 3.3 V rail.", "evidence": [{"label": "CAN_CTRL_RST members", "design": "U1 !RESET (pin 4), R7 pin 1; R7 pin 2 on +3V3-REGULATED; no port or connector pin", "verdict": "marginal", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json nets[CAN_CTRL_RST]"}, {"label": "RESET pin", "datasheet": "Pin 4 RESET: reset input, active LOW; A2..A0 latched at reset", "design": "Pulled up by R7 (10 kΩ); not host-controllable", "verdict": "marginal", "note": "Figure recorded from this PDF by the 2026-12-22 review; PDF text extraction was not available in this run, so it was not re-read", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.6, p.7"}, {"label": "JP1 pins", "design": "1 +3V3-REGULATED, 2 PGND, 3 CAN_INT, 4 CANB_CTRL, 5 CANC_CTRL, 6 CAND_CTRL, 7 CLK, 8 MISO, 9 MOSI, 10 SDA, 11 SCL — no reset", "verdict": "marginal", "source": "exports/CAN_Controller/CAN_Controller-img-sch-p2.png — JP1 pins 1–11"}, {"note": "CAN_CTRL_RST is drawn as a net label at U1 pin 4 running to R7; there is no CAN_CTRL_RST port at the sheet edge.", "source": "exports/CAN_Controller/CAN_Controller-img-sch-p1.png — U1 pin 4 and R7, right of U1"}], "recommended_actions": ["Add a CAN_CTRL_RST port on sheet 1 and bring it to JP1 (a 12-pin header, e.g. PINHD-1X12) and to the integration connector, keeping R7 as the pull-up so the pin may be left unconnected."]}, {"domain": "DFM", "severity": "Advisory", "scope": "Schematic", "rule_id": "SCH_NET_001", "summary": "Sheet drafting makes the schematic hard to read.", "component_id": ["C1", "C2"], "net_id": ["SDA", "SCL", "CLK", "CAN_INT", "MISO", "MOSI", "CANB_CTRL", "CANC_CTRL", "CAND_CTRL", "+3V3-REGULATED", "PGND"], "description": "The ports on both sheets carry cross-references so a reader can find where each net continues, and every label should be readable on a printout.\n\n- Port cross-references: every port shows the sheet number followed by \"??\" (e.g. \"SDA/2.??\" on sheet 1, \"CAN_INT/1.??\" on sheet 2). Fusion prints \"??\" when a sheet has no drawing frame with a column/row grid. Sheet 1 has a plain rectangle and a \"CAN Controller\" title but no frame part; sheet 2 has only dashed grouping boxes. Neither sheet has a title block with revision or date.\n- Overlapping labels: on sheet 1 the +3V3-REGULATED supply label of C1 overlaps the PGND ground symbol of C2, so both read as \"+3V3-REGUPGND\".\n- Note outside the frame: the \"SPI targets\" note on sheet 1 sits outside the drawn border, at the lower right.\n\nThe connections are correct (ERC is clean); a printed schematic is only harder to follow and carries no revision.", "evidence": [{"note": "Ports on sheet 1 read SDA/2.??, SCL/2.??, CLK/2.??, CAN_INT/2.??, CANC_CTRL/2.??, CAND_CTRL/2.??, CANB_CTRL/2.??, MISO/2.??, MOSI/2.??; the border is a drawn rectangle without a column/row grid or title block. C1's +3V3-REGULATED label and C2's PGND symbol overlap; the SPI-target note is outside the border.", "source": "exports/CAN_Controller/CAN_Controller-img-sch-p1.png — ports at left and right edges, C1/C2 upper left, note lower right"}, {"note": "Ports on sheet 2 read +3V3-REGULATED/1.??, PGND/1.??, CAN_INT/1.?? … SCL/1.??; no frame drawn.", "source": "exports/CAN_Controller/CAN_Controller-img-sch-p2.png — ports left of JP1"}, {"note": "No frame part among the components (U1, R1–R10, C1, C2, SJ1–SJ3, JP1). The SPI-target note is at (179.07, 10.16) mm.", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json components[], notes[sheet 1]"}], "recommended_actions": ["Replace the rectangle on sheet 1 with a drawing frame that has a title block (e.g. the library's A4/Letter frame) and add one to sheet 2, so the cross-references show column/row and the sheets carry a revision and date.", "Move C1's +3V3-REGULATED supply symbol (or C2's PGND symbol) so the two no longer overlap.", "Move the SPI-target note inside the frame."]}], "verified_checks": [{"domain": "Digital", "summary": "SPI targets run from 3.3 V, within U1's MISO limit.", "rule_id": ["SCH_LVL_001", "PWR_RATING_001"], "component_id": ["U1", "JP1"], "net_id": ["MISO", "MOSI", "CLK", "CANB_CTRL", "CANC_CTRL", "CAND_CTRL"], "evidence": [{"note": "Sheet 1 note reads \"SPI targets: MCP2515-E/SO (2.7-5.5V), VDD = 3V3. SC18IS606PWJ.MISO max 3.6V.\"", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json notes[sheet 1, (179.07, 10.16) mm]"}, {"label": "CITO (MISO) input voltage", "datasheet": "-0.5 V to +3.6 V (CITO is a 3 V pin; other I/O 5 V tolerant)", "design": "Driven by MCP2515 SO powered from 3.3 V, so SO cannot exceed 3.3 V", "margin": "3.6 − 3.3 = 0.3 V", "verdict": "ok", "note": "Figure recorded from this PDF by the 2026-12-22 review; PDF text extraction was not available in this run, so it was not re-read", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.16"}, {"label": "MCP2515 SCK/SI/CS input-high level vs U1 3.3 V outputs", "datasheet": "not read: PDF text extraction was not available in this run", "design": "Both sides on the same 3.3 V supply", "verdict": "unverified", "note": "Same-supply CMOS logic normally needs no translation; confirm VIH of SCK, SI and CS at VDD = 3.3 V against U1's VOH", "source": "CAN-Controller - MCP2515-E_SO - SOIC-18 - C12368.pdf"}, {"label": "MISO net members", "design": "U1 MISO (pin 14) on sheet 1; JP1 pin 8 on sheet 2; no other parts", "verdict": "ok", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json nets[MISO]"}, {"note": "The note sits at the lower right of sheet 1 beside the MISO/MOSI/CLK ports.", "source": "exports/CAN_Controller/CAN_Controller-img-sch-p1.png — lower right, beside the MISO/MOSI/CLK ports"}]}, {"domain": "Digital", "summary": "Default-address note matches the wiring (0x2F).", "rule_id": ["SCH_I2C_001", "SCH_STRAP_001"], "component_id": ["U1", "SJ1", "SJ2", "SJ3", "R4", "R5", "R6"], "net_id": ["CAN_CTRL_A0", "CAN_CTRL_A1", "CAN_CTRL_A2"], "evidence": [{"label": "Address format", "datasheet": "Target address 0 1 0 1 A2 A1 A0; A2, A1, A0 latched at reset", "design": "Fixed bits 0101 with A2/A1/A0 from the straps", "verdict": "ok", "note": "Figure recorded from this PDF by the 2026-12-22 review; not re-read in this run", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.7"}, {"label": "Address with jumpers open (as built)", "datasheet": "Note: \"Default Addr: 0x2F. Close jumpers to change.\"", "design": "A2 = A1 = A0 = 1 (R6, R5, R4 pull-ups; SJ3, SJ2, SJ1 normally open); 0101 111 = 0b0101111 = 0x20 + 0x08 + 0x07 = 0x2F", "verdict": "ok", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json notes[sheet 1, (135.89, 40.64) mm], nets[CAN_CTRL_A0, CAN_CTRL_A1, CAN_CTRL_A2]"}, {"note": "The note sits under SJ1–SJ3, which are drawn open.", "source": "exports/CAN_Controller/CAN_Controller-img-sch-p1.png — note under SJ1–SJ3"}]}, {"domain": "Power", "summary": "U1 VDD and VREFP are both on +3V3-REGULATED.", "rule_id": ["SCH_IC_001", "PWR_RATING_001"], "component_id": ["U1"], "net_id": ["+3V3-REGULATED", "PGND"], "evidence": [{"label": "VREFP connection", "datasheet": "Pin 15 VREFP: \"Must connect to VDD\"", "design": "U1 VREFP (pin 15) and VDD (pin 12) both on +3V3-REGULATED", "verdict": "ok", "note": "Recorded from this PDF by the 2026-12-22 review; not re-read in this run", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.6"}, {"label": "VDD operating range", "datasheet": "1.71 V to 3.6 V", "design": "3.3 V", "margin": "3.6 − 3.3 = 0.3 V below max", "verdict": "ok", "note": "Recorded from this PDF by the 2026-12-22 review; not re-read in this run", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.17"}, {"label": "VDD absolute maximum", "datasheet": "+4.6 V", "design": "3.3 V", "margin": "4.6 / 3.3 = 1.39×", "verdict": "ok", "note": "Recorded from this PDF by the 2026-12-22 review; not re-read in this run", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.16"}, {"label": "VSS", "design": "U1 VSS (pin 13) on PGND with C1, C2, SJ1–SJ3 pin 2", "verdict": "ok", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json nets[PGND]"}]}, {"domain": "Power", "summary": "U1 has a 100 nF capacitor for each supply pin.", "rule_id": ["PWR_DECPL_001", "COMP_CAP_001"], "component_id": ["C1", "C2", "U1"], "evidence": [{"label": "Decoupling capacitors on +3V3-REGULATED", "design": "C1 and C2 (100 nF) pin 2 on +3V3-REGULATED, pin 1 on PGND; two caps for VDD and VREFP", "verdict": "ok", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json nets[+3V3-REGULATED, PGND]"}, {"label": "C1/C2 rated voltage", "datasheet": "50 V, X5R, 0.1 µF ±10 % (CGA2B3X5R1H104K050BB)", "design": "3.3 V", "margin": "50 / 3.3 = 15×", "verdict": "ok", "note": "Rating taken from the part's DESCRIPTION attribute and the part-number code (1H = 50 V); the PDF text could not be extracted in this run", "source": "Capacitor - CGA2B3X5R1H104K050BB - 0402 - C2168987.pdf"}, {"note": "C1 and C2 are drawn at the upper left of sheet 1 with pin 2 to +3V3-REGULATED and pin 1 to PGND. Placement near the pins is a layout matter, outside this schematic-only review.", "source": "exports/CAN_Controller/CAN_Controller-img-sch-p1.png — C1, C2 upper left"}, {"note": "U1 draws 2.1 mA typ, 4.0 mA max at 3.3 V (recorded from this PDF by the 2026-12-22 review); at this load the upstream regulator's output capacitance is enough and no local bulk capacitor is needed.", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.17"}]}, {"domain": "Digital", "summary": "Open-drain !INT has a 10 kΩ pull-up (R1).", "rule_id": ["SCH_FLOAT_001", "SCH_DRIVE_001"], "component_id": ["U1", "R1"], "net_id": ["CAN_INT"], "evidence": [{"label": "INT output type", "datasheet": "Pin 3 INT: interrupt output, active LOW, open-drain, must be pulled HIGH with a resistor", "design": "R1 10 kΩ from CAN_INT to +3V3-REGULATED; net reaches JP1 pin 3", "verdict": "ok", "note": "Recorded from this PDF by the 2026-12-22 review; not re-read in this run", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.6"}, {"label": "INT sink current", "datasheet": "VOL ≤ 0.5 V at IOL = 4 mA", "design": "I = (3.3 V − 0.5 V) / 10 kΩ = 2.8 / 10000 = 0.28 mA", "margin": "4 / 0.28 = 14×", "verdict": "ok", "note": "Recorded from this PDF by the 2026-12-22 review; not re-read in this run", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.17"}, {"label": "CAN_INT members", "design": "U1 !INT (pin 3), R1 pin 1 (sheet 1); JP1 pin 3 (sheet 2)", "verdict": "ok", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json nets[CAN_INT]"}]}, {"domain": "Digital", "summary": "SPI chip selects are pulled high through reset.", "rule_id": "MS_RST_001", "component_id": ["U1", "R8", "R9", "R10"], "net_id": ["CANB_CTRL", "CANC_CTRL", "CAND_CTRL"], "evidence": [{"label": "Chip-select pull-ups", "design": "CANB_CTRL (U1 pin 9 SS0): R9; CANC_CTRL (pin 8 SS2): R10; CAND_CTRL (pin 16 SS1): R8 — each 10 kΩ to +3V3-REGULATED; each net also on JP1 (pins 4, 5, 6)", "verdict": "ok", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json nets[CANB_CTRL, CANC_CTRL, CAND_CTRL]"}, {"label": "Pin function at reset", "datasheet": "CS0–CS2 are chip-select outputs (active LOW) at reset; GPIO configuration register default XXXXX000", "design": "Pull-ups keep the targets deselected while U1 is held in reset or still powering up", "verdict": "ok", "note": "Recorded from this PDF by the 2026-12-22 review; not re-read in this run", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.6, p.10"}]}, {"domain": "Digital", "summary": "I2C pull-ups R2/R3 meet sink-current and rise-time limits.", "rule_id": ["MS_I2C_001", "SCH_I2C_003"], "component_id": ["R2", "R3", "U1"], "net_id": ["SDA", "SCL"], "evidence": [{"label": "Sink current per line", "datasheet": "SDA VOL ≤ 0.5 V at IOL = 4 mA", "design": "I = (3.3 V − 0.5 V) / 2.2 kΩ = 2.8 / 2200 = 1.27 mA", "margin": "4 / 1.27 = 3.1×", "verdict": "ok", "note": "Recorded from this PDF by the 2026-12-22 review; not re-read in this run", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.17"}, {"label": "Rise time at 400 kHz (assumed 100 pF bus)", "datasheet": "I2C target interface up to 400 kHz (Fast-mode tr ≤ 300 ns)", "design": "tr = 0.8473 × R × C = 0.8473 × 2200 Ω × 100 pF = 0.8473 × 220 ns = 186 ns", "margin": "300 / 186 = 1.6×", "verdict": "ok", "note": "Bus capacitance assumed 100 pF; the schematic does not state it", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.2"}, {"label": "Host pull-ups in parallel", "design": "Minimum combined R = (3.3 − 0.5) V / 4 mA = 700 Ω; with R2 = 2.2 kΩ the host may add pull-ups of no less than 1 / (1/700 − 1/2200) = 1 / (0.001429 − 0.000455) = 1 / 0.000974 = 1.03 kΩ", "verdict": "ok", "note": "Check this when integrating into the bigger design (the sheet 2 note says JP1 is temporary)", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json nets[SDA, SCL], notes[sheet 2]"}, {"label": "SDA/SCL members", "design": "SDA: U1 pin 1, R2 pin 2, JP1 pin 10; SCL: U1 pin 2, R3 pin 2, JP1 pin 11", "verdict": "ok", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json nets[SDA, SCL]"}]}, {"domain": "Digital", "summary": "Address straps give defined levels and eight selectable addresses.", "rule_id": "SCH_STRAP_001", "component_id": ["R4", "R5", "R6", "SJ1", "SJ2", "SJ3"], "evidence": [{"label": "Strap levels", "design": "Open: 10 kΩ pull-up → 3.3 V (logic 1). Closed: jumper to PGND → 0 V (logic 0). No pin can float.", "verdict": "ok", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json nets[CAN_CTRL_A0, CAN_CTRL_A1, CAN_CTRL_A2]"}, {"label": "Address range", "datasheet": "0101 A2 A1 A0", "design": "0b0101000 = 0x28 (all closed) to 0b0101111 = 0x2F (all open)", "verdict": "ok", "note": "Recorded from this PDF by the 2026-12-22 review; not re-read in this run", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.7"}, {"label": "Current through a closed jumper", "design": "I = 3.3 V / 10 kΩ = 0.33 mA; P(R) = 3.3² / 10000 = 10.89 / 10000 = 1.09 mW", "verdict": "ok", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json components[R4, R5, R6]"}]}, {"domain": "Component", "summary": "Resistor power dissipation is negligible.", "rule_id": "COMP_RES_001", "component_id": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10"], "evidence": [{"label": "R2/R3 worst case (line held low)", "datasheet": "1/8 W = 125 mW, 100 V (AC0402FR-7W2K2L DESCRIPTION attribute)", "design": "P = V² / R = 3.3² / 2200 = 10.89 / 2200 = 4.95 mW", "margin": "125 / 4.95 = 25×", "verdict": "ok", "note": "The Yageo AC family sheet covers the AC0402 series including 2.2 kΩ; the PDF text could not be extracted in this run, so the rating is taken from the part attribute", "source": "Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf"}, {"label": "10 kΩ pull-ups worst case (pin low)", "datasheet": "1/8 W = 125 mW (AC0402FR-7W10KL DESCRIPTION attribute)", "design": "P = 3.3² / 10000 = 10.89 / 10000 = 1.09 mW", "margin": "125 / 1.09 = 115×", "verdict": "ok", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json components[R1, R4–R10]"}]}, {"domain": "Schematic", "summary": "U1 symbol pins match the SC18IS606 TSSOP16 pinout.", "rule_id": ["SCH_SYMBOL_001", "DFM_LIB_002"], "component_id": ["U1"], "evidence": [{"label": "Pin map vs datasheet", "datasheet": "SDA 1, SCL 2, INT 3, RESET 4, A2 5, A1 6, A0 7, CS2/GPIO2 8, CS0/GPIO0 9, COTI 10, SPICLK 11, VDD 12, VSS 13, CITO 14, VREFP 15, CS1/GPIO1 16", "design": "pin_map: SDA 1, SCL 2, !INT 3, !RESET 4, A2 5, A1 6, A0 7, !SS2!/GPIO2 8, !SS0!/GPIO0 9, MOSI 10, SPICLK 11, VDD 12, VSS 13, MISO 14, VREFP 15, !SS1!/GPIO1 16", "verdict": "ok", "note": "Pinout recorded from this PDF by the 2026-12-22 review; not re-read in this run", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.6"}, {"label": "Part identity", "design": "device/value SC18IS606PWJ, MANUFACTURER_PART_NUMBER SC18IS606PWJ, LCSC C5190384; package SOP65P640X110-16N (TSSOP16)", "verdict": "ok", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json components[U1]"}, {"note": "analysis.unconnected_pins is empty with the supplement available (71 pins read, 0 unconnected).", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json analysis.unconnected_pins, supplement"}]}, {"domain": "Schematic", "summary": "Single-pin nets are cross-sheet halves of connected nets.", "rule_id": ["SCH_NET_001", "SCH_NET_002"], "evidence": [{"note": "Every name in analysis.single_pin_nets (MOSI, MISO, CLK, +3V3-REGULATED, PGND, CAN_INT, CANB_CTRL, CANC_CTRL, CAND_CTRL, SDA, SCL) appears once on sheet 1 and once on sheet 2; same-named nets join across sheets, so each joins U1's side to JP1.", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json analysis.single_pin_nets"}, {"note": "JP1 carries all eleven interface nets: +3V3-REGULATED, PGND, CAN_INT, CANB/C/D_CTRL, CLK, MISO, MOSI, SDA, SCL. The note marks JP1 (MPN \"Generic\") as a temporary connector for stand-alone use, so its generic part number is not a BOM finding.", "source": "exports/CAN_Controller/CAN_Controller-img-sch-p2.png — JP1 pins 1–11"}]}, {"domain": "Schematic", "summary": "ERC ran at capture and reports no errors.", "rule_id": "DFT_DRC_001", "evidence": [{"label": "ERC", "design": "ran_at_capture true, results_current true, error_count 0, active_count 0", "verdict": "ok", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-erc.json"}, {"note": "Document version 18 (latest), saved 2026-12-22 17:40 UTC, no unsaved changes before or after the capture: the review describes the saved design.", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json project.document"}]}, {"domain": "Schematic", "summary": "No assembly variant is active; all parts are populated.", "rule_id": "SCH_DNP_001", "evidence": [{"note": "project.variant is '' (no variant) and every component has populate: true.", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json project.variant"}]}, {"domain": "Schematic", "summary": "Visual review of both schematic sheets.", "evidence": [{"note": "Sheet 1: U1 with C1/C2, I2C pull-ups R2/R3, pull-ups R1 (INT), R4–R6 (address), R7 (reset), R8–R10 (chip selects), jumpers SJ1–SJ3 to PGND, the address note and the SPI-target note; matches the netlist.", "source": "exports/CAN_Controller/CAN_Controller-img-sch-p1.png"}, {"note": "Sheet 2: JP1 1×11 header with the note \"Temporary connector for when using this design alone. Remove when integrating into bigger design.\", plus the +3V3-REGULATED and PGND port-to-supply links.", "source": "exports/CAN_Controller/CAN_Controller-img-sch-p2.png"}]}], "cross_checks": [{"domain": "Digital", "summary": "SC18IS606 bridge: supply, pins and interfaces against the datasheet.", "rule_id": ["SCH_IC_001", "PWR_DECPL_001", "MS_RST_001", "SCH_STRAP_001", "MS_I2C_001", "SCH_LVL_001"], "component_id": ["U1", "JP1"], "evidence": [{"note": "Power: one rail, +3V3-REGULATED, enters at JP1 pin 1 and feeds U1 VDD, VREFP, C1, C2 and all pull-ups; PGND enters at JP1 pin 2.", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json nets[+3V3-REGULATED, PGND]"}, {"label": "Every U1 pin accounted for", "design": "Supply 12/15 → 3V3, 13 → PGND; I2C 1/2 pulled up; INT 3 pulled up; RESET 4 pulled up (not host-driven); A0–A2 strapped; CS0–CS2 pulled up; CLK/MOSI/MISO to JP1", "verdict": "ok", "source": "Bridge - SC18IS606PWJ - TSSOP-16 - C5190384.pdf p.6"}, {"note": "Open points are reported as issues: reset not reachable by the host, and sheet drafting (\"??\" cross-references, overlapping labels, note outside the frame). The design is unchanged in substance from the 2026-12-22 review; version 18 is now saved.", "source": "exports/CAN_Controller/CAN_Controller-thomson-export-sch.json"}]}], "thomsonlint_source": {"branch": "main", "commit": "bb40519", "release": null}};
+const ISSUES = FINDINGS_DATA.issues || [];
+const VERIFIED = FINDINGS_DATA.verified_checks || [];
+const CROSS = FINDINGS_DATA.cross_checks || [];
+const SOURCES = FINDINGS_DATA.source_documents || [];
+const DESIGN_INFO = {"documents": [{"name": "CAN Controller", "version": 18, "latest_version": 18, "saved_at": "2026-12-22T17:40:05Z", "saved_by": "Turbo Fredriksson", "file_id": "urn:adsk.wipprod:dm.lineage:LHFCVSTOSlWhcN3aWMS22g", "version_id": "urn:adsk.wipprod:fs.file:vf.LHFCVSTOSlWhcN3aWMS22g?version=18", "role": "Design", "available": true}, {"name": "CAN Controller", "unsaved_changes": false, "version": 18, "latest_version": 18, "saved_at": "2026-12-22T17:40:01Z", "saved_by": "Turbo Fredriksson", "file_id": "urn:adsk.wipprod:dm.lineage:mFIiyOrBTkCuobNM6-J64g", "version_id": "urn:adsk.wipprod:fs.file:vf.mFIiyOrBTkCuobNM6-J64g?version=18", "project": "Gear Switch Controller", "available": true, "read_source": "CAN Controller", "read_source_matches": true, "fusion_build": "2707.1.38", "unsaved_changes_at_end": false, "role": "Schematic"}], "files": ["CAN_Controller-thomson-export-erc.json", "CAN_Controller-thomson-export-sch.json"], "fingerprint": "sha256:1775e1f0dcbe6ff1"};
+// The report's own folder as findings paths spell it ("exports/<design>" or
+// "exports/<design>/history/<stamp>"), or null outside exports/.
+const REPORT_DIR = "exports/CAN_Controller";
+
+// The history/<stamp> folder name for a report in a run's history copy,
+// null for the live report in the export folder.
+const RUN_STAMP = null;
+
+const SEVERITY_ORDER = ["Critical", "Major", "Minor", "Advisory", "Informational"];
+// Triage statuses (issue #32). The live report keeps the original key, so its
+// statuses carry over from run to run; each history copy has its own, so
+// opening one never overwrites the live report's (or another run's).
+const liveKey = "thomsonlint-review-" + FINDINGS_DATA.project_name;
+// An exported file (#31) has its own key, so opening it changes nobody's own
+// statuses; it starts from the statuses it was exported with.
+// A browser may refuse storage (private window, policy, file:// setting). The
+// report still works then; it says that statuses won't be kept.
+let storageWorks = true;
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch(e) { storageWorks = false; return null; }
+}
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); } catch(e) { storageWorks = false; }
+}
+const storageKey = (RUN_STAMP ? liveKey + "@" + RUN_STAMP : liveKey)
+  + (EMBEDDED ? "!exported-" + EMBEDDED.exported_at : "");
+// The export fingerprint of the run the live statuses were last opened with.
+const liveFingerprintKey = liveKey + ":fingerprint";
+
+function loadStatuses() {
+  let raw = storageGet(storageKey);
+  if (raw === null && EMBEDDED) return Object.assign({}, EMBEDDED.statuses);
+  if (raw === null && RUN_STAMP && DESIGN_INFO.fingerprint
+      && storageGet(liveFingerprintKey) === DESIGN_INFO.fingerprint) {
+    // First open of the history copy of the run the live report shows:
+    // start from its statuses, and keep them, so a later run doesn't change them.
+    raw = storageGet(liveKey);
+    if (raw !== null) storageSet(storageKey, raw);
+  }
+  try { return JSON.parse(raw) || {}; } catch(e) { return {}; }
+}
+function saveStatuses(s) { storageSet(storageKey, JSON.stringify(s)); }
+if (!RUN_STAMP && !EMBEDDED && DESIGN_INFO.fingerprint) {
+  storageSet(liveFingerprintKey, DESIGN_INFO.fingerprint);
+}
+let statuses = loadStatuses();
+
+// An issue's triage key follows the issue, not its place in the list: the
+// rule plus a hash of its summary, with #2, #3 ... for exact repeats. The old
+// "rule:index" keys moved triage to another issue when a review reordered
+// its issues.
+function summaryHash(text) {
+  let h = 5381;
+  for (const ch of String(text || "")) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
+  return h.toString(36);
+}
+const ISSUE_KEYS = (() => {
+  const seen = {};
+  return ISSUES.map(issue => {
+    const base = ruleIdStr(issue.rule_id || "_") + "~" + summaryHash(issue.summary);
+    seen[base] = (seen[base] || 0) + 1;
+    return seen[base] > 1 ? base + "#" + seen[base] : base;
+  });
+})();
+function findingKey(issue, idx) { return ISSUE_KEYS[idx]; }
+
+// Statuses saved under the old "rule:index" keys move once to the new keys
+// of the issues at those positions, then the old keys are dropped.
+function migrateStatuses(s) {
+  let moved = false;
+  ISSUES.forEach((issue, idx) => {
+    const old = (issue.rule_id || "_") + ":" + idx;
+    if (s[old] !== undefined) {
+      if (s[ISSUE_KEYS[idx]] === undefined) s[ISSUE_KEYS[idx]] = s[old];
+      moved = true;
+    }
+  });
+  for (const k of Object.keys(s)) {
+    if (/^[^~]*:\d+$/.test(k)) { delete s[k]; moved = true; }
+  }
+  return moved;
+}
+if (migrateStatuses(statuses)) saveStatuses(statuses);
+
+function init() {
+  document.getElementById("projectName").textContent = FINDINGS_DATA.project_name;
+  document.getElementById("reviewDate").textContent = FINDINGS_DATA.export_date || FINDINGS_DATA.review_date || "N/A";
+  renderDesignVersion();
+
+  // Source documents block
+  if (SOURCES.length) {
+    const html = '<div class="source-docs"><h3>Source documents (' + SOURCES.length + ')</h3><ul>' +
+      SOURCES.map(s => {
+        const href = imageHrefFromSource(s.path);
+        const thumb = href ? renderImageThumb(href, s.label || s.path) : '';
+        return '<li><span class="kind">' + esc(s.kind || "—") + '</span>' + thumb + esc(s.path) + (s.label ? ' — ' + esc(s.label) : '') + '</li>';
+      }).join("") +
+      '</ul></div>';
+    document.getElementById("sourceDocs").innerHTML = html;
+  }
+
+  // Populate domain filter (across all sections)
+  const domains = [...new Set([...ISSUES, ...VERIFIED, ...CROSS].map(i => i.domain).filter(Boolean))].sort();
+  const domainSel = document.getElementById("filterDomain");
+  domains.forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = d; domainSel.appendChild(o); });
+
+  // Populate severity filter
+  const sevSel = document.getElementById("filterSeverity");
+  SEVERITY_ORDER.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; sevSel.appendChild(o); });
+
+  render();
+
+  domainSel.addEventListener("change", render);
+  sevSel.addEventListener("change", render);
+  document.getElementById("filterStatus").addEventListener("change", render);
+  document.getElementById("btnReset").addEventListener("click", () => { if(confirm("Reset all statuses to Open?")) { statuses = {}; saveStatuses(statuses); render(); } });
+  document.getElementById("btnExport").addEventListener("click", exportSummary);
+  document.getElementById("btnExportFile").addEventListener("click", exportFile);
+}
+
+function getStatus(key) { return statuses[key] || "Open"; }
+
+function render() {
+  const domainF = document.getElementById("filterDomain").value;
+  const sevF = document.getElementById("filterSeverity").value;
+  const statusF = document.getElementById("filterStatus").value;
+
+  const container = document.getElementById("findings");
+  container.innerHTML = "";
+
+  const counts = {total: 0, Critical: 0, Major: 0, Minor: 0, Advisory: 0, Informational: 0, Open: 0, Accept: 0, Ignore: 0};
+
+  const grouped = {};
+  SEVERITY_ORDER.forEach(s => grouped[s] = []);
+
+  ISSUES.forEach((issue, idx) => {
+    const key = findingKey(issue, idx);
+    const st = getStatus(key);
+    counts.total++;
+    counts[issue.severity] = (counts[issue.severity] || 0) + 1;
+    counts[st]++;
+
+    if (domainF && issue.domain !== domainF) return;
+    if (sevF && issue.severity !== sevF) return;
+    if (statusF && st !== statusF) return;
+
+    grouped[issue.severity || "Informational"].push({issue, idx, key, status: st});
+  });
+
+  document.getElementById("storageNote").textContent = storageWorks ? "" :
+    "This browser isn't keeping the statuses: they are lost when the page closes. Use Export File to save them.";
+
+  // Stats
+  const statsEl = document.getElementById("stats");
+  statsEl.innerHTML =
+    `<span class="stat">Issues: ${counts.total}</span>` +
+    SEVERITY_ORDER.filter(s => counts[s]).map(s => `<span class="stat ${s.toLowerCase()}">${s}: ${counts[s]}</span>`).join("") +
+    `<span class="stat">Open: ${counts.Open}</span>` +
+    `<span class="stat">Accepted: ${counts.Accept}</span>` +
+    `<span class="stat">Ignored: ${counts.Ignore}</span>` +
+    (VERIFIED.length ? `<span class="stat verified">Verified checks: ${VERIFIED.length}</span>` : "") +
+    (CROSS.length ? `<span class="stat cross">Cross checks: ${CROSS.length}</span>` : "");
+
+  // Summary table (issues only)
+  const tableEl = document.getElementById("summaryTable");
+  let thtml = '<table class="summary-table"><thead><tr><th>#</th><th>Severity</th><th>Rule ID</th><th>Summary</th></tr></thead><tbody>';
+  let rowNum = 0;
+  SEVERITY_ORDER.forEach(sev => {
+    ISSUES.forEach((issue, idx) => {
+      if (issue.severity !== sev) return;
+      const key = findingKey(issue, idx);
+      const st = getStatus(key);
+      if (domainF && issue.domain !== domainF) return;
+      if (sevF && issue.severity !== sevF) return;
+      if (statusF && st !== statusF) return;
+      rowNum++;
+      thtml += `<tr><td>${rowNum}</td><td><span class="sev-badge ${issue.severity}">${issue.severity}</span></td><td class="mono">${esc(ruleIdStr(issue.rule_id))}</td><td>${esc(issue.summary)}</td></tr>`;
+    });
+  });
+  thtml += '</tbody></table>';
+  tableEl.innerHTML = rowNum ? thtml : '';
+
+  let anyVisible = false;
+  SEVERITY_ORDER.forEach(sev => {
+    const items = grouped[sev];
+    if (!items.length) return;
+    anyVisible = true;
+
+    const section = document.createElement("div");
+    section.className = "severity-group";
+    section.innerHTML = `<h2>${sev} (${items.length})</h2>`;
+
+    items.forEach(({issue, idx, key, status}) => {
+      const card = document.createElement("div");
+      card.className = `card severity-${issue.severity} status-${status}`;
+      card.innerHTML = buildIssueCard(issue, key, status);
+      section.appendChild(card);
+      attachCardHandlers(card, key);
+    });
+
+    container.appendChild(section);
+  });
+
+  if (!anyVisible && rowNum === 0) container.innerHTML = '<div class="empty">No issues match the current filters.</div>';
+
+  // Static sections (verified_checks, cross_checks) — not filtered
+  document.getElementById("verifiedSection").innerHTML = renderStaticSection(
+    "Verified checks",
+    "Analyses the reviewer performed where the result was OK. Read-only.",
+    VERIFIED, "verified"
+  );
+  document.getElementById("crossSection").innerHTML = renderStaticSection(
+    "Cross-cutting checks",
+    "Design-wide analyses spanning multiple ontology rules. Read-only.",
+    CROSS, "cross"
+  );
+}
+
+function attachCardHandlers(card, key) {
+  const toggleBtn = card.querySelector(".toggle-details");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", function() {
+      const det = card.querySelector(".card-details");
+      det.classList.toggle("open");
+      this.textContent = det.classList.contains("open") ? "Hide details" : "Show details";
+    });
+  }
+  card.querySelectorAll(".actions button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      statuses[key] = btn.dataset.status;
+      saveStatuses(statuses);
+      render();
+    });
+  });
+}
+
+function renderStaticSection(title, intro, items, kind) {
+  if (!items.length) return "";
+  const cards = items.map((it, idx) => {
+    const inner = buildStaticCard(it, kind);
+    return `<div class="card kind-${kind}">${inner}</div>`;
+  }).join("");
+  const html =
+    `<div class="section"><div class="section-header">${esc(title)} (${items.length})</div>` +
+    `<div class="section-intro">${esc(intro)}</div>` +
+    cards + `</div>`;
+  // Attach toggle handlers after insertion via setTimeout
+  setTimeout(() => {
+    document.querySelectorAll(`.card.kind-${kind} .toggle-details`).forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", function() {
+        const det = this.parentElement.querySelector(".card-details");
+        det.classList.toggle("open");
+        this.textContent = det.classList.contains("open") ? "Hide details" : "Show details";
+      });
+    });
+  }, 0);
+  return html;
+}
+
+function ruleIdStr(rid) {
+  if (!rid) return "";
+  if (Array.isArray(rid)) return rid.join(", ");
+  return rid;
+}
+
+function renderDesignVersion() {
+  // Which saved version of the design this review describes (from the
+  // capture's export JSONs), plus a fingerprint of the export files.
+  const el = document.getElementById("designVersion");
+  const lines = [];
+  (DESIGN_INFO.documents || []).forEach(d => {
+    if (!d.available) { lines.push(`${d.role}: version unknown (${d.reason || "not recorded"})`); return; }
+    let t = `${d.role}: ${d.name}`;
+    if (d.version != null) t += ` — version ${d.version}` + (d.latest_version != null && d.latest_version !== d.version ? ` (latest is ${d.latest_version})` : "");
+    if (d.saved_at) t += `, saved ${d.saved_at.replace("T", " ").replace("Z", " UTC")}`;
+    if (d.saved_by) t += ` by ${d.saved_by}`;
+    if (d.unsaved_changes) t += " — HAD UNSAVED CHANGES at capture (matches no saved version)";
+    if (d.unsaved_changes_at_end && !d.unsaved_changes) t += " — capture left it modified";
+    lines.push(t);
+  });
+  const scope = {schematic: "schematic only", board: "board layout only"}[FINDINGS_DATA.review_scope];
+  if (scope) lines.unshift(`Review scope: ${scope} (partial review)`);
+  // Which ThomsonLint made it, only when not main or a release (issue #40).
+  const src = FINDINGS_DATA.thomsonlint_source;
+  if (src && !src.release && src.branch !== "main")
+    lines.push(`ThomsonLint: ${src.branch ? "branch " + src.branch : "detached HEAD"}, commit ${src.commit}`);
+  if (EMBEDDED) lines.unshift(`Shared copy: exported ${EMBEDDED.exported_at.replace("T", " ").replace("Z", " UTC")} with its triage statuses`);
+  if (DESIGN_INFO.fingerprint) lines.push(`Export fingerprint: ${DESIGN_INFO.fingerprint} (${DESIGN_INFO.files.length} export file${DESIGN_INFO.files.length === 1 ? "" : "s"})`);
+  el.innerHTML = lines.map(esc).join("<br>");
+  if (!lines.length) el.style.display = "none";
+}
+
+function imageHrefFromSource(s) {
+  if (!s) return null;
+  const m = String(s).match(/(\S+\.(?:png|jpe?g|svg))/i);
+  if (!m) return null;
+  let href = m[1];
+  // A path into the report's own folder resolves relative to the report —
+  // also for a copy under history/<stamp>/, whose findings point at the copy.
+  if (REPORT_DIR && href.indexOf(REPORT_DIR + "/") === 0) return href.substring(REPORT_DIR.length + 1);
+  // The HTML report is generated alongside the PNGs in exports/, so paths
+  // written as "exports/foo.png" (per the schema's repo-root convention)
+  // need their leading "exports/" segment stripped to resolve correctly
+  // against the report's own location.
+  if (href.indexOf("exports/") === 0) {
+    // ...and an export folder ("exports/<design>/foo.png") resolves the same
+    // way, since the report is written into that folder.
+    const parts = href.substring("exports/".length).split("/");
+    if (parts.length > 1 && parts[0] !== "preview" && parts[0] !== "history") parts.shift();
+    href = parts.join("/");
+  }
+  return href;
+}
+
+function renderImageThumb(href, alt) {
+  return `<a href="${esc(href)}" target="_blank"><img src="${esc(href)}" class="evidence-thumb" loading="lazy" alt="${esc(alt || href)}"></a>`;
+}
+
+function renderSourceCell(s) {
+  const href = imageHrefFromSource(s);
+  if (!href) return esc(s || "");
+  return `${renderImageThumb(href, s)}<div class="source">${esc(s)}</div>`;
+}
+
+function buildEvidenceHtml(evidence) {
+  if (!evidence || !evidence.length) return "";
+  const paramRows = evidence.filter(e => e.label && (e.datasheet || e.design || e.margin || e.verdict));
+  const noteRows = evidence.filter(e => !(e.label && (e.datasheet || e.design || e.margin || e.verdict)));
+
+  let html = "";
+  if (paramRows.length) {
+    html += '<table class="evidence-table"><thead><tr><th>Parameter</th><th>Datasheet / spec</th><th>Design</th><th>Margin</th><th>Verdict</th><th>Source</th></tr></thead><tbody>';
+    paramRows.forEach(r => {
+      const verdictKey = (r.verdict || "").replace("/", "");
+      const verdictHtml = r.verdict ? `<span class="verdict verdict-${verdictKey}">${esc(r.verdict)}</span>` : "";
+      const labelCell = esc(r.label) + (r.note ? `<br><span class="source">${esc(r.note)}</span>` : "");
+      html += `<tr><td>${labelCell}</td><td>${esc(r.datasheet || "")}</td><td>${esc(r.design || "")}</td><td>${esc(r.margin || "")}</td><td>${verdictHtml}</td><td class="source">${renderSourceCell(r.source)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+  }
+  if (noteRows.length) {
+    html += '<ul class="evidence-notes">';
+    noteRows.forEach(r => {
+      const txt = r.note || r.label || "";
+      const srcStr = r.source || "";
+      const href = imageHrefFromSource(srcStr);
+      const thumbHtml = href ? renderImageThumb(href, srcStr) : "";
+      html += `<li>${esc(txt)} <span class="source">[${esc(srcStr)}]</span>${thumbHtml}</li>`;
+    });
+    html += '</ul>';
+  }
+  return html;
+}
+
+function paragraphs(text) {
+  // Blank-line-separated paragraphs, one step each (issue #44); a single
+  // newline is a line break.
+  return String(text).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+    .map(p => `<p class="para">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+}
+
+function buildDetails(item) {
+  let details = "";
+  if (item.scope) details += `<dt>Scope</dt><dd>${esc(item.scope)}</dd>`;
+  if (item.description) details += `<dt>Description</dt><dd>${paragraphs(item.description)}</dd>`;
+  const evHtml = buildEvidenceHtml(item.evidence);
+  if (evHtml) details += `<dt>Evidence</dt><dd>${evHtml}</dd>`;
+  if (item.component_id && item.component_id.length) details += `<dt>Components</dt><dd>${item.component_id.map(esc).join(", ")}</dd>`;
+  if (item.net_id && item.net_id.length) details += `<dt>Nets</dt><dd>${item.net_id.map(esc).join(", ")}</dd>`;
+  if (item.recommended_actions && item.recommended_actions.length) details += `<dt>Recommended Actions</dt><dd><ul>${item.recommended_actions.map(a => "<li>" + esc(a) + "</li>").join("")}</ul></dd>`;
+  if (item.kb_references && item.kb_references.length) details += `<dt>KB References</dt><dd>${item.kb_references.map(esc).join(", ")}</dd>`;
+  return details;
+}
+
+function scopeTag(item) {
+  // Schematic or board fix, visible without opening the card (issue #41).
+  return ["Schematic", "Board"].includes(item.scope)
+    ? `<span class="scope-tag scope-${item.scope}">${item.scope}</span>` : "";
+}
+
+function buildIssueCard(issue, key, status) {
+  const details = buildDetails(issue);
+  const hasDetails = details.length > 0;
+  return `<div class="card-header">
+    <span class="badge ${issue.severity}">${esc(issue.severity || "")}</span>
+    <span class="rule-id">${esc(ruleIdStr(issue.rule_id))}</span>
+    <span class="domain-tag">${esc(issue.domain || "")}</span>
+    ${scopeTag(issue)}
+    <div class="actions">
+      <button data-status="Open" class="${status === 'Open' ? 'active-Open' : ''}">Open</button>
+      <button data-status="Accept" class="${status === 'Accept' ? 'active-Accept' : ''}">Accept</button>
+      <button data-status="Ignore" class="${status === 'Ignore' ? 'active-Ignore' : ''}">Ignore</button>
+    </div>
+  </div>
+  <div class="card-summary">${esc(issue.summary || "")}</div>
+  ${hasDetails ? '<button class="toggle-details">Show details</button>' : ''}
+  <dl class="card-details">${details}</dl>`;
+}
+
+function buildStaticCard(item, kind) {
+  const details = buildDetails(item);
+  const hasDetails = details.length > 0;
+  const badgeLabel = kind === "verified" ? "Verified" : "Cross";
+  return `<div class="card-header">
+    <span class="badge ${badgeLabel}">${badgeLabel}</span>
+    <span class="rule-id">${esc(ruleIdStr(item.rule_id))}</span>
+    <span class="domain-tag">${esc(item.domain || "")}</span>
+  </div>
+  <div class="card-summary">${esc(item.summary || "")}</div>
+  ${hasDetails ? '<button class="toggle-details">Show details</button>' : ''}
+  <dl class="card-details">${details}</dl>`;
+}
+
+function esc(s) { if (s === undefined || s === null) return ""; const d = document.createElement("div"); d.textContent = String(s); return d.innerHTML; }
+
+function exportSummary() {
+  let lines = [`ThomsonLint Review Summary — ${FINDINGS_DATA.project_name}`, `Date: ${FINDINGS_DATA.export_date || FINDINGS_DATA.review_date || "N/A"}`, ""];
+  SEVERITY_ORDER.forEach(sev => {
+    const items = ISSUES.map((issue, idx) => ({issue, key: findingKey(issue, idx)})).filter(x => x.issue.severity === sev);
+    if (!items.length) return;
+    lines.push(`## ${sev}`);
+    items.forEach(({issue, key}) => {
+      const st = getStatus(key);
+      lines.push(`[${st}] ${ruleIdStr(issue.rule_id)}: ${issue.summary}`);
+    });
+    lines.push("");
+  });
+  if (VERIFIED.length) {
+    lines.push("## Verified checks");
+    VERIFIED.forEach(v => lines.push(`- ${ruleIdStr(v.rule_id) || "(no rule)"}: ${v.summary}`));
+    lines.push("");
+  }
+  if (CROSS.length) {
+    lines.push("## Cross checks");
+    CROSS.forEach(c => lines.push(`- ${ruleIdStr(c.rule_id) || "(no rule)"}: ${c.summary}`));
+    lines.push("");
+  }
+  const failed = () => alert("Failed to copy to clipboard.");
+  if (!navigator.clipboard) { failed(); return; }
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Summary copied to clipboard."), failed);
+}
+
+function exportFile() {
+  // The page as it was generated, with the statuses in its EMBEDDED line.
+  // "<" is escaped so nothing in a status can close the script element.
+  const stamp = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  const data = JSON.stringify({exported_at: stamp, statuses: statuses})
+    .replace(/</g, "\\u003c");
+  const html = PRISTINE_HTML.replace(/^const EMBEDDED = .*;$/m, () => "const EMBEDDED = " + data + ";");
+  const name = FINDINGS_DATA.project_name.replace(/[^A-Za-z0-9._-]+/g, "_")
+    + "-review-shared-" + stamp.slice(0, 16).replace(/[-:]/g, "").replace("T", "-") + ".html";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type: "text/html"}));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+init();
+</script></body></html>

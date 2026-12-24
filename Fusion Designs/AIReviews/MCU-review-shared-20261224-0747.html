@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThomsonLint Review — MCU</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f5f6f8; color: #1a1a1a; line-height: 1.5; }
+.container { max-width: 1040px; margin: 0 auto; padding: 16px; }
+header { background: #fff; border-bottom: 3px solid #2563eb; padding: 20px 24px; margin-bottom: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+header h1 { font-size: 1.4rem; color: #1e293b; }
+header .meta { font-size: .85rem; color: #64748b; margin-top: 4px; }
+.stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.stat { padding: 6px 14px; border-radius: 6px; font-size: .85rem; font-weight: 600; background: #f1f5f9; }
+.stat.critical { background: #fef2f2; color: #991b1b; }
+.stat.major { background: #fff7ed; color: #9a3412; }
+.stat.minor { background: #fefce8; color: #854d0e; }
+.stat.advisory { background: #eff6ff; color: #1e40af; }
+.stat.verified { background: #ecfdf5; color: #065f46; }
+.stat.cross { background: #f5f3ff; color: #5b21b6; }
+.toolbar { background: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.toolbar label { font-size: .8rem; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .03em; }
+.toolbar select { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: .85rem; background: #fff; }
+.toolbar-right { margin-left: auto; display: flex; gap: 8px; }
+.btn-sm { padding: 5px 12px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font-size: .8rem; cursor: pointer; font-weight: 500; }
+.btn-sm:hover { background: #f1f5f9; }
+.section { margin-top: 28px; }
+.section-header { font-size: 1.1rem; padding: 10px 0; border-bottom: 2px solid #cbd5e1; margin-bottom: 12px; color: #1e293b; }
+.section-intro { font-size: .85rem; color: #64748b; margin-bottom: 8px; }
+.severity-group { margin-bottom: 20px; }
+.severity-group h2 { font-size: 1rem; padding: 8px 0; border-bottom: 2px solid #e2e8f0; margin-bottom: 8px; color: #334155; }
+.card { background: #fff; border-radius: 8px; padding: 14px 18px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-left: 4px solid #94a3b8; }
+.card.severity-Critical { border-left-color: #dc2626; }
+.card.severity-Major { border-left-color: #ea580c; }
+.card.severity-Minor { border-left-color: #ca8a04; }
+.card.severity-Advisory { border-left-color: #2563eb; }
+.card.kind-verified { border-left-color: #10b981; }
+.card.kind-cross { border-left-color: #7c3aed; }
+.card.status-Accept { opacity: .55; }
+.card.status-Ignore { opacity: .35; }
+.card-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+.badge.Critical { background: #dc2626; }
+.badge.Major { background: #ea580c; }
+.badge.Minor { background: #ca8a04; }
+.badge.Advisory { background: #2563eb; }
+.badge.Informational { background: #64748b; }
+.badge.Verified { background: #10b981; }
+.badge.Cross { background: #7c3aed; }
+.rule-id { font-family: monospace; font-size: .82rem; color: #475569; }
+.domain-tag { font-size: .72rem; background: #e2e8f0; color: #475569; padding: 1px 7px; border-radius: 3px; }
+.scope-tag { font-size: .72rem; font-weight: 600; padding: 1px 7px; border-radius: 3px; }
+.scope-Schematic { background: #ede9fe; color: #5b21b6; }
+.scope-Board { background: #dcfce7; color: #166534; }
+.card-summary { margin-top: 6px; font-size: .92rem; }
+.card-details { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: .85rem; color: #475569; display: none; }
+.card-details.open { display: block; }
+.card-details dt { font-weight: 600; margin-top: 10px; color: #334155; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+.card-details dd { margin-left: 0; margin-top: 4px; }
+.card-details dd p.para { margin: 0 0 8px; }
+.card-details dd p.para:last-child { margin-bottom: 0; }
+.card-details dd p { margin-bottom: 4px; }
+.card-details ul { margin-left: 24px; margin-top: 4px; }
+.evidence-table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: .82rem; background: #fafbfc; border: 1px solid #e2e8f0; border-radius: 4px; overflow: hidden; }
+.evidence-table th { background: #f1f5f9; text-align: left; padding: 5px 10px; font-weight: 600; color: #334155; font-size: .76rem; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid #e2e8f0; }
+.evidence-table td { padding: 5px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.evidence-table tr:last-child td { border-bottom: none; }
+.evidence-table .verdict { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: .72rem; font-weight: 600; text-transform: uppercase; }
+.evidence-table .verdict-ok { background: #dcfce7; color: #166534; }
+.evidence-table .verdict-marginal { background: #fef3c7; color: #92400e; }
+.evidence-table .verdict-fail { background: #fee2e2; color: #991b1b; }
+.evidence-table .verdict-unverified { background: #e0e7ff; color: #3730a3; }
+.evidence-table .verdict-na { background: #f1f5f9; color: #64748b; }
+.evidence-table .source { color: #64748b; font-size: .78rem; font-family: monospace; }
+.evidence-notes { margin-top: 6px; }
+.evidence-notes li { margin-left: 18px; font-size: .82rem; }
+.evidence-notes .source { color: #64748b; font-size: .76rem; font-family: monospace; }
+.evidence-thumb { max-width: 200px; max-height: 160px; display: block; margin: 4px 0; border: 1px solid #cbd5e1; border-radius: 3px; cursor: zoom-in; }
+.source-docs .evidence-thumb { max-width: 80px; max-height: 60px; display: inline-block; margin: 2px 6px -4px 0; vertical-align: middle; }
+.toggle-details { background: none; border: none; color: #2563eb; cursor: pointer; font-size: .8rem; margin-top: 4px; padding: 0; }
+.toggle-details:hover { text-decoration: underline; }
+.actions { display: flex; gap: 4px; margin-left: auto; }
+.actions button { padding: 3px 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font-size: .78rem; cursor: pointer; font-weight: 500; }
+.actions button:hover { background: #f1f5f9; }
+.actions button.active-Open { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+.actions button.active-Accept { background: #dcfce7; border-color: #86efac; color: #166534; }
+.actions button.active-Ignore { background: #f1f5f9; border-color: #94a3b8; color: #64748b; }
+.storage-note { color: #9a3412; font-size: .85rem; font-weight: 600; margin-bottom: 8px; }
+.empty { text-align: center; padding: 40px; color: #94a3b8; font-size: .95rem; }
+.summary-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: .85rem; }
+.summary-table th { background: #f1f5f9; text-align: left; padding: 8px 12px; font-weight: 600; color: #334155; border-bottom: 2px solid #e2e8f0; }
+.summary-table td { padding: 6px 12px; border-bottom: 1px solid #e2e8f0; }
+.summary-table tr:last-child td { border-bottom: none; }
+.summary-table .sev-badge { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+.summary-table .sev-badge.Critical { background: #dc2626; }
+.summary-table .sev-badge.Major { background: #ea580c; }
+.summary-table .sev-badge.Minor { background: #ca8a04; }
+.summary-table .sev-badge.Advisory { background: #2563eb; }
+.summary-table .mono { font-family: monospace; font-size: .82rem; color: #475569; }
+.source-docs { background: #fff; padding: 10px 16px; border-radius: 8px; margin-bottom: 16px; font-size: .82rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.source-docs h3 { font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: #64748b; margin-bottom: 6px; }
+.source-docs ul { list-style: none; }
+.source-docs li { padding: 2px 0; font-family: monospace; color: #334155; }
+.source-docs .kind { display: inline-block; min-width: 100px; color: #64748b; font-size: .75rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>ThomsonLint Review — <span id="projectName"></span></h1>
+    <div class="meta">Review date: <span id="reviewDate"></span></div>
+    <div class="meta" id="designVersion"></div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div id="sourceDocs"></div>
+  <div id="summaryTable"></div>
+  <div class="toolbar">
+    <label>Domain</label>
+    <select id="filterDomain"><option value="">All</option></select>
+    <label>Severity</label>
+    <select id="filterSeverity"><option value="">All</option></select>
+    <label>Status</label>
+    <select id="filterStatus"><option value="">All</option><option>Open</option><option>Accept</option><option>Ignore</option></select>
+    <div class="toolbar-right">
+      <button class="btn-sm" id="btnReset">Reset All</button>
+      <button class="btn-sm" id="btnExport">Export Summary</button>
+      <button class="btn-sm" id="btnExportFile" title="Save a copy of this report with the current Open/Accept/Ignore statuses built in, to share">Export File</button>
+    </div>
+  </div>
+  <div id="storageNote" class="storage-note"></div>
+  <div id="findings"></div>
+  <div id="verifiedSection"></div>
+  <div id="crossSection"></div>
+</div>
+<script>
+const EMBEDDED = {"exported_at":"2026-12-24T07:47:19Z","statuses":{"SCH_IC_001~qdklr":"Accept","SCH_IC_001, PWR_DECPL_001~em4t07":"Accept","SCH_IC_001~1a0u7hk":"Accept","SCH_NET_003~15nuf1j":"Accept","SCH_FLOAT_001~t9mf5x":"Accept","PWR_DECPL_001~jo76fb":"Accept","PROD_ENV_001~ay3sfu":"Accept","SCH_XTAL_001~yr434z":"Accept","SCH_IC_001, PWR_DECPL_001~v4kprq":"Accept","PWR_DECPL_001~5s0f4w":"Accept","SCH_NET_002~1lrlhyt":"Accept","AN_ADC_003~1j54m93":"Accept","SCH_UART_001~11ceoej":"Accept","MS_I2C_001~1aldfhu":"Accept","EMC_ESD_001, AN_ADC_001~dkf9us":"Accept","SCH_IC_001~ugsmcf":"Accept","COMP_IND_002, SCH_IC_001~ij6kij":"Accept","PWR_DECPL_001~10ohwma":"Accept","EMC_GND_001, EMC_PATH_001~1xnm3lk":"Accept","SCH_XTAL_001, SCH_IC_001~ybwd80":"Accept","EMC_ESD_001~1oacr26":"Accept","SCH_NET_002~17n9aie":"Ignore","DFM_BOM_001~17ox5tt":"Accept","SCH_NET_003~1lsb93k":"Accept","PROD_ENV_001~ojkpjl":"Ignore","DFM_BOM_001~s3lfzu":"Ignore","SCH_STRAP_001~kyop0e":"Accept","SCH_STRAP_001, SCH_SYMBOL_001~1tjfnz8":"Ignore","DFM_LIB_001~k1cw31":"Accept","DFM_BOM_001~4juvmr":"Accept","DFM_BOM_001~54f2ya":"Accept","MS_RST_001~15hpccw":"Accept","SCH_VAL_001~v1fb6j":"Accept","PWR_BUCK_001~n7gja5":"Accept","DFM_BOM_001~1fpmphy":"Accept","HS_XTAL_001~mjuuh6":"Accept","DFT_TP_001~14xwqzr":"Accept","SCH_FLOAT_001, SCH_XTAL_001~804iuy":"Accept","DFT_TP_001~72zhuw":"Accept","SCH_LVL_001~87gqqa":"Accept","MX_PWR_001, SCH_IC_001~1tmexcv":"Accept","SCH_FLOAT_001~vb378":"Accept","SCH_NET_003~z47wtt":"Accept","SCH_IC_001, HS_SER_001~17u4jw3":"Accept","MX_PWR_001, AN_ADC_001, SCH_IC_001~1sfvzet":"Accept","DFM_BOM_001, SCH_VAL_001~hth4tp":"Accept","AN_ADC_001, SCH_NET_001~1y8yfwm":"Accept","PWR_DECPL_002, SCH_IC_001~11ahyn4":"Accept","PROD_ENV_001, DFM_BOM_001~bju0m3":"Accept","PWR_DECPL_001, AN_ADC_003, SCH_NET_001~26m4oe":"Accept","HS_SER_001, SCH_IC_001~1kai4uy":"Ignore","AN_ADC_001, MX_PWR_001, SCH_IC_001~6kq12r":"Accept","AN_ADC_001, MX_PWR_001~1rda874":"Ignore","SCH_VAL_001~jcysdl":"Accept","DFM_BOM_001, SCH_VAL_001~10bt8nq":"Ignore","AN_ADC_001, MX_PWR_001~1d0ly68":"Ignore","SCH_VAL_001~w3styx":"Accept","SCH_VAL_001, AN_ADC_003~6z3ep1":"Accept"}};
+// Issue #31: "Export File" saves this page with the statuses written into the
+// line above. The copy is taken now, before anything is rendered into the page.
+const PRISTINE_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const FINDINGS_DATA = {"project_name": "MCU", "review_date": "2026-12-23", "review_scope": "schematic", "export_date": "12/23/2026 11:20 PM", "source_documents": [{"path": "exports/MCU/MCU-thomson-export-sch.json", "kind": "schematic_export", "label": "MCU schematic export (schematic version 81, 12/23/2026 11:20 PM)"}, {"path": "exports/MCU/MCU-thomson-export-erc.json", "kind": "schematic_export", "label": "MCU ERC results"}, {"path": "exports/MCU/MCU-img-sch-p1.png", "kind": "image", "label": "Schematic sheet 1"}, {"path": "exports/MCU/MCU-img-sch-p2.png", "kind": "image", "label": "Schematic sheet 2"}, {"path": "exports/Power/Power-thomson-export-sch.json", "kind": "other", "label": "Power design schematic export (source of ADC_VREF, +3V3 and +5V, 12/23/2026 9:21 PM)"}, {"path": "exports/_shared/datasheets/MCU - RP2354B - QFN-80 - NA.pdf", "kind": "datasheet", "label": "RP2350 datasheet"}, {"path": "exports/_shared/datasheets/MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf", "kind": "datasheet", "label": "Hardware design with RP2350"}, {"path": "exports/_shared/datasheets/Voltage-Ref - LM4040AIM3-3.0 - SOT-23 - NA.pdf", "kind": "datasheet", "label": "LM4040 (Power design's ADC_VREF reference)"}, {"path": "exports/_shared/datasheets/LED - 587-1024-147F - 2020 - NA.pdf", "kind": "datasheet", "label": "587-1024-147F addressable LED"}, {"path": "exports/_shared/datasheets/TVS - AQ7538-08UTG - uDFN3810-9 - C3706254.pdf", "kind": "datasheet", "label": "AQ7538-08UTG ESD array"}, {"path": "exports/_shared/datasheets/Crystal - ABM8-272-T3 - ABM8 - C20625731.pdf", "kind": "datasheet", "label": "ABM8-272-T3 crystal"}, {"path": "exports/_shared/datasheets/Inductor 3.3uH - AOTA-B201610S3R3-101-T - 0806 - C42411119.pdf", "kind": "datasheet", "label": "AOTA-B201610S3R3-101-T inductor"}, {"path": "exports/_shared/datasheets/Capacitor - CGA4J1X7S1E106K125AC - 0805 - C2181350.pdf", "kind": "datasheet", "label": "TDK CGA catalog (C14; also covers C17, C18)"}, {"path": "exports/_shared/datasheets/Capacitor - CGA4J1X7R1H475K125AC - 0805 - C2182133.pdf", "kind": "datasheet", "label": "CGA4J1X7R1H475K125AC 4.7 µF"}, {"path": "exports/_shared/datasheets/Capacitor - CGA2B3X5R1H104K050BB - 0402 - C2168987.pdf", "kind": "datasheet", "label": "CGA2B3X5R1H104K050BB 100 nF"}, {"path": "exports/_shared/datasheets/Capacitor - CGA2B3X5R1H103K050BB - 0402 - C3901680.pdf", "kind": "datasheet", "label": "CGA2B3X5R1H103K050BB 10 nF"}, {"path": "exports/_shared/datasheets/Resistor - AC0402FR-7W330RL - 0402 - NA.pdf", "kind": "datasheet", "label": "Yageo AC0402 series resistors"}, {"path": "exports/_shared/datasheets/Switch - DTSM-25R-V-T_R - SMD - C4364283.pdf", "kind": "datasheet", "label": "DTSM-2 series tactile switch"}], "issues": [{"domain": "DFM", "severity": "Minor", "scope": "Schematic", "rule_id": ["DFM_BOM_001", "SCH_VAL_001"], "component_id": ["S2"], "net_id": ["MCU_RESET", "RUN"], "summary": "S2's part number is not in the DTSM ordering code.", "description": "S2 is the reset button: it pulls RUN to ground through R7. S1, the boot button, is the same 12 × 12 mm DTSM-2 switch with a red stem.\n\nS2's part number is DTSM-25Y-V-T/R (device DTSM-2YELLOW). The DTSM datasheet's 12 × 12 ordering code offers only N, R or S stems; Y (yellow) appears only in the 6 × 6 code. S2 also has no LCSC number, where S1 has one. Its Mouser number, 113-DTSM25YVTR, suggests a distributor may list it, so the part may exist outside the datasheet.\n\nIf it does not, an order for DTSM-25Y-V-T/R will be rejected or substituted and hold up assembly.", "evidence": [{"label": "S2 part number", "datasheet": "12×12 ordering code: stem N, R or S only; Y only in the 6×6 code", "design": "DTSM-25Y-V-T/R, device DTSM-2YELLOW, LCSC_PART_NUMBER empty", "verdict": "fail", "source": "Switch - DTSM-25R-V-T_R - SMD - C4364283.pdf p.3, p.4"}, {"label": "S1 part number", "datasheet": "DTSM-25R: 12×12, red stem", "design": "DTSM-25R-V-T/R, LCSC C4364283", "verdict": "ok", "source": "Switch - DTSM-25R-V-T_R - SMD - C4364283.pdf p.2, p.4"}, {"note": "S2 attributes: MANUFACTURER_PART_NUMBER DTSM-25Y-V-T/R, MOUSER_PART_NUMBER 113-DTSM25YVTR, LCSC_PART_NUMBER empty. The Mouser page could not be fetched in this run (timeout).", "source": "MCU-thomson-export-sch.json components S2"}, {"note": "S2 drawn in the Reset switch box, labelled DTSM-25Y-V-T/R.", "source": "MCU-img-sch-p1.png — Reset switch box, bottom left"}], "recommended_actions": ["Confirm with Diptronics or Mouser that DTSM-25Y-V-T/R is an orderable 12 × 12 part; if it is not, choose an orderable stem (e.g. DTSM-25S-V-T/R or DTSM-25N-V-T/R) and update the MPN attribute and the library device, and add its LCSC number."]}, {"domain": "Analog", "severity": "Advisory", "scope": "Schematic", "rule_id": ["AN_ADC_001", "MX_PWR_001"], "component_id": ["U1", "R41", "R49", "R50", "R51", "R52", "R53", "R54"], "net_id": ["GPIO41_ADC1", "GPIO42_ADC2", "GPIO43_ADC3", "GPIO44_ADC4", "GPIO45_ADC5", "GPIO46_ADC6", "GPIO47_ADC7", "ACTUATOR-CTRL/BRUSH"], "summary": "The ADC inputs' maximum voltage is not stated.", "description": "GPIO40–GPIO47 are the RP2354B's ADC inputs. They come in on JP3.7 and JP4.8–JP4.14 from other designs, which run on 3.3 V.\n\nThe ADC's full scale is ADC_AVDD, about 3.0 V here (sheet-2 note: ADC_VREF 3.0 V from the LM4040). Nothing on the sheets says how high the signals on these pins can go. A 3.3 V signal is 0.3 V above full scale, and whether the pins tolerate a voltage above ADC_AVDD could not be read from the RP2350 datasheet in this run.\n\nA source that can reach 3.3 V would read full scale over the top 9 % of its range, and may push current into the ADC pin.", "evidence": [{"label": "ADC full scale vs a 3.3 V input", "design": "full scale ≈ 3.0 V; 3.3 − 3.0 = 0.3 V above full scale; 0.3 / 3.3 = 9 % of the range lost; 12-bit LSB = 3.0 V / 4096 = 0.732 mV", "verdict": "marginal", "source": "MCU-thomson-export-sch.json notes[] sheet 2; nets GPIO41_ADC1–GPIO47_ADC7"}, {"label": "ADC pin voltage above ADC_AVDD", "datasheet": "not available (PDF on disk; no PDF reader in this run)", "design": "inputs from 3.3 V designs", "verdict": "unverified", "source": "MCU - RP2354B - QFN-80 - NA.pdf"}, {"note": "ADC header nets: JP4.8–JP4.14 = GPIO41_ADC1…GPIO47_ADC7, each through D4/D5 and R41–R54 to MCU_PIN52–58 with C44–C51; JP3.7 = ACTUATOR-CTRL/BRUSH straight to U1.GPIO40_ADC0.", "source": "MCU-thomson-export-sch.json nets"}, {"note": "Power note at the bottom right of sheet 2: ADC_VREF 3.0 V; operating range 1.62–3.63 V; degraded below 2.97 V. No note gives the input range of the ADC signals.", "source": "MCU-img-sch-p2.png — bottom right note"}], "recommended_actions": ["Add a sheet note by the RC Filter box giving each ADC input's maximum voltage, e.g. `ADC inputs: 0–3.0 V max`.", "Where a source can exceed 3.0 V, scale it with a divider in the sending design."]}], "verified_checks": [{"domain": "Documentation", "rule_id": ["SCH_VAL_001", "AN_ADC_003"], "component_id": ["R2", "C19"], "net_id": ["ADC_VREF", "ADC_AVDD"], "summary": "R2's departure from the Power note is now explained on the sheet.", "evidence": [{"label": "Power design note", "datasheet": "100 Ω + 100 nF at the destination ADC Vref pin", "design": "R2 47.5 Ω + C19 100 nF", "verdict": "ok", "source": "exports/Power/Power-thomson-export-sch.json notes[]"}, {"note": "New note beside R2: \"Set to 47.5Ω (instead of the 100Ω the \"Power\" design calls for), to give more headroom above 2.97V at ADC_AVDD.\"", "source": "MCU-thomson-export-sch.json notes[] sheet 1"}, {"label": "Filter corner with R2 = 47.5 Ω", "design": "fc = 1 / (2π × R2 × C19); 2π × 47.5 = 298.5; 298.5 × 100e-9 = 2.985e-5; 1 / 2.985e-5 = 33.5 kHz", "verdict": "ok", "source": "MCU-thomson-export-sch.json components R2, C19"}, {"note": "Note drawn above R2, next to the ADC_VREF label.", "source": "MCU-img-sch-p1.png — top right, above R2"}]}, {"domain": "Analog", "rule_id": ["AN_ADC_001", "MX_PWR_001"], "component_id": ["R2", "C19", "U1"], "net_id": ["ADC_VREF", "ADC_AVDD"], "summary": "ADC_AVDD stays above 2.97 V up to about 216 µA of load.", "evidence": [{"label": "ADC_AVDD feed path", "design": "Power: +3V3 → R22 200 Ω → IC7 LM4040AEM3-3.0+T cathode → R26 49.9 Ω → ADC_VREF (C40 10 nF); MCU: JP4.20 → ADC_VREF → R2 47.5 Ω → ADC_AVDD = U1.ADC_AVDD (pin 59), C19.1", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets ADC_VREF, ADC_AVDD; exports/Power/Power-thomson-export-sch.json components R22, R26, IC7, C40"}, {"label": "LM4040A-3.0 breakdown voltage", "datasheet": "2.997 V min at 25 °C (A grade, 0.1 %); tempco ±100 ppm/°C max", "design": "worst case over 0…+45 °C: 20 °C × 100 ppm/°C = 0.2 %; 3.0 V × 0.002 = 6 mV; 2.997 − 0.006 = 2.991 V", "verdict": "ok", "source": "Voltage-Ref - LM4040AIM3-3.0 - SOT-23 - NA.pdf p.4"}, {"note": "The Power design places LM4040AEM3-3.0+T; the TI LM4040 sheet on disk covers the same A grade 3.0 V figures, read as the family datasheet.", "source": "Voltage-Ref - LM4040AIM3-3.0 - SOT-23 - NA.pdf"}, {"label": "Current that drops ADC_AVDD to 2.97 V", "design": "headroom = 2.991 − 2.970 = 0.021 V; series R = 49.9 + 47.5 = 97.4 Ω; I = 0.021 / 97.4 = 216 µA", "verdict": "ok", "source": "MCU-thomson-export-sch.json components R2, notes[] sheet 2; exports/Power/Power-thomson-export-sch.json components R26"}, {"label": "RP2350 ADC_AVDD supply current", "datasheet": "not available (PDF on disk; no PDF reader in this run)", "design": "must stay below ~216 µA for ADC_AVDD ≥ 2.97 V", "verdict": "unverified", "source": "MCU - RP2354B - QFN-80 - NA.pdf"}, {"label": "LM4040 bias with the ADC load", "datasheet": "IRMIN 67 µA max", "design": "(3.3 − 3.0) / 200 Ω = 1.5 mA from R22; 1.5 − 0.216 = 1.28 mA left for the shunt; 1.28 / 0.067 = 19×", "verdict": "ok", "source": "Voltage-Ref - LM4040AIM3-3.0 - SOT-23 - NA.pdf p.4; exports/Power/Power-thomson-export-sch.json components R22"}, {"label": "R2 rating", "datasheet": "AC0402FR-07 series: 1/16 W, 50 V", "design": "P = (216 µA)² × 47.5 Ω = 2.2 µW", "verdict": "ok", "source": "Resistor - AC0402FR-7W330RL - 0402 - NA.pdf p.5"}, {"note": "Sheet-2 note: \"ADC_VREF voltage: 3.0V … ADC performance is degraded below 2.97V.\"", "source": "MCU-img-sch-p2.png — note at bottom right"}]}, {"domain": "Digital", "rule_id": ["SCH_LVL_001", "SCH_SYMBOL_001", "SCH_VAL_001"], "component_id": ["LED1", "R4", "C4"], "net_id": ["BUILTIN", "N$12", "+5V-REGULATED"], "summary": "LED1's data threshold is below the 3.3 V drive; its note now matches.", "evidence": [{"label": "DIN input-high threshold over the +5V range", "datasheet": "VIH min = VDD × 0.45 + 0.5", "design": "5.008 × 0.45 = 2.254; 2.254 + 0.5 = 2.75 V; 5.234 × 0.45 = 2.355; 2.355 + 0.5 = 2.86 V; 3.3 − 2.86 = 0.44 V margin", "verdict": "ok", "source": "LED - 587-1024-147F - 2020 - NA.pdf p.3"}, {"label": "Note vs the Power design's +5V range", "datasheet": "Power note: 5.008–5.234 V", "design": "LED note: \"Between 5.008V to 5.234V => 2.75-2.86V\"", "verdict": "ok", "source": "MCU-thomson-export-sch.json notes[] sheet 1; exports/Power/Power-thomson-export-sch.json notes[]"}, {"label": "Drop across R4", "datasheet": "DIN pull-down 500 kΩ typ", "design": "I = 3.3 V / 500 kΩ = 6.6 µA; 6.6 µA × 330 Ω = 2.2 mV", "verdict": "ok", "source": "LED - 587-1024-147F - 2020 - NA.pdf p.3"}, {"label": "VDD range", "datasheet": "3.3–5.5 V operating; −40 to +85 °C", "design": "5.008–5.234 V; ambient 0…+45 °C", "verdict": "ok", "source": "LED - 587-1024-147F - 2020 - NA.pdf p.2, p.3"}, {"label": "Pinout", "datasheet": "1 DOUT, 2 VDD, 3 DIN, 4 GND", "design": "DOUT pin 1 (no-connect mark), VDD pin 2 on +5V-REGULATED with C4 100 nF, DIN pin 3 on N$12 (R4 330 Ω from GPIO25), GND pin 4 on PGND", "verdict": "ok", "source": "LED - 587-1024-147F - 2020 - NA.pdf p.1"}, {"label": "R4 part", "datasheet": "AC0402 7W series: 1/8 W, ±1 %", "design": "AC0402FR-7W330RL, µA current", "verdict": "ok", "source": "Resistor - AC0402FR-7W330RL - 0402 - NA.pdf p.2, p.5"}, {"label": "RP2350 VOH at IOVDD 3.3 V", "datasheet": "not available (PDF on disk; no PDF reader in this run)", "design": "≈3.3 V at a few µA load", "verdict": "unverified", "source": "MCU - RP2354B - QFN-80 - NA.pdf"}, {"note": "LED1, R4 and C4 at the right edge of sheet 1 with the threshold note.", "source": "MCU-img-sch-p1.png — LED1 at right edge"}]}, {"domain": "HighSpeed", "rule_id": ["HS_SER_001", "SCH_IC_001"], "component_id": ["R1", "R15", "U1"], "net_id": ["USB_DP", "USB_DN", "N$5", "N$6"], "summary": "USB has one 27 Ω resistor per line, at the chip.", "evidence": [{"label": "USB_DP path", "design": "JP1.4 → USB_DP → R15 27 Ω → N$5 → U1.USB_DP (pin 67)", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets USB_DP, N$5"}, {"label": "USB_DM path", "design": "JP1.3 → USB_DN → R1 27 Ω → N$6 → U1.USB_DM (pin 66)", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets USB_DN, N$6"}, {"label": "Series termination", "datasheet": "27 Ω on each line, close to the chip", "design": "27 Ω here only", "verdict": "ok", "source": "MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf p.16"}, {"label": "Power design side", "design": "USB_DP / USB_DN pass through the Power design's ESD array to its connector; no series resistors there", "verdict": "ok", "source": "exports/Power/Power-thomson-export-sch.json nets USB_DP, USB_DN"}, {"note": "R15 and R1 in series with USB_DP / USB_DN at the left of sheet 1.", "source": "MCU-img-sch-p1.png — left edge"}]}, {"domain": "Power", "rule_id": ["PWR_DECPL_001", "PWR_DECPL_002"], "component_id": ["C1", "C2", "C3", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C14", "C19", "C20", "C21"], "net_id": ["+1V1", "+3V3-REGULATED", "ADC_AVDD"], "summary": "Every RP2354B supply pin has its own 100 nF capacitor, plus 10 µF bulk.", "evidence": [{"label": "DVDD pins vs 100 nF caps", "datasheet": "100 nF per power pin", "design": "DVDD1/2/3 (pins 10, 32, 51) ↔ C1, C2, C3 on +1V1 (sheet note \"One 100nF per DVDDx pin\")", "verdict": "ok", "source": "MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf p.9"}, {"label": "IOVDD1–8, QSPI_IOVDD, USB_OTP_VDD vs 100 nF caps", "datasheet": "100 nF per power pin", "design": "10 pins (5, 15, 24, 29, 41, 50, 76, 60, 69, 68) ↔ 10 caps C5–C12, C20, C21 on +3V3-REGULATED", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets +3V3-REGULATED, components U1 pin_map, notes[] sheet 1"}, {"label": "ADC_AVDD", "datasheet": "100 nF at ADC_AVDD", "design": "C19 100 nF on ADC_AVDD (pin 59)", "verdict": "ok", "source": "MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf p.9"}, {"label": "Total +3V3-REGULATED capacitance", "datasheet": "reference: 4.7 µF (VREG_VIN) + 10 µF bulk + 100 nF per pin", "design": "C16 4.7 µF + C14 10 µF + 10 × 0.1 µF = 4.7 + 10 + 1.0 = 15.7 µF", "verdict": "ok", "source": "MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf p.6, p.21, p.23"}, {"label": "C14 part", "datasheet": "CGA4J1X7S1E106K125AC: 10 µF ±10 %, 0805, 25 V, X7S, AEC-Q200", "design": "3.3 V rail; 25 / 3.3 = 7.6", "verdict": "ok", "source": "Capacitor - CGA4J1X7S1E106K125AC - 0805 - C2181350.pdf p.3, p.4, p.23"}, {"label": "100 nF part", "datasheet": "CGA2B3X5R1H104K050BB: 100 nF ±10 %, 50 V, X5R −55 to +85 °C, AEC-Q200", "design": "≤5.234 V (C4 on +5V-REGULATED is the highest); ambient 0…+45 °C; 50 / 5.234 = 9.6", "verdict": "ok", "source": "Capacitor - CGA2B3X5R1H104K050BB - 0402 - C2168987.pdf p.3, p.14"}, {"note": "Power Decoupling box on sheet 1: C1–C3 on +1V1; C14, C5–C12, C20, C21 on +3V3-REGULATED; C19 by ADC_AVDD.", "source": "MCU-img-sch-p1.png — Power Decoupling box"}]}, {"domain": "Power", "rule_id": ["SCH_IC_001", "SCH_VAL_001"], "component_id": ["L1", "C13", "C15", "C16", "R3", "TP1"], "net_id": ["VREG_LX", "VREG_AVDD", "+1V1"], "summary": "Core regulator parts and wiring match the RP2350 reference design.", "evidence": [{"label": "Wiring", "design": "VREG_LX = U1.VREG_LX (63), L1.2; +1V1 = L1.1, VREG_FB (65), DVDD1–3, C15.2, C1–C3, TP1; VREG_AVDD = U1.VREG_AVDD (61), R3.2, C13.1; R3.1, VREG_VIN (64) and C16 on +3V3-REGULATED; VREG_PGND (62) on PGND", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets VREG_LX, +1V1, VREG_AVDD, PGND; components U1 pin_map"}, {"label": "Inductor", "datasheet": "3.3 µH Abracon AOTA-B201610S3R3-101-T, pad 1 (dot) on the output side", "design": "L1 AOTA-B201610S3R3-101-T; pin 1 on +1V1, pin 2 on VREG_LX", "verdict": "ok", "source": "MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf p.6, p.7, p.8"}, {"label": "L1 ratings", "datasheet": "3.3 µH ±20 %; DCR 140 mΩ max; Isat 2.4 A min; Irms 2.1 A min; −40 to +125 °C", "design": "core regulator load (well under 1 A)", "verdict": "ok", "source": "Inductor 3.3uH - AOTA-B201610S3R3-101-T - 0806 - C42411119.pdf p.1, p.4"}, {"label": "4.7 µF part (C13, C15, C16)", "datasheet": "CGA4J1X7R1H475K125AC: 4.7 µF ±10 %, 50 V, X7R, AEC-Q200", "design": "≤3.3 V; 50 / 3.3 = 15.2", "verdict": "ok", "source": "Capacitor - CGA4J1X7R1H475K125AC - 0805 - C2182133.pdf p.3, p.4, p.20"}, {"label": "VREG_AVDD RC filter", "datasheet": "33 Ω and 4.7 µF (VREG_AVDD draws about 200 µA)", "design": "fc = 1 / (2π × 33 × 4.7e-6); 2π × 33 = 207.3; 207.3 × 4.7e-6 = 9.745e-4; 1 / 9.745e-4 = 1026 Hz; drop = 200 µA × 33 Ω = 6.6 mV", "verdict": "ok", "source": "MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf p.8"}, {"label": "R3 rating", "datasheet": "AC0402 7W: 1/8 W at 70 °C, ±1 %", "design": "P = (200 µA)² × 33 Ω = 1.3 µW", "verdict": "ok", "source": "Resistor - AC0402FR-7W330RL - 0402 - NA.pdf p.2, p.5"}, {"note": "Regulator box with the note \"Put as close to MCU pins 61-65 (VREG_*) as possible\"; TP1 on +1V1.", "source": "MCU-img-sch-p1.png — regulator box, left middle"}]}, {"domain": "HighSpeed", "rule_id": ["SCH_XTAL_001", "HS_XTAL_001"], "component_id": ["Y1", "C17", "C18", "R5"], "net_id": ["XIN", "XOUT", "N$15"], "summary": "Crystal circuit matches the guide, with 15 pF load capacitors.", "evidence": [{"label": "Effective load capacitance", "datasheet": "CL = 10 pF", "design": "C17 × C18 / (C17 + C18) + Cstray = 15 × 15 / 30 + 3; 225 / 30 = 7.5; 7.5 + 3 = 10.5 pF (3 pF stray assumed)", "verdict": "ok", "source": "Crystal - ABM8-272-T3 - ABM8 - C20625731.pdf p.1"}, {"label": "Guide's crystal, loads and series resistor", "datasheet": "ABM8-272-T3, 15 pF + 15 pF, 1 kΩ between crystal and XOUT", "design": "Y1 ABM8-272-T3, C17/C18 15 pF, R5 1 kΩ", "verdict": "ok", "source": "MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf p.14, p.15"}, {"label": "C17/C18 part", "datasheet": "CGA2B2C0G1H150J050BA: 15 pF ±5 %, 0402, 50 V, C0G, AEC-Q200 (TDK CGA family catalog)", "design": "15pF/50V/C0G on a 3.3 V oscillator", "verdict": "ok", "source": "Capacitor - CGA4J1X7S1E106K125AC - 0805 - C2181350.pdf p.3, p.4, p.12"}, {"label": "Crystal ratings", "datasheet": "12.000 MHz, ESR 50 Ω max, drive 200 µW max, ±30 ppm, −40 to +85 °C", "design": "ambient 0…+45 °C (sheet note)", "verdict": "ok", "source": "Crystal - ABM8-272-T3 - ABM8 - C20625731.pdf p.1"}, {"label": "Crystal pinout", "datasheet": "pads 1 and 3 crystal, pads 2 and 4 GND", "design": "CRYSTAL_1 on XIN, CRYSTAL_2 on N$15, GND_1/GND_2 on PGND", "verdict": "ok", "source": "Crystal - ABM8-272-T3 - ABM8 - C20625731.pdf p.2"}, {"label": "Topology", "design": "XIN = U1.XIN (30), C17.1, Y1.CRYSTAL_1; XOUT = U1.XOUT (31), R5.1; N$15 = R5.2, C18.1, Y1.CRYSTAL_2", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets XIN, XOUT, N$15"}, {"note": "MCU Osc box on sheet 1.", "source": "MCU-img-sch-p1.png — MCU Osc box"}]}, {"domain": "Digital", "rule_id": ["SCH_STRAP_001"], "component_id": ["S1", "S2", "R6", "R7"], "net_id": ["QSPI_SS", "USB_BOOT", "RUN", "MCU_RESET"], "summary": "BOOTSEL and reset buttons are wired as in the reference design.", "evidence": [{"label": "Boot path", "datasheet": "QSPI_SS → 1 kΩ → button → GND", "design": "U1.QSPI_SS (75) → R6 1 kΩ → USB_BOOT = S1.NO_1/NO_2; S1.COM_1/COM_2 on PGND", "verdict": "ok", "source": "MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf p.11, p.12"}, {"label": "Reset path", "datasheet": "button from RUN to GND", "design": "U1.RUN (35) → R7 1 kΩ → MCU_RESET = S2.NO_1/NO_2; S2.COM_1/COM_2 on PGND", "verdict": "ok", "source": "MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf p.19, p.23"}, {"label": "Switch contacts", "datasheet": "50 mA at 12 VDC; −25 to +70 °C", "design": "3.3 V / 1 kΩ = 3.3 mA; ambient 0…+45 °C; 50 / 3.3 = 15", "verdict": "ok", "source": "Switch - DTSM-25R-V-T_R - SMD - C4364283.pdf p.2, p.4"}, {"label": "R6/R7 dissipation if the pin is driven high while pressed", "datasheet": "1/8 W (AC0402 7W)", "design": "P = 3.3² / 1000 = 10.89 / 1000 = 10.9 mW; 125 / 10.9 = 11", "verdict": "ok", "source": "Resistor - AC0402FR-7W330RL - 0402 - NA.pdf p.5"}, {"label": "RUN internal pull-up", "datasheet": "not available (PDF on disk; no PDF reader in this run)", "design": "no external pull-up on RUN", "verdict": "unverified", "source": "MCU - RP2354B - QFN-80 - NA.pdf"}, {"note": "Boot and Reset switch boxes on sheet 1; QSPI_SD0–3 and QSPI_SCLK carry no-connect marks (flash is inside the RP2354B); RUN note at the bottom (\"RUN … is not exported\").", "source": "MCU-img-sch-p1.png — Boot/Reset switch boxes"}]}, {"domain": "EMC", "rule_id": ["EMC_ESD_001", "EMC_ESD_006"], "component_id": ["D1", "D2", "D3", "D4", "D5"], "summary": "Every header GPIO line has ESD protection, here or in the design the note names.", "evidence": [{"label": "D1 lines", "design": "GPIO24, BUTTON_LED/D, BUTTON_LED/P, GPIO18, GPIO19, CAN_INT, GPIO23, GPIO29", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets (sheet 2)"}, {"label": "D2 lines", "design": "GPIO30, DEBUG/RX, GPIO31, DEBUG/TX, SCL, GPIO32, SDA, GPIO33", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets (sheet 2)"}, {"label": "D3 lines", "design": "GPIO34, FP/RX, GPIO35, FP/TX, FP/WAKEUP, GPIO36, STATUS_LED/IN, GPIO37", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets (sheet 2)"}, {"label": "D4 lines", "design": "GPIO38, BUTTON/D, BUTTON_LED/R, BUTTON/N, BUTTON/P, GPIO41_ADC1, BUTTON/R, GPIO42_ADC2", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets (sheet 2)"}, {"label": "D5 lines", "design": "GPIO43_ADC3, SWDIO, GPIO44_ADC4, SWCLK, BUTTON_LED/N, GPIO45_ADC5, GPIO47_ADC7, GPIO46_ADC6", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets (sheet 2)"}, {"label": "Lines without an array here", "design": "ACTUATOR-CTRL/* (FRWRD, BKWRD, BRUSH, V-SELECT, V-SELECT/STATUS), EIS-CTRL/* (LOCK, START, SWITCH), ADC_VREF, USB_DP, USB_DN — the sheet-2 note places their protection in the Actuator Controller and Power designs", "verdict": "ok", "source": "MCU-thomson-export-sch.json notes[] sheet 2"}, {"label": "Standoff vs signal level", "datasheet": "VRWM 5 V; VBR 6 V min; leakage 0.5 µA max at 5 V", "design": "3.3 V logic; 5 / 3.3 = 1.52", "verdict": "ok", "source": "TVS - AQ7538-08UTG - uDFN3810-9 - C3706254.pdf p.2"}, {"label": "Leakage error on ADC lines", "datasheet": "0.5 µA max", "design": "0.5 µA × 1 kΩ (R41–R54) = 0.5 mV; 0.5 / 0.732 mV LSB = 0.7 LSB", "verdict": "ok", "source": "TVS - AQ7538-08UTG - uDFN3810-9 - C3706254.pdf p.2"}, {"label": "Line capacitance and ESD rating", "datasheet": "0.3 pF typ; IEC 61000-4-2 ±22 kV contact / ±30 kV air", "design": "UART, SWD, I2C, ADC and slow GPIO", "verdict": "ok", "source": "TVS - AQ7538-08UTG - uDFN3810-9 - C3706254.pdf p.1, p.2"}, {"label": "Pinout", "datasheet": "pins 1, 2, 4, 5, 6, 7, 8, 9 = Line-1, -3, -6, -8, -7, -5, -4, -2; pin 3 GND", "design": "symbol: 1 LINE-1, 2 LINE-3, 3 GND, 4 LINE-6, 5 LINE-8, 6 LINE-7, 7 LINE-5, 8 LINE-4, 9 LINE-2; GND of D1–D5 on PGND", "verdict": "ok", "source": "TVS - AQ7538-08UTG - uDFN3810-9 - C3706254.pdf p.1"}, {"note": "ESD PROTECTION box on sheet 2 with the five arrays.", "source": "MCU-img-sch-p2.png — ESD PROTECTION box"}]}, {"domain": "Analog", "rule_id": ["AN_ADC_003"], "component_id": ["R41", "R49", "R50", "R51", "R52", "R53", "R54", "C44", "C45", "C46", "C48", "C49", "C50", "C51"], "summary": "ADC inputs GPIO41–GPIO47 have 1 kΩ / 10 nF RC filters at the MCU.", "evidence": [{"label": "RC corner", "design": "fc = 1 / (2π × 1 kΩ × 10 nF); 2π × 1000 × 10e-9 = 6.283e-5; 1 / 6.283e-5 = 15.9 kHz", "verdict": "ok", "source": "MCU-thomson-export-sch.json components R41–R54, C44–C51"}, {"label": "Pairing", "design": "GPIO41: R51/C51, GPIO42: R41/C46, GPIO43: R52/C50, GPIO44: R49/C45, GPIO45: R53/C49, GPIO46: R50/C44, GPIO47: R54/C48", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets MCU_PIN52–58"}, {"label": "10 nF part", "datasheet": "CGA2B3X5R1H103K050BB: 10 nF ±10 %, 50 V, X5R, AEC-Q200", "design": "≤3.3 V; 50 / 3.3 = 15.2", "verdict": "ok", "source": "Capacitor - CGA2B3X5R1H103K050BB - 0402 - C3901680.pdf p.3, p.14"}, {"note": "RC Filter box on sheet 2; GPIO40_ADC0 (ACTUATOR-CTRL/BRUSH) is filtered in the Actuator Controller design per the sheet-2 note.", "source": "MCU-img-sch-p2.png — RC Filter box"}]}, {"domain": "Digital", "rule_id": ["SCH_UART_001", "SCH_GPIO_001", "SCH_I2C_003"], "component_id": ["R8", "R9", "R10", "R11", "U1"], "summary": "UART, I2C and series-resistor lines are wired consistently.", "evidence": [{"label": "Net to pin", "design": "N$1: GPIO0→R8→FP/TX (JP1.10); N$2: GPIO1→R9→FP/RX (JP1.9); N$3: GPIO13→R10→FP/WAKEUP (JP1.11); N$4: GPIO15→R11→STATUS_LED/IN (JP3.13); DEBUG/TX GPIO4 (JP3.2); DEBUG/RX GPIO5 (JP3.1); SDA GPIO6 (JP2.4); SCL GPIO7 (JP2.5)", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets"}, {"label": "27 Ω resistor rating", "datasheet": "AC0402 7W: 1/8 W, ±1 %, AEC-Q200 (series datasheet)", "design": "series resistors on 3.3 V logic and USB, µA–mA currents", "verdict": "ok", "source": "Resistor - AC0402FR-7W330RL - 0402 - NA.pdf p.2, p.5"}, {"label": "GPIO function select (UART0 GPIO0/1, UART1 GPIO4/5, I2C1 GPIO6/7)", "datasheet": "not available (PDF on disk; no PDF reader in this run)", "design": "as listed above", "verdict": "unverified", "source": "MCU - RP2354B - QFN-80 - NA.pdf"}, {"note": "Sheet-1 note: \"I2C pull-ups in the \\\"CAN Controller\\\" design.\"", "source": "MCU-thomson-export-sch.json notes[] sheet 1"}]}, {"domain": "Digital", "rule_id": ["SCH_FLOAT_001"], "summary": "Inputs without pull resistors rely on internal pull-downs, as the note states.", "evidence": [{"note": "Sheet-2 note: \"On a RP23xx, GPIO pins default to inputs with internal pull-downs enabled on reset … NOTE: Errata RP2350-E9 is fixed in A3/A4.\" U1 MPN SC1512-A4.", "source": "MCU-thomson-export-sch.json notes[] sheet 2"}, {"label": "GPIO default state", "datasheet": "GPIOs default to pull-downs at power-up", "design": "no external pulls on this board", "verdict": "ok", "source": "MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf p.12, p.23"}, {"label": "Erratum RP2350-E9 steppings", "datasheet": "not available (PDF on disk; no PDF reader in this run)", "design": "U1 MPN SC1512-A4", "verdict": "unverified", "source": "MCU - RP2354B - QFN-80 - NA.pdf"}, {"note": "Note visible at the right of sheet 2.", "source": "MCU-img-sch-p2.png — note at right"}]}, {"domain": "DFT", "rule_id": ["DFT_DRC_001", "SCH_NET_002", "SCH_DNP_001"], "summary": "ERC is clean and current; every single-pin net and unconnected pin is accounted for.", "evidence": [{"label": "ERC", "design": "error_count 0, ran_at_capture true, results_current true", "verdict": "ok", "source": "MCU-thomson-export-erc.json"}, {"label": "Single-pin nets resolved across sheets", "design": "each listed net has its other end on the other sheet, e.g. BUTTON/P: U1.GPIO2 (sheet 1) + D4.LINE-5, JP1.14 (sheet 2); USB_DP: R15.1 + JP1.4; ADC_VREF: R2.2 + JP4.20; ACTUATOR-CTRL/BRUSH: U1.GPIO40_ADC0 + JP3.7", "verdict": "ok", "source": "MCU-thomson-export-sch.json analysis.single_pin_nets"}, {"label": "Unconnected pins", "design": "7 marked intentional (U1 QSPI_SCLK, QSPI_SD0–3, GPIO39; LED1 DOUT); 15 JP2 PAS pins 6–20 (unused connector pins)", "verdict": "ok", "source": "MCU-thomson-export-sch.json analysis.unconnected_pins"}, {"label": "GPIO use", "design": "GPIO0–38 and GPIO40–47 all on nets; GPIO39 no-connect mark", "verdict": "ok", "source": "MCU-thomson-export-sch.json nets"}, {"label": "Assembly variant", "design": "no variant active (project.variant \"''\"); all parts populated; floating_inputs empty", "verdict": "ok", "source": "MCU-thomson-export-sch.json project, analysis.floating_inputs"}]}, {"domain": "Documentation", "summary": "RP2350 datasheet on disk, but no PDF could be opened in this run.", "evidence": [{"note": "This session had no PDF page renderer or text extractor, and the online copy (over 10 MB) is above the fetch limit. Figures and page numbers quoted from the design guide and component datasheets are those read from the same files (unchanged on disk) in earlier reviews of this design.", "source": "MCU - RP2354B - QFN-80 - NA.pdf"}, {"note": "Unverified here: ADC_AVDD supply current; ADC input above ADC_AVDD; VOH at 3.3 V; RUN pull-up; erratum E9 steppings; GPIO function select.", "verdict": "unverified", "source": "MCU - RP2354B - QFN-80 - NA.pdf"}, {"note": "U1 pin_map: DVDD1 10, DVDD2 32, DVDD3 51, USB_OTP_VDD 68, QSPI_IOVDD 69, ADC_AVDD 59 — matches the guide's RP2350B pin references.", "verdict": "ok", "source": "MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf p.9"}]}], "cross_checks": [{"domain": "Power", "rule_id": ["PWR_DECPL_001", "SCH_XTAL_001", "SCH_STRAP_001", "HS_SER_001", "AN_ADC_003", "SCH_IC_001"], "component_id": ["U1"], "summary": "RP2354B minimal-system circuit vs the Raspberry Pi hardware design guide", "evidence": [{"label": "Reference-design values", "datasheet": "3.3 µH / 4.7 µF / 33 Ω + 4.7 µF / 15 pF + 1 kΩ / 1 kΩ BOOTSEL / 27 Ω USB at chip / 10 µF bulk / 100 nF at ADC_AVDD", "design": "3.3 µH / 4.7 µF / 33 Ω + 4.7 µF / 15 pF + 1 kΩ / 1 kΩ BOOTSEL / 27 Ω USB at chip / 10 µF bulk / 100 nF at ADC_AVDD behind 47.5 Ω", "verdict": "ok", "source": "MCU-Design-Guide - RP2354B - QFN-80 - NA.pdf p.6–p.16, p.23"}, {"note": "Sheet 1: MCU, regulator, oscillator, boot/reset, LED, USB resistors and ADC_VREF filter.", "source": "MCU-img-sch-p1.png"}, {"note": "Sheet 2: ESD arrays, headers JP1–JP4, ADC RC filters, notes.", "source": "MCU-img-sch-p2.png"}, {"note": "Ambient note \"Ambient: 0…+45 °C.\" on sheet 1; schematic version 81, saved, no unsaved changes. Changes since the previous capture: the R2 note was added and the LED note now uses 5.008–5.234 V.", "source": "MCU-thomson-export-sch.json notes[] sheet 1, project.document"}]}], "thomsonlint_source": {"branch": "main", "commit": "bb40519", "release": null}};
+const ISSUES = FINDINGS_DATA.issues || [];
+const VERIFIED = FINDINGS_DATA.verified_checks || [];
+const CROSS = FINDINGS_DATA.cross_checks || [];
+const SOURCES = FINDINGS_DATA.source_documents || [];
+const DESIGN_INFO = {"documents": [{"name": "MCU", "version": 85, "latest_version": 85, "saved_at": "2026-12-23T23:08:24Z", "saved_by": "Turbo Fredriksson", "file_id": "urn:adsk.wipprod:dm.lineage:JaNfRz9jQMiSVQr10ClQmQ", "version_id": "urn:adsk.wipprod:fs.file:vf.JaNfRz9jQMiSVQr10ClQmQ?version=85", "role": "Design", "available": true}, {"name": "MCU", "unsaved_changes": false, "version": 81, "latest_version": 80, "saved_at": "2026-12-23T23:20:41Z", "saved_by": "Turbo Fredriksson", "file_id": "urn:adsk.wipprod:dm.lineage:W6stFgYaTp6xpe0buMl1fw", "version_id": "urn:adsk.wipprod:fs.file:vf.W6stFgYaTp6xpe0buMl1fw?version=81", "project": "Gear Switch Controller", "available": true, "read_source": "MCU", "read_source_matches": true, "fusion_build": "2707.1.38", "unsaved_changes_at_end": false, "role": "Schematic"}], "files": ["MCU-thomson-export-erc.json", "MCU-thomson-export-sch.json"], "fingerprint": "sha256:afc85b9442cefa72"};
+// The report's own folder as findings paths spell it ("exports/<design>" or
+// "exports/<design>/history/<stamp>"), or null outside exports/.
+const REPORT_DIR = "exports/MCU";
+
+// The history/<stamp> folder name for a report in a run's history copy,
+// null for the live report in the export folder.
+const RUN_STAMP = null;
+
+const SEVERITY_ORDER = ["Critical", "Major", "Minor", "Advisory", "Informational"];
+// Triage statuses (issue #32). The live report keeps the original key, so its
+// statuses carry over from run to run; each history copy has its own, so
+// opening one never overwrites the live report's (or another run's).
+const liveKey = "thomsonlint-review-" + FINDINGS_DATA.project_name;
+// An exported file (#31) has its own key, so opening it changes nobody's own
+// statuses; it starts from the statuses it was exported with.
+// A browser may refuse storage (private window, policy, file:// setting). The
+// report still works then; it says that statuses won't be kept.
+let storageWorks = true;
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch(e) { storageWorks = false; return null; }
+}
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); } catch(e) { storageWorks = false; }
+}
+const storageKey = (RUN_STAMP ? liveKey + "@" + RUN_STAMP : liveKey)
+  + (EMBEDDED ? "!exported-" + EMBEDDED.exported_at : "");
+// The export fingerprint of the run the live statuses were last opened with.
+const liveFingerprintKey = liveKey + ":fingerprint";
+
+function loadStatuses() {
+  let raw = storageGet(storageKey);
+  if (raw === null && EMBEDDED) return Object.assign({}, EMBEDDED.statuses);
+  if (raw === null && RUN_STAMP && DESIGN_INFO.fingerprint
+      && storageGet(liveFingerprintKey) === DESIGN_INFO.fingerprint) {
+    // First open of the history copy of the run the live report shows:
+    // start from its statuses, and keep them, so a later run doesn't change them.
+    raw = storageGet(liveKey);
+    if (raw !== null) storageSet(storageKey, raw);
+  }
+  try { return JSON.parse(raw) || {}; } catch(e) { return {}; }
+}
+function saveStatuses(s) { storageSet(storageKey, JSON.stringify(s)); }
+if (!RUN_STAMP && !EMBEDDED && DESIGN_INFO.fingerprint) {
+  storageSet(liveFingerprintKey, DESIGN_INFO.fingerprint);
+}
+let statuses = loadStatuses();
+
+// An issue's triage key follows the issue, not its place in the list: the
+// rule plus a hash of its summary, with #2, #3 ... for exact repeats. The old
+// "rule:index" keys moved triage to another issue when a review reordered
+// its issues.
+function summaryHash(text) {
+  let h = 5381;
+  for (const ch of String(text || "")) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
+  return h.toString(36);
+}
+const ISSUE_KEYS = (() => {
+  const seen = {};
+  return ISSUES.map(issue => {
+    const base = ruleIdStr(issue.rule_id || "_") + "~" + summaryHash(issue.summary);
+    seen[base] = (seen[base] || 0) + 1;
+    return seen[base] > 1 ? base + "#" + seen[base] : base;
+  });
+})();
+function findingKey(issue, idx) { return ISSUE_KEYS[idx]; }
+
+// Statuses saved under the old "rule:index" keys move once to the new keys
+// of the issues at those positions, then the old keys are dropped.
+function migrateStatuses(s) {
+  let moved = false;
+  ISSUES.forEach((issue, idx) => {
+    const old = (issue.rule_id || "_") + ":" + idx;
+    if (s[old] !== undefined) {
+      if (s[ISSUE_KEYS[idx]] === undefined) s[ISSUE_KEYS[idx]] = s[old];
+      moved = true;
+    }
+  });
+  for (const k of Object.keys(s)) {
+    if (/^[^~]*:\d+$/.test(k)) { delete s[k]; moved = true; }
+  }
+  return moved;
+}
+if (migrateStatuses(statuses)) saveStatuses(statuses);
+
+function init() {
+  document.getElementById("projectName").textContent = FINDINGS_DATA.project_name;
+  document.getElementById("reviewDate").textContent = FINDINGS_DATA.export_date || FINDINGS_DATA.review_date || "N/A";
+  renderDesignVersion();
+
+  // Source documents block
+  if (SOURCES.length) {
+    const html = '<div class="source-docs"><h3>Source documents (' + SOURCES.length + ')</h3><ul>' +
+      SOURCES.map(s => {
+        const href = imageHrefFromSource(s.path);
+        const thumb = href ? renderImageThumb(href, s.label || s.path) : '';
+        return '<li><span class="kind">' + esc(s.kind || "—") + '</span>' + thumb + esc(s.path) + (s.label ? ' — ' + esc(s.label) : '') + '</li>';
+      }).join("") +
+      '</ul></div>';
+    document.getElementById("sourceDocs").innerHTML = html;
+  }
+
+  // Populate domain filter (across all sections)
+  const domains = [...new Set([...ISSUES, ...VERIFIED, ...CROSS].map(i => i.domain).filter(Boolean))].sort();
+  const domainSel = document.getElementById("filterDomain");
+  domains.forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = d; domainSel.appendChild(o); });
+
+  // Populate severity filter
+  const sevSel = document.getElementById("filterSeverity");
+  SEVERITY_ORDER.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; sevSel.appendChild(o); });
+
+  render();
+
+  domainSel.addEventListener("change", render);
+  sevSel.addEventListener("change", render);
+  document.getElementById("filterStatus").addEventListener("change", render);
+  document.getElementById("btnReset").addEventListener("click", () => { if(confirm("Reset all statuses to Open?")) { statuses = {}; saveStatuses(statuses); render(); } });
+  document.getElementById("btnExport").addEventListener("click", exportSummary);
+  document.getElementById("btnExportFile").addEventListener("click", exportFile);
+}
+
+function getStatus(key) { return statuses[key] || "Open"; }
+
+function render() {
+  const domainF = document.getElementById("filterDomain").value;
+  const sevF = document.getElementById("filterSeverity").value;
+  const statusF = document.getElementById("filterStatus").value;
+
+  const container = document.getElementById("findings");
+  container.innerHTML = "";
+
+  const counts = {total: 0, Critical: 0, Major: 0, Minor: 0, Advisory: 0, Informational: 0, Open: 0, Accept: 0, Ignore: 0};
+
+  const grouped = {};
+  SEVERITY_ORDER.forEach(s => grouped[s] = []);
+
+  ISSUES.forEach((issue, idx) => {
+    const key = findingKey(issue, idx);
+    const st = getStatus(key);
+    counts.total++;
+    counts[issue.severity] = (counts[issue.severity] || 0) + 1;
+    counts[st]++;
+
+    if (domainF && issue.domain !== domainF) return;
+    if (sevF && issue.severity !== sevF) return;
+    if (statusF && st !== statusF) return;
+
+    grouped[issue.severity || "Informational"].push({issue, idx, key, status: st});
+  });
+
+  document.getElementById("storageNote").textContent = storageWorks ? "" :
+    "This browser isn't keeping the statuses: they are lost when the page closes. Use Export File to save them.";
+
+  // Stats
+  const statsEl = document.getElementById("stats");
+  statsEl.innerHTML =
+    `<span class="stat">Issues: ${counts.total}</span>` +
+    SEVERITY_ORDER.filter(s => counts[s]).map(s => `<span class="stat ${s.toLowerCase()}">${s}: ${counts[s]}</span>`).join("") +
+    `<span class="stat">Open: ${counts.Open}</span>` +
+    `<span class="stat">Accepted: ${counts.Accept}</span>` +
+    `<span class="stat">Ignored: ${counts.Ignore}</span>` +
+    (VERIFIED.length ? `<span class="stat verified">Verified checks: ${VERIFIED.length}</span>` : "") +
+    (CROSS.length ? `<span class="stat cross">Cross checks: ${CROSS.length}</span>` : "");
+
+  // Summary table (issues only)
+  const tableEl = document.getElementById("summaryTable");
+  let thtml = '<table class="summary-table"><thead><tr><th>#</th><th>Severity</th><th>Rule ID</th><th>Summary</th></tr></thead><tbody>';
+  let rowNum = 0;
+  SEVERITY_ORDER.forEach(sev => {
+    ISSUES.forEach((issue, idx) => {
+      if (issue.severity !== sev) return;
+      const key = findingKey(issue, idx);
+      const st = getStatus(key);
+      if (domainF && issue.domain !== domainF) return;
+      if (sevF && issue.severity !== sevF) return;
+      if (statusF && st !== statusF) return;
+      rowNum++;
+      thtml += `<tr><td>${rowNum}</td><td><span class="sev-badge ${issue.severity}">${issue.severity}</span></td><td class="mono">${esc(ruleIdStr(issue.rule_id))}</td><td>${esc(issue.summary)}</td></tr>`;
+    });
+  });
+  thtml += '</tbody></table>';
+  tableEl.innerHTML = rowNum ? thtml : '';
+
+  let anyVisible = false;
+  SEVERITY_ORDER.forEach(sev => {
+    const items = grouped[sev];
+    if (!items.length) return;
+    anyVisible = true;
+
+    const section = document.createElement("div");
+    section.className = "severity-group";
+    section.innerHTML = `<h2>${sev} (${items.length})</h2>`;
+
+    items.forEach(({issue, idx, key, status}) => {
+      const card = document.createElement("div");
+      card.className = `card severity-${issue.severity} status-${status}`;
+      card.innerHTML = buildIssueCard(issue, key, status);
+      section.appendChild(card);
+      attachCardHandlers(card, key);
+    });
+
+    container.appendChild(section);
+  });
+
+  if (!anyVisible && rowNum === 0) container.innerHTML = '<div class="empty">No issues match the current filters.</div>';
+
+  // Static sections (verified_checks, cross_checks) — not filtered
+  document.getElementById("verifiedSection").innerHTML = renderStaticSection(
+    "Verified checks",
+    "Analyses the reviewer performed where the result was OK. Read-only.",
+    VERIFIED, "verified"
+  );
+  document.getElementById("crossSection").innerHTML = renderStaticSection(
+    "Cross-cutting checks",
+    "Design-wide analyses spanning multiple ontology rules. Read-only.",
+    CROSS, "cross"
+  );
+}
+
+function attachCardHandlers(card, key) {
+  const toggleBtn = card.querySelector(".toggle-details");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", function() {
+      const det = card.querySelector(".card-details");
+      det.classList.toggle("open");
+      this.textContent = det.classList.contains("open") ? "Hide details" : "Show details";
+    });
+  }
+  card.querySelectorAll(".actions button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      statuses[key] = btn.dataset.status;
+      saveStatuses(statuses);
+      render();
+    });
+  });
+}
+
+function renderStaticSection(title, intro, items, kind) {
+  if (!items.length) return "";
+  const cards = items.map((it, idx) => {
+    const inner = buildStaticCard(it, kind);
+    return `<div class="card kind-${kind}">${inner}</div>`;
+  }).join("");
+  const html =
+    `<div class="section"><div class="section-header">${esc(title)} (${items.length})</div>` +
+    `<div class="section-intro">${esc(intro)}</div>` +
+    cards + `</div>`;
+  // Attach toggle handlers after insertion via setTimeout
+  setTimeout(() => {
+    document.querySelectorAll(`.card.kind-${kind} .toggle-details`).forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", function() {
+        const det = this.parentElement.querySelector(".card-details");
+        det.classList.toggle("open");
+        this.textContent = det.classList.contains("open") ? "Hide details" : "Show details";
+      });
+    });
+  }, 0);
+  return html;
+}
+
+function ruleIdStr(rid) {
+  if (!rid) return "";
+  if (Array.isArray(rid)) return rid.join(", ");
+  return rid;
+}
+
+function renderDesignVersion() {
+  // Which saved version of the design this review describes (from the
+  // capture's export JSONs), plus a fingerprint of the export files.
+  const el = document.getElementById("designVersion");
+  const lines = [];
+  (DESIGN_INFO.documents || []).forEach(d => {
+    if (!d.available) { lines.push(`${d.role}: version unknown (${d.reason || "not recorded"})`); return; }
+    let t = `${d.role}: ${d.name}`;
+    if (d.version != null) t += ` — version ${d.version}` + (d.latest_version != null && d.latest_version !== d.version ? ` (latest is ${d.latest_version})` : "");
+    if (d.saved_at) t += `, saved ${d.saved_at.replace("T", " ").replace("Z", " UTC")}`;
+    if (d.saved_by) t += ` by ${d.saved_by}`;
+    if (d.unsaved_changes) t += " — HAD UNSAVED CHANGES at capture (matches no saved version)";
+    if (d.unsaved_changes_at_end && !d.unsaved_changes) t += " — capture left it modified";
+    lines.push(t);
+  });
+  const scope = {schematic: "schematic only", board: "board layout only"}[FINDINGS_DATA.review_scope];
+  if (scope) lines.unshift(`Review scope: ${scope} (partial review)`);
+  // Which ThomsonLint made it, only when not main or a release (issue #40).
+  const src = FINDINGS_DATA.thomsonlint_source;
+  if (src && !src.release && src.branch !== "main")
+    lines.push(`ThomsonLint: ${src.branch ? "branch " + src.branch : "detached HEAD"}, commit ${src.commit}`);
+  if (EMBEDDED) lines.unshift(`Shared copy: exported ${EMBEDDED.exported_at.replace("T", " ").replace("Z", " UTC")} with its triage statuses`);
+  if (DESIGN_INFO.fingerprint) lines.push(`Export fingerprint: ${DESIGN_INFO.fingerprint} (${DESIGN_INFO.files.length} export file${DESIGN_INFO.files.length === 1 ? "" : "s"})`);
+  el.innerHTML = lines.map(esc).join("<br>");
+  if (!lines.length) el.style.display = "none";
+}
+
+function imageHrefFromSource(s) {
+  if (!s) return null;
+  const m = String(s).match(/(\S+\.(?:png|jpe?g|svg))/i);
+  if (!m) return null;
+  let href = m[1];
+  // A path into the report's own folder resolves relative to the report —
+  // also for a copy under history/<stamp>/, whose findings point at the copy.
+  if (REPORT_DIR && href.indexOf(REPORT_DIR + "/") === 0) return href.substring(REPORT_DIR.length + 1);
+  // The HTML report is generated alongside the PNGs in exports/, so paths
+  // written as "exports/foo.png" (per the schema's repo-root convention)
+  // need their leading "exports/" segment stripped to resolve correctly
+  // against the report's own location.
+  if (href.indexOf("exports/") === 0) {
+    // ...and an export folder ("exports/<design>/foo.png") resolves the same
+    // way, since the report is written into that folder.
+    const parts = href.substring("exports/".length).split("/");
+    if (parts.length > 1 && parts[0] !== "preview" && parts[0] !== "history") parts.shift();
+    href = parts.join("/");
+  }
+  return href;
+}
+
+function renderImageThumb(href, alt) {
+  return `<a href="${esc(href)}" target="_blank"><img src="${esc(href)}" class="evidence-thumb" loading="lazy" alt="${esc(alt || href)}"></a>`;
+}
+
+function renderSourceCell(s) {
+  const href = imageHrefFromSource(s);
+  if (!href) return esc(s || "");
+  return `${renderImageThumb(href, s)}<div class="source">${esc(s)}</div>`;
+}
+
+function buildEvidenceHtml(evidence) {
+  if (!evidence || !evidence.length) return "";
+  const paramRows = evidence.filter(e => e.label && (e.datasheet || e.design || e.margin || e.verdict));
+  const noteRows = evidence.filter(e => !(e.label && (e.datasheet || e.design || e.margin || e.verdict)));
+
+  let html = "";
+  if (paramRows.length) {
+    html += '<table class="evidence-table"><thead><tr><th>Parameter</th><th>Datasheet / spec</th><th>Design</th><th>Margin</th><th>Verdict</th><th>Source</th></tr></thead><tbody>';
+    paramRows.forEach(r => {
+      const verdictKey = (r.verdict || "").replace("/", "");
+      const verdictHtml = r.verdict ? `<span class="verdict verdict-${verdictKey}">${esc(r.verdict)}</span>` : "";
+      const labelCell = esc(r.label) + (r.note ? `<br><span class="source">${esc(r.note)}</span>` : "");
+      html += `<tr><td>${labelCell}</td><td>${esc(r.datasheet || "")}</td><td>${esc(r.design || "")}</td><td>${esc(r.margin || "")}</td><td>${verdictHtml}</td><td class="source">${renderSourceCell(r.source)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+  }
+  if (noteRows.length) {
+    html += '<ul class="evidence-notes">';
+    noteRows.forEach(r => {
+      const txt = r.note || r.label || "";
+      const srcStr = r.source || "";
+      const href = imageHrefFromSource(srcStr);
+      const thumbHtml = href ? renderImageThumb(href, srcStr) : "";
+      html += `<li>${esc(txt)} <span class="source">[${esc(srcStr)}]</span>${thumbHtml}</li>`;
+    });
+    html += '</ul>';
+  }
+  return html;
+}
+
+function paragraphs(text) {
+  // Blank-line-separated paragraphs, one step each (issue #44); a single
+  // newline is a line break.
+  return String(text).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+    .map(p => `<p class="para">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+}
+
+function buildDetails(item) {
+  let details = "";
+  if (item.scope) details += `<dt>Scope</dt><dd>${esc(item.scope)}</dd>`;
+  if (item.description) details += `<dt>Description</dt><dd>${paragraphs(item.description)}</dd>`;
+  const evHtml = buildEvidenceHtml(item.evidence);
+  if (evHtml) details += `<dt>Evidence</dt><dd>${evHtml}</dd>`;
+  if (item.component_id && item.component_id.length) details += `<dt>Components</dt><dd>${item.component_id.map(esc).join(", ")}</dd>`;
+  if (item.net_id && item.net_id.length) details += `<dt>Nets</dt><dd>${item.net_id.map(esc).join(", ")}</dd>`;
+  if (item.recommended_actions && item.recommended_actions.length) details += `<dt>Recommended Actions</dt><dd><ul>${item.recommended_actions.map(a => "<li>" + esc(a) + "</li>").join("")}</ul></dd>`;
+  if (item.kb_references && item.kb_references.length) details += `<dt>KB References</dt><dd>${item.kb_references.map(esc).join(", ")}</dd>`;
+  return details;
+}
+
+function scopeTag(item) {
+  // Schematic or board fix, visible without opening the card (issue #41).
+  return ["Schematic", "Board"].includes(item.scope)
+    ? `<span class="scope-tag scope-${item.scope}">${item.scope}</span>` : "";
+}
+
+function buildIssueCard(issue, key, status) {
+  const details = buildDetails(issue);
+  const hasDetails = details.length > 0;
+  return `<div class="card-header">
+    <span class="badge ${issue.severity}">${esc(issue.severity || "")}</span>
+    <span class="rule-id">${esc(ruleIdStr(issue.rule_id))}</span>
+    <span class="domain-tag">${esc(issue.domain || "")}</span>
+    ${scopeTag(issue)}
+    <div class="actions">
+      <button data-status="Open" class="${status === 'Open' ? 'active-Open' : ''}">Open</button>
+      <button data-status="Accept" class="${status === 'Accept' ? 'active-Accept' : ''}">Accept</button>
+      <button data-status="Ignore" class="${status === 'Ignore' ? 'active-Ignore' : ''}">Ignore</button>
+    </div>
+  </div>
+  <div class="card-summary">${esc(issue.summary || "")}</div>
+  ${hasDetails ? '<button class="toggle-details">Show details</button>' : ''}
+  <dl class="card-details">${details}</dl>`;
+}
+
+function buildStaticCard(item, kind) {
+  const details = buildDetails(item);
+  const hasDetails = details.length > 0;
+  const badgeLabel = kind === "verified" ? "Verified" : "Cross";
+  return `<div class="card-header">
+    <span class="badge ${badgeLabel}">${badgeLabel}</span>
+    <span class="rule-id">${esc(ruleIdStr(item.rule_id))}</span>
+    <span class="domain-tag">${esc(item.domain || "")}</span>
+  </div>
+  <div class="card-summary">${esc(item.summary || "")}</div>
+  ${hasDetails ? '<button class="toggle-details">Show details</button>' : ''}
+  <dl class="card-details">${details}</dl>`;
+}
+
+function esc(s) { if (s === undefined || s === null) return ""; const d = document.createElement("div"); d.textContent = String(s); return d.innerHTML; }
+
+function exportSummary() {
+  let lines = [`ThomsonLint Review Summary — ${FINDINGS_DATA.project_name}`, `Date: ${FINDINGS_DATA.export_date || FINDINGS_DATA.review_date || "N/A"}`, ""];
+  SEVERITY_ORDER.forEach(sev => {
+    const items = ISSUES.map((issue, idx) => ({issue, key: findingKey(issue, idx)})).filter(x => x.issue.severity === sev);
+    if (!items.length) return;
+    lines.push(`## ${sev}`);
+    items.forEach(({issue, key}) => {
+      const st = getStatus(key);
+      lines.push(`[${st}] ${ruleIdStr(issue.rule_id)}: ${issue.summary}`);
+    });
+    lines.push("");
+  });
+  if (VERIFIED.length) {
+    lines.push("## Verified checks");
+    VERIFIED.forEach(v => lines.push(`- ${ruleIdStr(v.rule_id) || "(no rule)"}: ${v.summary}`));
+    lines.push("");
+  }
+  if (CROSS.length) {
+    lines.push("## Cross checks");
+    CROSS.forEach(c => lines.push(`- ${ruleIdStr(c.rule_id) || "(no rule)"}: ${c.summary}`));
+    lines.push("");
+  }
+  const failed = () => alert("Failed to copy to clipboard.");
+  if (!navigator.clipboard) { failed(); return; }
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Summary copied to clipboard."), failed);
+}
+
+function exportFile() {
+  // The page as it was generated, with the statuses in its EMBEDDED line.
+  // "<" is escaped so nothing in a status can close the script element.
+  const stamp = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  const data = JSON.stringify({exported_at: stamp, statuses: statuses})
+    .replace(/</g, "\\u003c");
+  const html = PRISTINE_HTML.replace(/^const EMBEDDED = .*;$/m, () => "const EMBEDDED = " + data + ";");
+  const name = FINDINGS_DATA.project_name.replace(/[^A-Za-z0-9._-]+/g, "_")
+    + "-review-shared-" + stamp.slice(0, 16).replace(/[-:]/g, "").replace("T", "-") + ".html";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type: "text/html"}));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+init();
+</script></body></html>
