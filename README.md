@@ -46,6 +46,7 @@ This is to introduce drive-by-wire buttons for Mercedes-Benz. Specifically, it i
      - [Big Status LED](#big-status-led)
      - [Actuator LEDs](#actuator-leds)
 5. [Updates](#updates)
+   - [Update Sat 26 Dec 2026](#update-sat-26-dec-2026)
    - [Update Wed 23 Dec 2026](#update-wed-23-dec-2026)
    - [Update Tue 22 Dec 2026 - 3](#update-tue-22-dec-2026---3)
    - [Update Tue 22 Dec 2026 - 2](#update-tue-22-dec-2026---2)
@@ -682,6 +683,14 @@ They're also in the circuit diagram, but weather I actually use that in practice
 unit will be hidden away, so that won't be visible anyway.
 
 # Updates
+
+## Update Sat 26 Dec 2026
+
+I've been considering adding a GSM/GPS module to this "thing" for a while now. On and off :).
+
+Found an open schematic using the nRF9160, which is an all-in chip. With GPIOs, I2C, SPI etc etc. BUT, it only
+have one core, and not as fast as the RP23xx, so considering using it as the "modem" for the RP. We'll see.
+I've included the design in "./Fusion Designs/".
 
 ## Update Wed 23 Dec 2026
 
