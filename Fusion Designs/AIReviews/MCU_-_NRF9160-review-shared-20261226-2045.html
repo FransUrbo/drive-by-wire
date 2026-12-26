@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThomsonLint Review — MCU_-_NRF9160</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f5f6f8; color: #1a1a1a; line-height: 1.5; }
+.container { max-width: 1040px; margin: 0 auto; padding: 16px; }
+header { background: #fff; border-bottom: 3px solid #2563eb; padding: 20px 24px; margin-bottom: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+header h1 { font-size: 1.4rem; color: #1e293b; }
+header .meta { font-size: .85rem; color: #64748b; margin-top: 4px; }
+.stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.stat { padding: 6px 14px; border-radius: 6px; font-size: .85rem; font-weight: 600; background: #f1f5f9; }
+.stat.critical { background: #fef2f2; color: #991b1b; }
+.stat.major { background: #fff7ed; color: #9a3412; }
+.stat.minor { background: #fefce8; color: #854d0e; }
+.stat.advisory { background: #eff6ff; color: #1e40af; }
+.stat.verified { background: #ecfdf5; color: #065f46; }
+.stat.cross { background: #f5f3ff; color: #5b21b6; }
+.toolbar { background: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.toolbar label { font-size: .8rem; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .03em; }
+.toolbar select { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: .85rem; background: #fff; }
+.toolbar-right { margin-left: auto; display: flex; gap: 8px; }
+.btn-sm { padding: 5px 12px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font-size: .8rem; cursor: pointer; font-weight: 500; }
+.btn-sm:hover { background: #f1f5f9; }
+.section { margin-top: 28px; }
+.section-header { font-size: 1.1rem; padding: 10px 0; border-bottom: 2px solid #cbd5e1; margin-bottom: 12px; color: #1e293b; }
+.section-intro { font-size: .85rem; color: #64748b; margin-bottom: 8px; }
+.severity-group { margin-bottom: 20px; }
+.severity-group h2 { font-size: 1rem; padding: 8px 0; border-bottom: 2px solid #e2e8f0; margin-bottom: 8px; color: #334155; }
+.card { background: #fff; border-radius: 8px; padding: 14px 18px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-left: 4px solid #94a3b8; }
+.card.severity-Critical { border-left-color: #dc2626; }
+.card.severity-Major { border-left-color: #ea580c; }
+.card.severity-Minor { border-left-color: #ca8a04; }
+.card.severity-Advisory { border-left-color: #2563eb; }
+.card.kind-verified { border-left-color: #10b981; }
+.card.kind-cross { border-left-color: #7c3aed; }
+.card.status-Accept { opacity: .55; }
+.card.status-Ignore { opacity: .35; }
+.card-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+.badge.Critical { background: #dc2626; }
+.badge.Major { background: #ea580c; }
+.badge.Minor { background: #ca8a04; }
+.badge.Advisory { background: #2563eb; }
+.badge.Informational { background: #64748b; }
+.badge.Verified { background: #10b981; }
+.badge.Cross { background: #7c3aed; }
+.rule-id { font-family: monospace; font-size: .82rem; color: #475569; }
+.domain-tag { font-size: .72rem; background: #e2e8f0; color: #475569; padding: 1px 7px; border-radius: 3px; }
+.scope-tag { font-size: .72rem; font-weight: 600; padding: 1px 7px; border-radius: 3px; }
+.scope-Schematic { background: #ede9fe; color: #5b21b6; }
+.scope-Board { background: #dcfce7; color: #166534; }
+.card-summary { margin-top: 6px; font-size: .92rem; }
+.card-details { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: .85rem; color: #475569; display: none; }
+.card-details.open { display: block; }
+.card-details dt { font-weight: 600; margin-top: 10px; color: #334155; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+.card-details dd { margin-left: 0; margin-top: 4px; }
+.card-details dd p.para { margin: 0 0 8px; }
+.card-details dd p.para:last-child { margin-bottom: 0; }
+.card-details dd p { margin-bottom: 4px; }
+.card-details ul { margin-left: 24px; margin-top: 4px; }
+.evidence-table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: .82rem; background: #fafbfc; border: 1px solid #e2e8f0; border-radius: 4px; overflow: hidden; }
+.evidence-table th { background: #f1f5f9; text-align: left; padding: 5px 10px; font-weight: 600; color: #334155; font-size: .76rem; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid #e2e8f0; }
+.evidence-table td { padding: 5px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.evidence-table tr:last-child td { border-bottom: none; }
+.evidence-table .verdict { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: .72rem; font-weight: 600; text-transform: uppercase; }
+.evidence-table .verdict-ok { background: #dcfce7; color: #166534; }
+.evidence-table .verdict-marginal { background: #fef3c7; color: #92400e; }
+.evidence-table .verdict-fail { background: #fee2e2; color: #991b1b; }
+.evidence-table .verdict-unverified { background: #e0e7ff; color: #3730a3; }
+.evidence-table .verdict-na { background: #f1f5f9; color: #64748b; }
+.evidence-table .source { color: #64748b; font-size: .78rem; font-family: monospace; }
+.evidence-notes { margin-top: 6px; }
+.evidence-notes li { margin-left: 18px; font-size: .82rem; }
+.evidence-notes .source { color: #64748b; font-size: .76rem; font-family: monospace; }
+.evidence-thumb { max-width: 200px; max-height: 160px; display: block; margin: 4px 0; border: 1px solid #cbd5e1; border-radius: 3px; cursor: zoom-in; }
+.source-docs .evidence-thumb { max-width: 80px; max-height: 60px; display: inline-block; margin: 2px 6px -4px 0; vertical-align: middle; }
+.toggle-details { background: none; border: none; color: #2563eb; cursor: pointer; font-size: .8rem; margin-top: 4px; padding: 0; }
+.toggle-details:hover { text-decoration: underline; }
+.actions { display: flex; gap: 4px; margin-left: auto; }
+.actions button { padding: 3px 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font-size: .78rem; cursor: pointer; font-weight: 500; }
+.actions button:hover { background: #f1f5f9; }
+.actions button.active-Open { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+.actions button.active-Accept { background: #dcfce7; border-color: #86efac; color: #166534; }
+.actions button.active-Ignore { background: #f1f5f9; border-color: #94a3b8; color: #64748b; }
+.storage-note { color: #9a3412; font-size: .85rem; font-weight: 600; margin-bottom: 8px; }
+.empty { text-align: center; padding: 40px; color: #94a3b8; font-size: .95rem; }
+.summary-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: .85rem; }
+.summary-table th { background: #f1f5f9; text-align: left; padding: 8px 12px; font-weight: 600; color: #334155; border-bottom: 2px solid #e2e8f0; }
+.summary-table td { padding: 6px 12px; border-bottom: 1px solid #e2e8f0; }
+.summary-table tr:last-child td { border-bottom: none; }
+.summary-table .sev-badge { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+.summary-table .sev-badge.Critical { background: #dc2626; }
+.summary-table .sev-badge.Major { background: #ea580c; }
+.summary-table .sev-badge.Minor { background: #ca8a04; }
+.summary-table .sev-badge.Advisory { background: #2563eb; }
+.summary-table .mono { font-family: monospace; font-size: .82rem; color: #475569; }
+.source-docs { background: #fff; padding: 10px 16px; border-radius: 8px; margin-bottom: 16px; font-size: .82rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.source-docs h3 { font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: #64748b; margin-bottom: 6px; }
+.source-docs ul { list-style: none; }
+.source-docs li { padding: 2px 0; font-family: monospace; color: #334155; }
+.source-docs .kind { display: inline-block; min-width: 100px; color: #64748b; font-size: .75rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>ThomsonLint Review — <span id="projectName"></span></h1>
+    <div class="meta">Review date: <span id="reviewDate"></span></div>
+    <div class="meta" id="designVersion"></div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div id="sourceDocs"></div>
+  <div id="summaryTable"></div>
+  <div class="toolbar">
+    <label>Domain</label>
+    <select id="filterDomain"><option value="">All</option></select>
+    <label>Severity</label>
+    <select id="filterSeverity"><option value="">All</option></select>
+    <label>Status</label>
+    <select id="filterStatus"><option value="">All</option><option>Open</option><option>Accept</option><option>Ignore</option></select>
+    <div class="toolbar-right">
+      <button class="btn-sm" id="btnReset">Reset All</button>
+      <button class="btn-sm" id="btnExport">Export Summary</button>
+      <button class="btn-sm" id="btnExportFile" title="Save a copy of this report with the current Open/Accept/Ignore statuses built in, to share">Export File</button>
+    </div>
+  </div>
+  <div id="storageNote" class="storage-note"></div>
+  <div id="findings"></div>
+  <div id="verifiedSection"></div>
+  <div id="crossSection"></div>
+</div>
+<script>
+const EMBEDDED = {"exported_at":"2026-12-26T20:45:05Z","statuses":{"SCH_FET_001, SCH_IC_001~goklxo":"Accept","SCH_FLOAT_001, SCH_IC_001~1b24up8":"Accept","PWR_DECPL_001, SCH_IC_001~1ug3g45":"Accept","PWR_DECPL_001~1nky6po":"Accept","SCH_NET_001, PWR_INPUT_001~2sfs3w":"Open","SCH_VAL_001, SCH_IC_001~boxpuw":"Ignore","PWR_DECPL_001, SCH_IC_001~1dxs6jq":"Accept","SCH_LVL_001~1nuofxz":"Accept","EMC_ESD_001~1uw0g99":"Accept","DFM_BOM_001, SCH_SYMBOL_001~9cjtcp":"Accept","SCH_NET_004~13kj6u2":"Accept","SCH_FLOAT_001~17nq98q":"Accept","PWR_BATT_001~11ska6g":"Accept","SCH_NET_002~1x2aicy":"Accept"}};
+// Issue #31: "Export File" saves this page with the statuses written into the
+// line above. The copy is taken now, before anything is rendered into the page.
+const PRISTINE_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const FINDINGS_DATA = {"project_name": "MCU_-_NRF9160", "review_date": "2026-12-26", "export_date": "12/26/2026 08:41 PM", "review_scope": "schematic", "source_documents": [{"path": "exports/MCU_-_NRF9160/MCU_-_NRF9160-thomson-export-sch.json", "kind": "schematic_export", "label": "Schematic export"}, {"path": "exports/MCU_-_NRF9160/MCU_-_NRF9160-thomson-export-erc.json", "kind": "other", "label": "ERC export"}, {"path": "exports/MCU_-_NRF9160/MCU_-_NRF9160-img-sch-p1.png", "kind": "image", "label": "Sheet 1 render"}, {"path": "exports/MCU_-_NRF9160/MCU_-_NRF9160-img-sch-p2.png", "kind": "image", "label": "Sheet 2 render"}, {"path": "exports/_shared/datasheets/MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf", "kind": "datasheet", "label": "nRF9160 Hardware Integration Guide"}, {"path": "exports/_shared/datasheets/MCU - NRF9160 - LGA-102 - NA.pdf", "kind": "datasheet", "label": "nRF9160 Product Specification"}, {"path": "exports/_shared/datasheets/MOSFET-Array - NDC7001C - SuperSOT-6 - C274602.pdf", "kind": "datasheet", "label": "NDC7001C"}, {"path": "exports/_shared/datasheets/Charger - MCP73831-2ATI_MC - DFN-8 - C635036.pdf", "kind": "datasheet", "label": "MCP73831"}, {"path": "exports/_shared/datasheets/Load-Switch - MIC94092YC6-TR - SC-70-6 - C626243.pdf", "kind": "datasheet", "label": "MIC94092"}, {"path": "exports/_shared/datasheets/RTC - PCF85063ATL_1,118 - HXSON10 - C404360.pdf", "kind": "datasheet", "label": "PCF85063A"}, {"path": "exports/_shared/datasheets/Sensor - LIS2DH12TR - LGA-12 - C110926.pdf", "kind": "datasheet", "label": "LIS2DH12"}, {"path": "exports/_shared/datasheets/Crystal - ABS07AIG-32.768KHZ-7-T - ABS07 - C6277873.pdf", "kind": "datasheet", "label": "ABS07AIG"}, {"path": "exports/_shared/datasheets/Inductor 39nH - CE201210-39NJ - 0805 - C2048462.pdf", "kind": "datasheet", "label": "CE201210"}, {"path": "exports/_shared/datasheets/LED - LTST-C190TBKT - 0603 - C125096.pdf", "kind": "datasheet", "label": "LTST-C190TBKT"}, {"path": "exports/_shared/datasheets/LED - LTST-C190KSKT - 0603 - C125095.pdf", "kind": "datasheet", "label": "LTST-C190KSKT"}, {"path": "exports/_shared/datasheets/TVS - SP0504BAHTG - SOT-23-5 - NA.pdf", "kind": "datasheet", "label": "SP050xBA family (SP0504BAHTG)"}, {"path": "exports/_shared/datasheets/Switch - DTSM-25R-V-T_R - SMD - C4364283.pdf", "kind": "datasheet", "label": "DTSM-25R"}, {"path": "exports/_shared/datasheets/Capacitor - CGA4J1X7R1H475K125AC - 0805 - C2182133.pdf", "kind": "datasheet", "label": "CGA4J1X7R1H475K125AC"}, {"path": "exports/_shared/datasheets/Capacitor - CGA2B3X5R1H104K050BB - 0402 - C2168987.pdf", "kind": "datasheet", "label": "CGA2B3X5R1H104K050BB"}, {"path": "exports/_shared/datasheets/Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf", "kind": "datasheet", "label": "AC0402 10k"}, {"path": "exports/_shared/datasheets/Resistor - AC0402FR-7W330RL - 0402 - NA.pdf", "kind": "datasheet", "label": "AC0402 330R"}], "issues": [{"domain": "HighSpeed", "severity": "Major", "scope": "Schematic", "rule_id": ["COMP_RF_001", "EMC_ANT_001", "SCH_VAL_001"], "summary": "LTE matching network C1/C2/L1 mismatches the antenna port.", "component_id": ["C1", "C2", "L1", "J3", "U1"], "net_id": ["ANTENNA_GSM", "N$1"], "description": "The GSM Antenna block joins U1's 50 Ω LTE port (ANT, pin 61) to the coaxial connector J3. Nordic asks for a 50 Ω load, VSWR 2:1 recommended and 3:1 at worst.\n\nC2 (15 pF) shunts ANTENNA_GSM to GND at U1, C1 (15 pF) is in series, and L1 (39 nH) shunts N$1 to GND at J3. This is unchanged from the previous capture.\n\nWith a 50 Ω cable and antenna on J3, U1 sees about 3 - j12 Ω at 850 MHz, a VSWR of about 17:1 and about 6.8 dB lost both ways. Higher bands are worse: C2's reactance falls further, and L1 (CE201210-39NJ) has a minimum self-resonant frequency of only 1000 MHz, so above that it is no longer an inductor. Bourns also marks the CE201210 series as not recommended for new designs.", "evidence": [{"note": "ANTENNA_GSM = U1.ANT, C1.1, C2.2; N$1 = C1.2, L1.1, J3.1; C2.1, L1.2, J3.2/3 on GND.", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"label": "Reactances at 850 MHz", "design": "ω = 2π × 850 MHz = 5.341e9 rad/s; X(15 pF) = 1 / (5.341e9 × 15e-12) = 12.48 Ω; X(39 nH) = 5.341e9 × 39e-9 = 208.3 Ω", "verdict": "n/a", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"label": "Impedance seen by U1 ANT", "design": "50 Ω ∥ j208.3 Ω: Y = 0.02 - j0.004801 S → Z = 47.27 + j11.35 Ω; + C1 (-j12.48 Ω) → 47.27 - j1.13 Ω; Y = 0.02114 + j0.00051 S; + C2 (+j0.0801 S) → 0.02114 + j0.0806 S → Z = 3.05 - j11.6 Ω", "verdict": "fail", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"label": "VSWR at U1 ANT", "datasheet": "2:1 recommended, 3:1 acceptable", "design": "|Γ| = |(3.05 - j11.6) - 50| / |(3.05 - j11.6) + 50| = 48.36 / 54.30 = 0.891; VSWR = 1.891 / 0.109 = 17.3; mismatch loss = -10·log(1 - 0.891²) = -10·log(0.206) = 6.8 dB", "verdict": "fail", "source": "MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf p.11"}, {"label": "L1 self-resonant frequency", "datasheet": "CE201210-39NJ: SRF 1000 MHz min, 39 nH ±5 %", "design": "Shunt element on an LTE port that also carries bands above 1 GHz", "verdict": "fail", "source": "Inductor 39nH - CE201210-39NJ - 0805 - C2048462.pdf p.1"}, {"note": "Bourns: 'This series is currently available but not recommended for new designs.'", "source": "Inductor 39nH - CE201210-39NJ - 0805 - C2048462.pdf p.1"}, {"note": "GSM Antenna block as drawn: C2 shunt, C1 series, L1 shunt at J3.", "source": "MCU_-_NRF9160-img-sch-p2.png — GSM Antenna block"}], "recommended_actions": ["Fit C1 as a 0 Ω link and mark C2 and L1 DNP, keeping the π footprints, until the network is tuned with a VNA on the finished board and antenna.", "If a shunt inductor is kept after tuning, choose an RF chip inductor whose SRF is well above the highest LTE band used, from a series that is not end-of-life."]}, {"domain": "Power", "severity": "Major", "scope": "Schematic", "rule_id": ["SCH_NET_001", "PWR_INPUT_001"], "summary": "Supply nets have no source or connector.", "component_id": ["IC3", "IC4", "IC1", "IC2", "U1", "U2"], "net_id": ["+3V3-REGULATED", "VBUS", "VBAT"], "description": "The board needs a 3.3 V rail, a charger input and a battery. The Charger block notes 'Battery: 1S Li-ion ≥ 300mAh'.\n\n- +3V3-REGULATED: only loads (U1, IC1, IC2, U2, C5, C6, C9-C11, pull-ups, LED resistors); no regulator or connector.\n- VBUS: only IC3 VDD and C8; no USB or power connector.\n- VBAT: only IC3 VBAT, C12, R8 and IC4; no battery connector, and nothing makes 3.3 V from the battery.\n\nIf this design is laid out as a board on its own, nothing on it gets power and the battery cannot be connected. If it is meant to sit inside a parent design, the parent must provide all three, and the schematic does not say so.", "evidence": [{"note": "+3V3-REGULATED = C9.2, C10.2, C11.2, U1.VDD1/VDD2/VDD_GPIO, R13.2, IC1.VIN, U2.VDD/VDD_IO, C5.2, R2.2, R3.1, R4.1, R7.1, R11.1, IC2.VDD, R5.1, C6.1.", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"note": "VBUS = IC3.VDD_1, IC3.VDD_2, C8.1. VBAT = IC3.VBAT_1, IC3.VBAT_2, C12.1, R8.1, IC4.S2. No connector, regulator or port is on any of the three.", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"note": "VBUS and VBAT are plain labels at the Charger block; +3V3-REGULATED is a supply symbol only.", "source": "MCU_-_NRF9160-img-sch-p2.png — Charger block"}], "recommended_actions": ["Add the power input (USB or a connector, with protection), a battery connector, and a regulator from VBAT/VBUS to +3V3-REGULATED.", "Or, if this is a sub-design, add a note on sheet 2 naming the parent design and the connector that provides each of +3V3-REGULATED, VBUS and VBAT."]}, {"domain": "Analog", "severity": "Minor", "scope": "Schematic", "rule_id": ["SCH_FET_001", "AN_ADC_001"], "summary": "Battery switch IC4 may stay off at low battery.", "component_id": ["IC4", "R8", "R9", "R10", "R12", "U1"], "net_id": ["VBAT", "VBAT_MEAS_EN", "VBAT_MEAS", "N$13", "N$15"], "description": "The Battery Measurement block connects the R10/R9 divider to the battery only while U1 drives VBAT_MEAS_EN high. The wiring is now correct: Q1 (N) pulls the gate of Q2 (P) low, and Q2 switches VBAT onto the divider.\n\nWhen Q2 is on, its gate-source voltage is the battery voltage itself. The NDC7001C's P-channel threshold can be as high as -3.5 V (at -250 µA), and a 1S Li-ion cell runs down to about 3 V.\n\nNear the end of discharge a worst-case Q2 may conduct only partly or not at all, so the ADC reads low or zero exactly when the battery reading matters most.", "evidence": [{"note": "VBAT = IC4.S2 (Q2 source); N$13 = IC4.D1, IC4.G2, R8.2 (R8 to VBAT keeps Q2 off); IC4.S1 on GND; VBAT_MEAS_EN = U1.P0.25, IC4.G1, R12.1 (R12 to GND); N$15 = IC4.D2, R10.1; VBAT_MEAS = R10.2, R9.1, U1.P0.20.", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"label": "Q2 gate threshold", "datasheet": "VGS(th) -1 / -1.9 / -3.5 V (min/typ/max) at ID = -250 µA", "design": "VGS = -VBAT, i.e. -3.0 V to -4.2 V", "margin": "-0.5 V short at VBAT = 3.0 V with a max-threshold part", "verdict": "marginal", "source": "MOSFET-Array - NDC7001C - SuperSOT-6 - C274602.pdf p.2"}, {"label": "Q1 gate threshold", "datasheet": "VGS(th) 1 / 2.1 / 2.5 V at 250 µA", "design": "VGS = 3.3 V from P0.25; Q1 only sinks R8's 4.2 V / 100 kΩ = 42 µA", "verdict": "ok", "source": "MOSFET-Array - NDC7001C - SuperSOT-6 - C274602.pdf p.2"}, {"label": "Divider output", "design": "VBAT_MEAS = VBAT × R9 / (R10 + R9) = 4.20 V × 100 k / 200 k = 2.10 V max; divider current 4.20 V / 200 kΩ = 21 µA", "verdict": "ok", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"note": "Battery Measurement block as drawn.", "source": "MCU_-_NRF9160-img-sch-p2.png — Battery Measurement block"}], "recommended_actions": ["Replace IC4 with a complementary pair whose P-channel VGS(th) max is well below 3 V (e.g. ≤ 1.5 V), keeping the same wiring; or confirm by measurement at VBAT = 3.0 V that the chosen lot switches fully."]}, {"domain": "Analog", "severity": "Minor", "scope": "Schematic", "rule_id": ["SCH_DRIVE_001"], "summary": "Blue status LED D2 may barely light from 3.3 V.", "component_id": ["D2", "R11", "U1"], "net_id": ["LED_STATUS", "N$9", "+3V3-REGULATED"], "description": "The Status LED D2 is driven by U1 P0.03 sinking current from +3V3-REGULATED through R11 (330 Ω).\n\nD2 is a blue InGaN LED (LTST-C190TBKT) with a forward voltage of 2.80-3.80 V at 20 mA; its I-V curve shows almost no current below about 3.0 V. Only 3.3 V is available for the LED, R11 and the GPIO's own drop.\n\nEven the lowest forward-voltage bin gets about 1.5 mA; parts from the higher bins (above 3.2 V) may stay dark.", "evidence": [{"label": "D2 forward voltage", "datasheet": "VF 2.80 min, 3.80 max at IF = 20 mA; bins D7 2.80-3.00 V up to D11 3.60-3.80 V", "design": "3.3 V supply", "verdict": "fail", "source": "LED - LTST-C190TBKT - 0603 - C125096.pdf p.4"}, {"note": "Fig.2 (IF vs VF): current starts at about 3.0 V.", "source": "LED - LTST-C190TBKT - 0603 - C125096.pdf p.6"}, {"label": "Best-case LED current", "design": "I = (3.3 V - 2.80 V) / 330 Ω = 0.50 / 330 = 1.52 mA, before the GPIO's low-level drop", "verdict": "marginal", "source": "LED - LTST-C190TBKT - 0603 - C125096.pdf p.5"}, {"note": "LED_STATUS = U1.P0.03, D2.K; N$9 = R11.2, D2.A; R11.1 on +3V3-REGULATED.", "source": "MCU_-_NRF9160-thomson-export-sch.json"}], "recommended_actions": ["Use a lower forward-voltage (AlInGaP) LED for D2, e.g. the LTST-C190KSKT already fitted as D1 (VF 1.8-2.4 V), or another AlInGaP colour; R11 = 330 Ω (E24) then gives about (3.3 - 1.9) / 330 = 4.2 mA.", "If blue is required, power D2 from a rail at least 1 V above its forward voltage and switch it with a transistor."]}, {"domain": "Power", "severity": "Minor", "scope": "Schematic", "rule_id": ["PWR_BATT_001"], "summary": "Charge current exceeds 1C for the noted 300 mAh cell.", "component_id": ["R6", "IC3"], "net_id": ["N$10", "VBAT"], "description": "R6 sets the MCP73831's charge current. The Charger block note says 'Battery: 1S Li-ion ≥ 300mAh'.\n\nR6 = 2 kΩ gives about 500 mA, which is 1.67C for the smallest cell the note allows.\n\nMost small Li-ion cells are rated for 0.5C-1C charging, so a 300 mAh cell would be charged faster than its maker allows, shortening its life and heating it.", "evidence": [{"label": "Charge current from R6", "datasheet": "IREG = 1000 V / RPROG", "design": "1000 V / 2.0 kΩ = 0.500 A", "verdict": "n/a", "source": "Charger - MCP73831-2ATI_MC - DFN-8 - C635036.pdf p.15"}, {"label": "Charge rate for the noted minimum cell", "design": "0.500 A / 0.300 Ah = 1.67C", "verdict": "marginal", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"note": "Note on sheet 2 at the Charger block: 'Battery: 1S Li-ion ≥ 300mAh'.", "source": "MCU_-_NRF9160-img-sch-p2.png — Charger block"}], "recommended_actions": ["Change R6 to 3.32 kΩ (E96) → 1000 V / 3.32 kΩ = 301 mA = 1.0C for a 300 mAh cell; or change the note to the cell actually used (e.g. `Battery: 1S Li-ion ≥ 500mAh, 1C charge`)."]}, {"domain": "Power", "severity": "Minor", "scope": "Schematic", "rule_id": ["PWR_BATT_001"], "summary": "Battery has no temperature sensing or cell protection.", "component_id": ["IC3"], "net_id": ["VBAT"], "description": "IC3 charges a 1S Li-ion cell on VBAT.\n\nThe MCP73831 has no thermistor input, and the design has no protection IC and no note saying a protected cell is required.\n\nThe cell can be charged when too hot or too cold, and nothing guards it against over-discharge or a short.", "evidence": [{"label": "MCP73831 pins", "datasheet": "VDD, VBAT, STAT, VSS, PROG only", "design": "no thermistor, no protection IC", "verdict": "marginal", "source": "Charger - MCP73831-2ATI_MC - DFN-8 - C635036.pdf p.11"}, {"note": "VBAT = IC3.VBAT_1/2, C12, R8, IC4.S2 only.", "source": "MCU_-_NRF9160-thomson-export-sch.json"}], "recommended_actions": ["Add `Battery: protected cell (PCM) required` to the Charger note, or add a protection IC and a charger with an NTC input."]}, {"domain": "HighSpeed", "severity": "Advisory", "scope": "Schematic", "rule_id": ["COMP_IND_003", "COMP_RF_001"], "summary": "GPS bias-tee choke L2 is a power inductor.", "component_id": ["L2", "C3", "C4", "J2", "IC1"], "net_id": ["N$2", "N$4", "GPS"], "description": "L2 feeds the active GPS antenna on J2 with 3.3 V from IC1, and must block the 1575 MHz GPS signal so it does not leak into C3.\n\nL2 is a Würth WE-MAIA 68 nH metal-alloy power inductor (7843835400068). Its self-resonant frequency could not be checked: the datasheet download was refused.\n\nIf its SRF is below about 1.6 GHz, part of the received GPS signal is shunted to ground through C3.", "evidence": [{"label": "L2 SRF", "datasheet": "not available", "design": "7843835400068, 68 nH", "verdict": "unverified", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"note": "N$4 = L2.1, J2.1, C4.2 (C4 to U1 GPS); N$2 = L2.2, IC1.VOUT, C3.2.", "source": "MCU_-_NRF9160-thomson-export-sch.json"}], "recommended_actions": ["Confirm L2's SRF is above 1.6 GHz, or use an RF chip inductor of 47-68 nH (E12) with an SRF above 2 GHz."]}, {"domain": "Documentation", "severity": "Advisory", "scope": "Schematic", "rule_id": ["SCH_NET_003"], "summary": "GSM antenna note names a supply that is not there.", "component_id": ["J3", "L1"], "description": "Each antenna block has a note 'Antenna supply voltage: 3.3V ± 0.3V / Antenna current rating: 15mA'. It fits the GPS block, where IC1 and L2 power the active antenna on J2.\n\nThe same note sits in the GSM Antenna block, but J3 has no DC feed, and L1 shorts its centre pin to GND at DC.\n\nAn active LTE antenna fitted on the strength of the note would get no power; the note is probably a copy of the GPS one.", "evidence": [{"note": "Two identical notes on sheet 2 (layer 98): x 60.96 / y 104.14 (GPS block) and x 238.76 / y 102.87 (GSM block). N$1 = C1.2, L1.1, J3.1; L1.2 on GND.", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"note": "Note visible at the bottom of the GSM Antenna block.", "source": "MCU_-_NRF9160-img-sch-p2.png — GSM Antenna block"}], "recommended_actions": ["Delete the note from the GSM Antenna block, or replace it with `Passive antenna, 50 Ω`."]}, {"domain": "DFM", "severity": "Advisory", "scope": "Schematic", "rule_id": ["DFM_BOM_001", "DFM_LIB_001"], "summary": "Library attributes are wrong or empty on several parts.", "component_id": ["Y1", "L2", "J2", "J3", "U2", "IC5"], "description": "Part attributes feed the BOM and anyone reading the schematic.\n\n- Y1: DESCRIPTION says 'Oven Controlled Crystal Oscillator 100MHz +/-150ppm Sinewave 12V 5-Pin Through Hole'; the part is the ABS07AIG 32.768 kHz SMD crystal.\n- L2: DESCRIPTION says 'L = 0.068 H'; it is 0.068 µH (68 nH).\n- J2, J3: HEIGHT is 'mm' with no number.\n- U2: description is empty and the device name is 'LIS2DH12TRLIS2DH12TR'.\n- IC5: DESCRIPTION says '0.225W peak'; 0.225 W is the SOT23-5 package power dissipation, not a peak pulse rating.\n\nThe circuit is unaffected, but the BOM and the parts list mislead whoever orders or checks them.", "evidence": [{"note": "Attributes as exported for Y1, L2, J2, J3, U2, IC5.", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"label": "Y1 part", "datasheet": "ABS07AIG 32.768 kHz tuning-fork crystal, 3.2 × 1.5 mm", "design": "description: 100 MHz OCXO", "verdict": "fail", "source": "Crystal - ABS07AIG-32.768KHZ-7-T - ABS07 - C6277873.pdf p.1"}, {"label": "IC5 0.225 W", "datasheet": "Package power dissipation SOT23-5: 0.225 W (absolute maximum)", "design": "description: '0.225W peak'", "verdict": "fail", "source": "TVS - SP0504BAHTG - SOT-23-5 - NA.pdf p.2"}], "recommended_actions": ["Fix Y1's DESCRIPTION to the ABS07AIG 32.768 kHz crystal.", "Fix L2's DESCRIPTION to 0.068 µH.", "Fill in or remove HEIGHT on J2 and J3.", "Add a DESCRIPTION to U2 and fix its device name in the library.", "Change IC5's DESCRIPTION to state the 0.225 W as package dissipation."]}, {"domain": "Thermal", "severity": "Advisory", "scope": "Schematic", "rule_id": ["PROD_ENV_001"], "summary": "LEDs and SIM ESD array have a narrower temperature range.", "component_id": ["D1", "D2", "IC5", "Y1"], "description": "This controller belongs to a car project, and most parts were chosen as automotive grade (AEC-Q200 passives; Y1 rated -40 to +125 °C). The design does not state its operating temperature.\n\n- D2 (LTST-C190TBKT): -20 to +80 °C.\n- D1 (LTST-C190KSKT): -30 to +85 °C.\n- IC5 (SP0504BAHTG): -40 to +85 °C.\n\nInside a parked car these limits can be exceeded, so these three parts set the board's real temperature range.", "evidence": [{"label": "D2 operating temperature", "datasheet": "-20 to +80 °C", "design": "ambient not stated", "verdict": "unverified", "source": "LED - LTST-C190TBKT - 0603 - C125096.pdf p.2"}, {"label": "D1 operating temperature", "datasheet": "-30 to +85 °C", "design": "ambient not stated", "verdict": "unverified", "source": "LED - LTST-C190KSKT - 0603 - C125095.pdf p.3"}, {"label": "IC5 operating temperature", "datasheet": "-40 to +85 °C", "design": "ambient not stated", "verdict": "unverified", "source": "TVS - SP0504BAHTG - SOT-23-5 - NA.pdf p.2"}, {"label": "Y1 operating temperature", "datasheet": "-40 to +125 °C, AEC-Q200", "design": "for comparison", "verdict": "ok", "source": "Crystal - ABS07AIG-32.768KHZ-7-T - ABS07 - C6277873.pdf p.1"}], "recommended_actions": ["Add a note on sheet 1 with the required range, e.g. `Operating temperature: -40 to +85 °C`.", "If the range goes beyond +80 °C, choose automotive-grade LEDs and an ESD array rated for it."]}, {"domain": "DFT", "severity": "Advisory", "scope": "Schematic", "rule_id": ["DFT_SWD_001"], "summary": "SWD connector has no VTref or reset pin.", "component_id": ["DBG_SWD", "U1", "S1"], "net_id": ["SWDIO", "SWCLK", "!RESET"], "description": "DBG_SWD is used to program and debug U1.\n\nIt carries only SWDIO (pin 1), GND (pin 2) and SWCLK (pin 3). !RESET goes only to U1 NRESET and the button S1.\n\nProbes such as J-Link need VTref to set their I/O level, and cannot reset a stuck target without nRESET.", "evidence": [{"note": "SWDIO = U1.SWDIO, DBG_SWD.1; SWCLK = U1.SWDCLK, DBG_SWD.3; DBG_SWD.2 on GND; !RESET = U1.NRESET, S1.COM_1/COM_2.", "source": "MCU_-_NRF9160-thomson-export-sch.json"}], "recommended_actions": ["Use a connector with VTref (+3V3-REGULATED) and nRESET as well, e.g. the 10-pin 1.27 mm Cortex debug header, or a 5-pin JST-SH."]}], "verified_checks": [{"domain": "DFT", "summary": "ERC ran at capture and is clean.", "rule_id": "DFT_DRC_001", "evidence": [{"label": "ERC", "design": "ran_at_capture true, results_current true, 0 errors, 0 approved", "verdict": "ok", "source": "MCU_-_NRF9160-thomson-export-erc.json"}]}, {"domain": "Schematic", "summary": "Fixes since the previous review are in place.", "rule_id": ["PWR_DECPL_001", "SCH_FLOAT_001", "SCH_FET_001", "EMC_ESD_001", "SCH_NET_002", "SCH_NET_004"], "evidence": [{"label": "ENABLE", "datasheet": "Connect to VDD1 to enable the module", "design": "N$14: U1.ENABLE to +3V3-REGULATED through R13 10 kΩ", "verdict": "ok", "source": "MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf p.10"}, {"label": "VDD1 / VDD2 / VDD_GPIO decoupling", "datasheet": "4.7 µF on each (reference circuit)", "design": "C9, C10, C11 4.7 µF 50 V X7R on +3V3-REGULATED at U1", "verdict": "ok", "source": "MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf p.17"}, {"label": "DEC0 capacitor", "datasheet": "47 µF", "design": "C7 47 µF 10 V X7S 1210 (N$8 = U1.DEC0, C7.1)", "verdict": "ok", "source": "MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf p.8"}, {"label": "Charger VDD bypass", "datasheet": "≥ 4.7 µF", "design": "C8 4.7 µF 50 V X7R on VBUS", "verdict": "ok", "source": "Charger - MCP73831-2ATI_MC - DFN-8 - C635036.pdf p.11"}, {"label": "Charger VBAT bypass", "datasheet": "≥ 4.7 µF", "design": "C12 4.7 µF 50 V X7R on VBAT", "verdict": "ok", "source": "Charger - MCP73831-2ATI_MC - DFN-8 - C635036.pdf p.18"}, {"note": "IC4 is now a correct high-side switch (see the low-battery threshold issue); RTC_INT reaches U1 P0.00; VSYS is gone and IC2 runs from +3V3-REGULATED with the I2C pull-ups; SIM lines have IC5; nets renamed ACC_INT1 and LED_STATUS; unused GPIOs carry no-connect marks; U1 has its MPN and manufacturer.", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"label": "C8 / C9-C12 rating", "datasheet": "CGA4J1X7R1H475K125AC: 4.7 µF 50 V X7R 0805", "design": "on ≤ 5 V rails", "verdict": "ok", "source": "Capacitor - CGA4J1X7R1H475K125AC - 0805 - C2182133.pdf"}]}, {"domain": "EMC", "summary": "SIM ESD array IC5 fits the SIM lines.", "rule_id": "EMC_ESD_001", "evidence": [{"label": "Pinout", "datasheet": "SP0504BAHTG: pin 2 common, pins 1, 3, 4, 5 channels", "design": "A/K (pin 2) on GND; K_1 SIM_VCC, K_2 SIM_IO, K_3 SIM_RST, K_4 SIM_CLK", "verdict": "ok", "source": "TVS - SP0504BAHTG - SOT-23-5 - NA.pdf p.1"}, {"label": "Reverse standoff voltage", "datasheet": "5.5 V max (IR ≤ 1 µA)", "design": "SIM lines at 1.8 V (SIM_1V8)", "margin": "3.1×", "verdict": "ok", "source": "TVS - SP0504BAHTG - SOT-23-5 - NA.pdf p.2"}, {"label": "ESD level", "datasheet": "IEC 61000-4-2 contact 20 kV", "design": "user-inserted nano-SIM", "verdict": "ok", "source": "TVS - SP0504BAHTG - SOT-23-5 - NA.pdf p.2"}, {"label": "Capacitance", "datasheet": "30 pF typ at 2.5 V; about 40 pF near 1 V (Fig.)", "design": "SIM clock of a few MHz", "verdict": "ok", "source": "TVS - SP0504BAHTG - SOT-23-5 - NA.pdf p.3"}, {"note": "SIM ESD block next to the SIM connector J1, with TP1-TP4 on the same nets.", "source": "MCU_-_NRF9160-img-sch-p2.png — SIM ESD block"}]}, {"domain": "Schematic", "summary": "Cross-sheet nets join; no true single-pin nets.", "rule_id": "SCH_NET_002", "evidence": [{"note": "Every net in analysis.single_pin_nets has its other end on the other sheet under the same name (e.g. SIM_IO: U1 + J1 + TP4 + IC5; GPS: U1 + C4; RTC_INT: U1 + IC2 + R5; LNA_EN: U1 COEX0 + IC1 EN + R1).", "source": "MCU_-_NRF9160-thomson-export-sch.json"}]}, {"domain": "Schematic", "summary": "nRF9160 reserved, shield and unused pins are handled correctly.", "rule_id": "SCH_FLOAT_001", "evidence": [{"label": "Reserved pins", "datasheet": "Solder, but do not connect electrically", "design": "RES pins on no net", "verdict": "ok", "source": "MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf p.10"}, {"label": "GND / shield pins", "datasheet": "Connect to GND", "design": "SHIELD and GND pins on GND", "verdict": "ok", "source": "MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf p.8"}, {"note": "All unused U1 GPIOs, COEX1/2, AUX, MAGPIO, SDATA/SCLK/VIO and SIM_DET carry no-connect marks (marked_intentional true). Other unconnected pins are NC pins (IC1 pin 3, IC2 pin 8, IC3 pin 7), an unused connector contact (J1 VPP) or an output (U2 INT2).", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"note": "U1-B with no-connect marks on the unused GPIOs.", "source": "MCU_-_NRF9160-img-sch-p1.png — U1-B"}]}, {"domain": "Schematic", "summary": "SIM, SWD, RF and DEC0 pins map to the right nRF9160 pads.", "rule_id": "SCH_SYMBOL_001", "evidence": [{"label": "Pin numbers", "datasheet": "SIM_RST 43, SIM_CLK 46, SIM_IO 48, SIM_1V8 49, nRESET 32, SWDCLK 33, SWDIO 34, ANT 61, GPS 67, DEC0 13, ENABLE 101", "design": "pin_map identical", "verdict": "ok", "source": "MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf p.9"}, {"note": "Full pin list cross-checked against the module product specification's pin assignment.", "verdict": "unverified", "source": "MCU - NRF9160 - LGA-102 - NA.pdf"}]}, {"domain": "Power", "summary": "Charger IC3 regulates 4.20 V; STAT drives D1.", "rule_id": "PWR_BATT_001", "evidence": [{"label": "VREG (-2 option)", "datasheet": "4.168 / 4.20 / 4.232 V", "design": "MCP73831-2ATI", "verdict": "ok", "source": "Charger - MCP73831-2ATI_MC - DFN-8 - C635036.pdf p.3"}, {"label": "VDD range", "datasheet": "3.75-6 V, 7 V abs max", "design": "VBUS (5 V assumed, not stated)", "verdict": "ok", "source": "Charger - MCP73831-2ATI_MC - DFN-8 - C635036.pdf p.3"}, {"label": "STAT", "datasheet": "L charging, H complete, Hi-Z shutdown", "design": "STAT sinks D1 (yellow) from +3V3-REGULATED via R7 330 Ω", "verdict": "ok", "source": "Charger - MCP73831-2ATI_MC - DFN-8 - C635036.pdf p.15"}, {"label": "D1 current", "datasheet": "LTST-C190KSKT VF 1.8-2.4 V at 20 mA; DC max 30 mA", "design": "I ≈ (3.3 V - 1.9 V) / 330 Ω = 1.4 / 330 = 4.2 mA", "verdict": "ok", "source": "LED - LTST-C190KSKT - 0603 - C125095.pdf p.3"}, {"label": "D1 reverse voltage when charge is complete", "datasheet": "VR 5 V max", "design": "STAT high at VDD ≈ 5 V, anode at 3.3 V → 1.7 V reverse", "verdict": "ok", "source": "LED - LTST-C190KSKT - 0603 - C125095.pdf p.3"}]}, {"domain": "Analog", "summary": "RTC crystal Y1 is the 7 pF variant on IC2's oscillator.", "rule_id": ["HS_XTAL_001", "SCH_XTAL_001"], "evidence": [{"label": "Load capacitance", "datasheet": "Option '7' = 7 pF", "design": "ABS07AIG-32.768KHZ-7-T, no external load capacitors (N$6 = IC2.OSCO, Y1.1; N$7 = IC2.OSCI, Y1.2)", "verdict": "ok", "source": "Crystal - ABS07AIG-32.768KHZ-7-T - ABS07 - C6277873.pdf p.2"}, {"label": "ESR", "datasheet": "70 kΩ max (-40 to +85 °C), 80 kΩ max to +125 °C", "design": "IC2 oscillator limit not read this run", "verdict": "unverified", "source": "Crystal - ABS07AIG-32.768KHZ-7-T - ABS07 - C6277873.pdf p.1"}, {"note": "Firmware must select IC2's internal 7 pF load capacitance; the PCF85063A figures (CL options, max ESR) were not read this run.", "verdict": "unverified", "source": "RTC - PCF85063ATL_1,118 - HXSON10 - C404360.pdf"}, {"note": "IC2: CLKOE on GND (CLKOUT off, CLKOUT marked NC), !INT pulled up by R5 100 kΩ to RTC_INT, C6 100 nF on VDD.", "source": "MCU_-_NRF9160-thomson-export-sch.json"}]}, {"domain": "Analog", "summary": "Accelerometer U2 is strapped for I2C with SA0 low.", "rule_id": ["SCH_I2C_001", "SCH_STRAP_001"], "evidence": [{"note": "CS pulled to +3V3 by R2 100 kΩ (I2C mode); SDO/SA0 and RES on GND; INT1 to U1 P0.29 (ACC_INT1) through SJ3; INT2 is an output left open; C5 100 nF on VDD/VDD_IO. SDA/SCL pulled up by R4/R3 10 kΩ to +3V3-REGULATED, shared with IC2. The LIS2DH12 datasheet figures were not read this run.", "verdict": "unverified", "source": "Sensor - LIS2DH12TR - LGA-12 - C110926.pdf"}, {"label": "R3/R4 dissipation", "design": "P = 3.3² / 10 kΩ = 1.1 mW vs 1/8 W", "verdict": "ok", "source": "Resistor - AC0402FR-7W10KL - 0402 - C850723.pdf"}, {"label": "C5/C6 rating", "design": "100 nF 50 V X5R on 3.3 V", "verdict": "ok", "source": "Capacitor - CGA2B3X5R1H104K050BB - 0402 - C2168987.pdf"}]}, {"domain": "Power", "summary": "GPS antenna supply IC1 is switched by COEX0 with a defined off state.", "evidence": [{"note": "IC1 EN on LNA_EN = U1.COEX0 with R1 100 kΩ to GND; VIN on +3V3-REGULATED; VOUT feeds J2 through L2, with C3 56 pF to GND; C4 56 pF blocks DC towards U1 GPS. Antenna note: 3.3 V ± 0.3 V, 15 mA. The MIC94092 thresholds and output-capacitor guidance were not read this run.", "verdict": "unverified", "source": "Load-Switch - MIC94092YC6-TR - SC-70-6 - C626243.pdf"}, {"note": "GPS Antenna block as drawn.", "source": "MCU_-_NRF9160-img-sch-p2.png — GPS Antenna block"}]}, {"domain": "Schematic", "summary": "Reset button S1 pulls nRESET to GND.", "rule_id": "MS_RST_001", "evidence": [{"note": "S1 COM_1/COM_2 on !RESET (U1.NRESET), NO_1/NO_2 on GND.", "verdict": "ok", "source": "Switch - DTSM-25R-V-T_R - SMD - C4364283.pdf"}, {"label": "R7/R11 dissipation", "design": "≤ (3.3 V)² / 330 Ω = 33 mW worst case vs 1/8 W", "verdict": "ok", "source": "Resistor - AC0402FR-7W330RL - 0402 - NA.pdf"}]}, {"domain": "Visual", "summary": "Schematic renders reviewed.", "evidence": [{"note": "Sheet 1: U1 with R13 on ENABLE, C7 on DEC0, C9-C11 on the supply pins, no-connect marks on unused pins.", "source": "MCU_-_NRF9160-img-sch-p1.png"}, {"note": "Sheet 2: Reset, Status LED, GPS antenna, battery measurement, GSM antenna, accelerometer, charger, RTC, SIM, SIM ESD and debug blocks match the netlist.", "source": "MCU_-_NRF9160-img-sch-p2.png"}]}, {"domain": "Documentation", "summary": "Datasheets not available", "evidence": [{"note": "Würth 7843835400068 (L2): we-online.com refused the download (403). Save as 'exports/_shared/datasheets/Inductor 68nH - 7843835400068 - 4012 - NA.pdf'.", "verdict": "unverified", "source": "MCU_-_NRF9160-thomson-export-sch.json"}, {"note": "Long datasheets (nRF9160 product specification, PCF85063A, LIS2DH12, MIC94092) could not be text-read in this run; figures from them are marked unverified, except where the earlier run's page citations were reused.", "verdict": "unverified", "source": "MCU - NRF9160 - LGA-102 - NA.pdf"}, {"note": "C7 (CGA6P1X7S1A476M250AC), C1/C2 (CGA2B2C0G1H150J050BA), C3/C4 (CGA2B2C0G1H560J050BA), R1/R2/R5/R8-R10/R12 (AC0402FR-7W100KL) and R6 (AC0402FR-7W2KL) have no datasheet in the shared folder; their ratings were taken from the part attributes only.", "verdict": "unverified", "source": "MCU_-_NRF9160-thomson-export-sch.json"}]}], "cross_checks": [{"domain": "Power", "summary": "nRF9160 supply and reference-circuit comparison", "rule_id": ["PWR_DECPL_001", "SCH_IC_001", "SCH_FLOAT_001", "COMP_RF_001"], "evidence": [{"label": "VDD1/VDD2/VDD_GPIO caps", "datasheet": "4.7 µF each", "design": "C9, C10, C11 4.7 µF", "verdict": "ok", "source": "MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf p.17"}, {"label": "DEC0", "datasheet": "47 µF", "design": "C7 47 µF", "verdict": "ok", "source": "MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf p.8"}, {"label": "ENABLE", "datasheet": "to VDD1", "design": "R13 10 kΩ to +3V3-REGULATED", "verdict": "ok", "source": "MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf p.10"}, {"label": "VDD2 level", "datasheet": "same as VDD1", "design": "both +3V3-REGULATED", "verdict": "ok", "source": "MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf p.8"}, {"label": "LTE antenna port", "datasheet": "50 Ω, VSWR ≤ 3:1", "design": "about 17:1 at 850 MHz (see issue)", "verdict": "fail", "source": "MCU-Design-Guide - NRF9160 - LGA-102 - NA.pdf p.11"}, {"label": "3.3 V source", "datasheet": "VDD supply required", "design": "no regulator or input on +3V3-REGULATED (see issue)", "verdict": "fail", "source": "MCU_-_NRF9160-thomson-export-sch.json"}]}], "thomsonlint_source": {"branch": "main", "commit": "bb40519", "release": null}};
+const ISSUES = FINDINGS_DATA.issues || [];
+const VERIFIED = FINDINGS_DATA.verified_checks || [];
+const CROSS = FINDINGS_DATA.cross_checks || [];
+const SOURCES = FINDINGS_DATA.source_documents || [];
+const DESIGN_INFO = {"documents": [{"name": "MCU - NRF9160", "version": 12, "latest_version": 12, "saved_at": "2026-12-26T20:32:10Z", "saved_by": "Turbo Fredriksson", "file_id": "urn:adsk.wipprod:dm.lineage:iULL8Q_sT8y0bhG4JXQR-g", "version_id": "urn:adsk.wipprod:fs.file:vf.iULL8Q_sT8y0bhG4JXQR-g?version=12", "role": "Design", "available": true}, {"name": "MCU - NRF9160", "unsaved_changes": false, "version": 12, "latest_version": 12, "saved_at": "2026-12-26T20:32:08Z", "saved_by": "Turbo Fredriksson", "file_id": "urn:adsk.wipprod:dm.lineage:inbw1_MyTh-l2kgGDuLwkQ", "version_id": "urn:adsk.wipprod:fs.file:vf.inbw1_MyTh-l2kgGDuLwkQ?version=12", "project": "Gear Switch Controller", "available": true, "read_source": "MCU - NRF9160", "read_source_matches": true, "fusion_build": "2707.1.38", "unsaved_changes_at_end": false, "role": "Schematic"}], "files": ["MCU_-_NRF9160-thomson-export-erc.json", "MCU_-_NRF9160-thomson-export-sch.json"], "fingerprint": "sha256:a81e2c15734f2135"};
+// The report's own folder as findings paths spell it ("exports/<design>" or
+// "exports/<design>/history/<stamp>"), or null outside exports/.
+const REPORT_DIR = "exports/MCU_-_NRF9160";
+
+// The history/<stamp> folder name for a report in a run's history copy,
+// null for the live report in the export folder.
+const RUN_STAMP = null;
+
+const SEVERITY_ORDER = ["Critical", "Major", "Minor", "Advisory", "Informational"];
+// Triage statuses (issue #32). The live report keeps the original key, so its
+// statuses carry over from run to run; each history copy has its own, so
+// opening one never overwrites the live report's (or another run's).
+const liveKey = "thomsonlint-review-" + FINDINGS_DATA.project_name;
+// An exported file (#31) has its own key, so opening it changes nobody's own
+// statuses; it starts from the statuses it was exported with.
+// A browser may refuse storage (private window, policy, file:// setting). The
+// report still works then; it says that statuses won't be kept.
+let storageWorks = true;
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch(e) { storageWorks = false; return null; }
+}
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); } catch(e) { storageWorks = false; }
+}
+const storageKey = (RUN_STAMP ? liveKey + "@" + RUN_STAMP : liveKey)
+  + (EMBEDDED ? "!exported-" + EMBEDDED.exported_at : "");
+// The export fingerprint of the run the live statuses were last opened with.
+const liveFingerprintKey = liveKey + ":fingerprint";
+
+function loadStatuses() {
+  let raw = storageGet(storageKey);
+  if (raw === null && EMBEDDED) return Object.assign({}, EMBEDDED.statuses);
+  if (raw === null && RUN_STAMP && DESIGN_INFO.fingerprint
+      && storageGet(liveFingerprintKey) === DESIGN_INFO.fingerprint) {
+    // First open of the history copy of the run the live report shows:
+    // start from its statuses, and keep them, so a later run doesn't change them.
+    raw = storageGet(liveKey);
+    if (raw !== null) storageSet(storageKey, raw);
+  }
+  try { return JSON.parse(raw) || {}; } catch(e) { return {}; }
+}
+function saveStatuses(s) { storageSet(storageKey, JSON.stringify(s)); }
+if (!RUN_STAMP && !EMBEDDED && DESIGN_INFO.fingerprint) {
+  storageSet(liveFingerprintKey, DESIGN_INFO.fingerprint);
+}
+let statuses = loadStatuses();
+
+// An issue's triage key follows the issue, not its place in the list: the
+// rule plus a hash of its summary, with #2, #3 ... for exact repeats. The old
+// "rule:index" keys moved triage to another issue when a review reordered
+// its issues.
+function summaryHash(text) {
+  let h = 5381;
+  for (const ch of String(text || "")) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
+  return h.toString(36);
+}
+const ISSUE_KEYS = (() => {
+  const seen = {};
+  return ISSUES.map(issue => {
+    const base = ruleIdStr(issue.rule_id || "_") + "~" + summaryHash(issue.summary);
+    seen[base] = (seen[base] || 0) + 1;
+    return seen[base] > 1 ? base + "#" + seen[base] : base;
+  });
+})();
+function findingKey(issue, idx) { return ISSUE_KEYS[idx]; }
+
+// Statuses saved under the old "rule:index" keys move once to the new keys
+// of the issues at those positions, then the old keys are dropped.
+function migrateStatuses(s) {
+  let moved = false;
+  ISSUES.forEach((issue, idx) => {
+    const old = (issue.rule_id || "_") + ":" + idx;
+    if (s[old] !== undefined) {
+      if (s[ISSUE_KEYS[idx]] === undefined) s[ISSUE_KEYS[idx]] = s[old];
+      moved = true;
+    }
+  });
+  for (const k of Object.keys(s)) {
+    if (/^[^~]*:\d+$/.test(k)) { delete s[k]; moved = true; }
+  }
+  return moved;
+}
+if (migrateStatuses(statuses)) saveStatuses(statuses);
+
+function init() {
+  document.getElementById("projectName").textContent = FINDINGS_DATA.project_name;
+  document.getElementById("reviewDate").textContent = FINDINGS_DATA.export_date || FINDINGS_DATA.review_date || "N/A";
+  renderDesignVersion();
+
+  // Source documents block
+  if (SOURCES.length) {
+    const html = '<div class="source-docs"><h3>Source documents (' + SOURCES.length + ')</h3><ul>' +
+      SOURCES.map(s => {
+        const href = imageHrefFromSource(s.path);
+        const thumb = href ? renderImageThumb(href, s.label || s.path) : '';
+        return '<li><span class="kind">' + esc(s.kind || "—") + '</span>' + thumb + esc(s.path) + (s.label ? ' — ' + esc(s.label) : '') + '</li>';
+      }).join("") +
+      '</ul></div>';
+    document.getElementById("sourceDocs").innerHTML = html;
+  }
+
+  // Populate domain filter (across all sections)
+  const domains = [...new Set([...ISSUES, ...VERIFIED, ...CROSS].map(i => i.domain).filter(Boolean))].sort();
+  const domainSel = document.getElementById("filterDomain");
+  domains.forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = d; domainSel.appendChild(o); });
+
+  // Populate severity filter
+  const sevSel = document.getElementById("filterSeverity");
+  SEVERITY_ORDER.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; sevSel.appendChild(o); });
+
+  render();
+
+  domainSel.addEventListener("change", render);
+  sevSel.addEventListener("change", render);
+  document.getElementById("filterStatus").addEventListener("change", render);
+  document.getElementById("btnReset").addEventListener("click", () => { if(confirm("Reset all statuses to Open?")) { statuses = {}; saveStatuses(statuses); render(); } });
+  document.getElementById("btnExport").addEventListener("click", exportSummary);
+  document.getElementById("btnExportFile").addEventListener("click", exportFile);
+}
+
+function getStatus(key) { return statuses[key] || "Open"; }
+
+function render() {
+  const domainF = document.getElementById("filterDomain").value;
+  const sevF = document.getElementById("filterSeverity").value;
+  const statusF = document.getElementById("filterStatus").value;
+
+  const container = document.getElementById("findings");
+  container.innerHTML = "";
+
+  const counts = {total: 0, Critical: 0, Major: 0, Minor: 0, Advisory: 0, Informational: 0, Open: 0, Accept: 0, Ignore: 0};
+
+  const grouped = {};
+  SEVERITY_ORDER.forEach(s => grouped[s] = []);
+
+  ISSUES.forEach((issue, idx) => {
+    const key = findingKey(issue, idx);
+    const st = getStatus(key);
+    counts.total++;
+    counts[issue.severity] = (counts[issue.severity] || 0) + 1;
+    counts[st]++;
+
+    if (domainF && issue.domain !== domainF) return;
+    if (sevF && issue.severity !== sevF) return;
+    if (statusF && st !== statusF) return;
+
+    grouped[issue.severity || "Informational"].push({issue, idx, key, status: st});
+  });
+
+  document.getElementById("storageNote").textContent = storageWorks ? "" :
+    "This browser isn't keeping the statuses: they are lost when the page closes. Use Export File to save them.";
+
+  // Stats
+  const statsEl = document.getElementById("stats");
+  statsEl.innerHTML =
+    `<span class="stat">Issues: ${counts.total}</span>` +
+    SEVERITY_ORDER.filter(s => counts[s]).map(s => `<span class="stat ${s.toLowerCase()}">${s}: ${counts[s]}</span>`).join("") +
+    `<span class="stat">Open: ${counts.Open}</span>` +
+    `<span class="stat">Accepted: ${counts.Accept}</span>` +
+    `<span class="stat">Ignored: ${counts.Ignore}</span>` +
+    (VERIFIED.length ? `<span class="stat verified">Verified checks: ${VERIFIED.length}</span>` : "") +
+    (CROSS.length ? `<span class="stat cross">Cross checks: ${CROSS.length}</span>` : "");
+
+  // Summary table (issues only)
+  const tableEl = document.getElementById("summaryTable");
+  let thtml = '<table class="summary-table"><thead><tr><th>#</th><th>Severity</th><th>Rule ID</th><th>Summary</th></tr></thead><tbody>';
+  let rowNum = 0;
+  SEVERITY_ORDER.forEach(sev => {
+    ISSUES.forEach((issue, idx) => {
+      if (issue.severity !== sev) return;
+      const key = findingKey(issue, idx);
+      const st = getStatus(key);
+      if (domainF && issue.domain !== domainF) return;
+      if (sevF && issue.severity !== sevF) return;
+      if (statusF && st !== statusF) return;
+      rowNum++;
+      thtml += `<tr><td>${rowNum}</td><td><span class="sev-badge ${issue.severity}">${issue.severity}</span></td><td class="mono">${esc(ruleIdStr(issue.rule_id))}</td><td>${esc(issue.summary)}</td></tr>`;
+    });
+  });
+  thtml += '</tbody></table>';
+  tableEl.innerHTML = rowNum ? thtml : '';
+
+  let anyVisible = false;
+  SEVERITY_ORDER.forEach(sev => {
+    const items = grouped[sev];
+    if (!items.length) return;
+    anyVisible = true;
+
+    const section = document.createElement("div");
+    section.className = "severity-group";
+    section.innerHTML = `<h2>${sev} (${items.length})</h2>`;
+
+    items.forEach(({issue, idx, key, status}) => {
+      const card = document.createElement("div");
+      card.className = `card severity-${issue.severity} status-${status}`;
+      card.innerHTML = buildIssueCard(issue, key, status);
+      section.appendChild(card);
+      attachCardHandlers(card, key);
+    });
+
+    container.appendChild(section);
+  });
+
+  if (!anyVisible && rowNum === 0) container.innerHTML = '<div class="empty">No issues match the current filters.</div>';
+
+  // Static sections (verified_checks, cross_checks) — not filtered
+  document.getElementById("verifiedSection").innerHTML = renderStaticSection(
+    "Verified checks",
+    "Analyses the reviewer performed where the result was OK. Read-only.",
+    VERIFIED, "verified"
+  );
+  document.getElementById("crossSection").innerHTML = renderStaticSection(
+    "Cross-cutting checks",
+    "Design-wide analyses spanning multiple ontology rules. Read-only.",
+    CROSS, "cross"
+  );
+}
+
+function attachCardHandlers(card, key) {
+  const toggleBtn = card.querySelector(".toggle-details");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", function() {
+      const det = card.querySelector(".card-details");
+      det.classList.toggle("open");
+      this.textContent = det.classList.contains("open") ? "Hide details" : "Show details";
+    });
+  }
+  card.querySelectorAll(".actions button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      statuses[key] = btn.dataset.status;
+      saveStatuses(statuses);
+      render();
+    });
+  });
+}
+
+function renderStaticSection(title, intro, items, kind) {
+  if (!items.length) return "";
+  const cards = items.map((it, idx) => {
+    const inner = buildStaticCard(it, kind);
+    return `<div class="card kind-${kind}">${inner}</div>`;
+  }).join("");
+  const html =
+    `<div class="section"><div class="section-header">${esc(title)} (${items.length})</div>` +
+    `<div class="section-intro">${esc(intro)}</div>` +
+    cards + `</div>`;
+  // Attach toggle handlers after insertion via setTimeout
+  setTimeout(() => {
+    document.querySelectorAll(`.card.kind-${kind} .toggle-details`).forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", function() {
+        const det = this.parentElement.querySelector(".card-details");
+        det.classList.toggle("open");
+        this.textContent = det.classList.contains("open") ? "Hide details" : "Show details";
+      });
+    });
+  }, 0);
+  return html;
+}
+
+function ruleIdStr(rid) {
+  if (!rid) return "";
+  if (Array.isArray(rid)) return rid.join(", ");
+  return rid;
+}
+
+function renderDesignVersion() {
+  // Which saved version of the design this review describes (from the
+  // capture's export JSONs), plus a fingerprint of the export files.
+  const el = document.getElementById("designVersion");
+  const lines = [];
+  (DESIGN_INFO.documents || []).forEach(d => {
+    if (!d.available) { lines.push(`${d.role}: version unknown (${d.reason || "not recorded"})`); return; }
+    let t = `${d.role}: ${d.name}`;
+    if (d.version != null) t += ` — version ${d.version}` + (d.latest_version != null && d.latest_version !== d.version ? ` (latest is ${d.latest_version})` : "");
+    if (d.saved_at) t += `, saved ${d.saved_at.replace("T", " ").replace("Z", " UTC")}`;
+    if (d.saved_by) t += ` by ${d.saved_by}`;
+    if (d.unsaved_changes) t += " — HAD UNSAVED CHANGES at capture (matches no saved version)";
+    if (d.unsaved_changes_at_end && !d.unsaved_changes) t += " — capture left it modified";
+    lines.push(t);
+  });
+  const scope = {schematic: "schematic only", board: "board layout only"}[FINDINGS_DATA.review_scope];
+  if (scope) lines.unshift(`Review scope: ${scope} (partial review)`);
+  // Which ThomsonLint made it, only when not main or a release (issue #40).
+  const src = FINDINGS_DATA.thomsonlint_source;
+  if (src && !src.release && src.branch !== "main")
+    lines.push(`ThomsonLint: ${src.branch ? "branch " + src.branch : "detached HEAD"}, commit ${src.commit}`);
+  if (EMBEDDED) lines.unshift(`Shared copy: exported ${EMBEDDED.exported_at.replace("T", " ").replace("Z", " UTC")} with its triage statuses`);
+  if (DESIGN_INFO.fingerprint) lines.push(`Export fingerprint: ${DESIGN_INFO.fingerprint} (${DESIGN_INFO.files.length} export file${DESIGN_INFO.files.length === 1 ? "" : "s"})`);
+  el.innerHTML = lines.map(esc).join("<br>");
+  if (!lines.length) el.style.display = "none";
+}
+
+function imageHrefFromSource(s) {
+  if (!s) return null;
+  const m = String(s).match(/(\S+\.(?:png|jpe?g|svg))/i);
+  if (!m) return null;
+  let href = m[1];
+  // A path into the report's own folder resolves relative to the report —
+  // also for a copy under history/<stamp>/, whose findings point at the copy.
+  if (REPORT_DIR && href.indexOf(REPORT_DIR + "/") === 0) return href.substring(REPORT_DIR.length + 1);
+  // The HTML report is generated alongside the PNGs in exports/, so paths
+  // written as "exports/foo.png" (per the schema's repo-root convention)
+  // need their leading "exports/" segment stripped to resolve correctly
+  // against the report's own location.
+  if (href.indexOf("exports/") === 0) {
+    // ...and an export folder ("exports/<design>/foo.png") resolves the same
+    // way, since the report is written into that folder.
+    const parts = href.substring("exports/".length).split("/");
+    if (parts.length > 1 && parts[0] !== "preview" && parts[0] !== "history") parts.shift();
+    href = parts.join("/");
+  }
+  return href;
+}
+
+function renderImageThumb(href, alt) {
+  return `<a href="${esc(href)}" target="_blank"><img src="${esc(href)}" class="evidence-thumb" loading="lazy" alt="${esc(alt || href)}"></a>`;
+}
+
+function renderSourceCell(s) {
+  const href = imageHrefFromSource(s);
+  if (!href) return esc(s || "");
+  return `${renderImageThumb(href, s)}<div class="source">${esc(s)}</div>`;
+}
+
+function buildEvidenceHtml(evidence) {
+  if (!evidence || !evidence.length) return "";
+  const paramRows = evidence.filter(e => e.label && (e.datasheet || e.design || e.margin || e.verdict));
+  const noteRows = evidence.filter(e => !(e.label && (e.datasheet || e.design || e.margin || e.verdict)));
+
+  let html = "";
+  if (paramRows.length) {
+    html += '<table class="evidence-table"><thead><tr><th>Parameter</th><th>Datasheet / spec</th><th>Design</th><th>Margin</th><th>Verdict</th><th>Source</th></tr></thead><tbody>';
+    paramRows.forEach(r => {
+      const verdictKey = (r.verdict || "").replace("/", "");
+      const verdictHtml = r.verdict ? `<span class="verdict verdict-${verdictKey}">${esc(r.verdict)}</span>` : "";
+      const labelCell = esc(r.label) + (r.note ? `<br><span class="source">${esc(r.note)}</span>` : "");
+      html += `<tr><td>${labelCell}</td><td>${esc(r.datasheet || "")}</td><td>${esc(r.design || "")}</td><td>${esc(r.margin || "")}</td><td>${verdictHtml}</td><td class="source">${renderSourceCell(r.source)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+  }
+  if (noteRows.length) {
+    html += '<ul class="evidence-notes">';
+    noteRows.forEach(r => {
+      const txt = r.note || r.label || "";
+      const srcStr = r.source || "";
+      const href = imageHrefFromSource(srcStr);
+      const thumbHtml = href ? renderImageThumb(href, srcStr) : "";
+      html += `<li>${esc(txt)} <span class="source">[${esc(srcStr)}]</span>${thumbHtml}</li>`;
+    });
+    html += '</ul>';
+  }
+  return html;
+}
+
+function paragraphs(text) {
+  // Blank-line-separated paragraphs, one step each (issue #44); a single
+  // newline is a line break.
+  return String(text).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+    .map(p => `<p class="para">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+}
+
+function buildDetails(item) {
+  let details = "";
+  if (item.scope) details += `<dt>Scope</dt><dd>${esc(item.scope)}</dd>`;
+  if (item.description) details += `<dt>Description</dt><dd>${paragraphs(item.description)}</dd>`;
+  const evHtml = buildEvidenceHtml(item.evidence);
+  if (evHtml) details += `<dt>Evidence</dt><dd>${evHtml}</dd>`;
+  if (item.component_id && item.component_id.length) details += `<dt>Components</dt><dd>${item.component_id.map(esc).join(", ")}</dd>`;
+  if (item.net_id && item.net_id.length) details += `<dt>Nets</dt><dd>${item.net_id.map(esc).join(", ")}</dd>`;
+  if (item.recommended_actions && item.recommended_actions.length) details += `<dt>Recommended Actions</dt><dd><ul>${item.recommended_actions.map(a => "<li>" + esc(a) + "</li>").join("")}</ul></dd>`;
+  if (item.kb_references && item.kb_references.length) details += `<dt>KB References</dt><dd>${item.kb_references.map(esc).join(", ")}</dd>`;
+  return details;
+}
+
+function scopeTag(item) {
+  // Schematic or board fix, visible without opening the card (issue #41).
+  return ["Schematic", "Board"].includes(item.scope)
+    ? `<span class="scope-tag scope-${item.scope}">${item.scope}</span>` : "";
+}
+
+function buildIssueCard(issue, key, status) {
+  const details = buildDetails(issue);
+  const hasDetails = details.length > 0;
+  return `<div class="card-header">
+    <span class="badge ${issue.severity}">${esc(issue.severity || "")}</span>
+    <span class="rule-id">${esc(ruleIdStr(issue.rule_id))}</span>
+    <span class="domain-tag">${esc(issue.domain || "")}</span>
+    ${scopeTag(issue)}
+    <div class="actions">
+      <button data-status="Open" class="${status === 'Open' ? 'active-Open' : ''}">Open</button>
+      <button data-status="Accept" class="${status === 'Accept' ? 'active-Accept' : ''}">Accept</button>
+      <button data-status="Ignore" class="${status === 'Ignore' ? 'active-Ignore' : ''}">Ignore</button>
+    </div>
+  </div>
+  <div class="card-summary">${esc(issue.summary || "")}</div>
+  ${hasDetails ? '<button class="toggle-details">Show details</button>' : ''}
+  <dl class="card-details">${details}</dl>`;
+}
+
+function buildStaticCard(item, kind) {
+  const details = buildDetails(item);
+  const hasDetails = details.length > 0;
+  const badgeLabel = kind === "verified" ? "Verified" : "Cross";
+  return `<div class="card-header">
+    <span class="badge ${badgeLabel}">${badgeLabel}</span>
+    <span class="rule-id">${esc(ruleIdStr(item.rule_id))}</span>
+    <span class="domain-tag">${esc(item.domain || "")}</span>
+  </div>
+  <div class="card-summary">${esc(item.summary || "")}</div>
+  ${hasDetails ? '<button class="toggle-details">Show details</button>' : ''}
+  <dl class="card-details">${details}</dl>`;
+}
+
+function esc(s) { if (s === undefined || s === null) return ""; const d = document.createElement("div"); d.textContent = String(s); return d.innerHTML; }
+
+function exportSummary() {
+  let lines = [`ThomsonLint Review Summary — ${FINDINGS_DATA.project_name}`, `Date: ${FINDINGS_DATA.export_date || FINDINGS_DATA.review_date || "N/A"}`, ""];
+  SEVERITY_ORDER.forEach(sev => {
+    const items = ISSUES.map((issue, idx) => ({issue, key: findingKey(issue, idx)})).filter(x => x.issue.severity === sev);
+    if (!items.length) return;
+    lines.push(`## ${sev}`);
+    items.forEach(({issue, key}) => {
+      const st = getStatus(key);
+      lines.push(`[${st}] ${ruleIdStr(issue.rule_id)}: ${issue.summary}`);
+    });
+    lines.push("");
+  });
+  if (VERIFIED.length) {
+    lines.push("## Verified checks");
+    VERIFIED.forEach(v => lines.push(`- ${ruleIdStr(v.rule_id) || "(no rule)"}: ${v.summary}`));
+    lines.push("");
+  }
+  if (CROSS.length) {
+    lines.push("## Cross checks");
+    CROSS.forEach(c => lines.push(`- ${ruleIdStr(c.rule_id) || "(no rule)"}: ${c.summary}`));
+    lines.push("");
+  }
+  const failed = () => alert("Failed to copy to clipboard.");
+  if (!navigator.clipboard) { failed(); return; }
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Summary copied to clipboard."), failed);
+}
+
+function exportFile() {
+  // The page as it was generated, with the statuses in its EMBEDDED line.
+  // "<" is escaped so nothing in a status can close the script element.
+  const stamp = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  const data = JSON.stringify({exported_at: stamp, statuses: statuses})
+    .replace(/</g, "\\u003c");
+  const html = PRISTINE_HTML.replace(/^const EMBEDDED = .*;$/m, () => "const EMBEDDED = " + data + ";");
+  const name = FINDINGS_DATA.project_name.replace(/[^A-Za-z0-9._-]+/g, "_")
+    + "-review-shared-" + stamp.slice(0, 16).replace(/[-:]/g, "").replace("T", "-") + ".html";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type: "text/html"}));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+init();
+</script></body></html>
